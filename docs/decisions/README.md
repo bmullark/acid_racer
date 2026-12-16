@@ -35,3 +35,4 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [027](027-turning-drift-pump.md) | The craft's nose follows its motion; drift charges a boost; a pump track rewards timing | Accepted |
 | [028](028-live-rooms.md) | Live rooms: each client simulates its own ship, the room relays and keeps the clock | Accepted |
 | [029](029-transport-independent-rooms.md) | Room rules are pure; the WebSocket server is a thin adapter | Accepted |
+| [030](030-hetzner-test-deployment.md) | Test deployment on the existing Hetzner box, behind basic auth | Accepted |

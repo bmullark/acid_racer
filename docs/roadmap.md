@@ -12,7 +12,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 | Songs | Six: John B Keane (hand-built), Oro Mo Bhadin, Yu Ming Lush, Well Below Remix, Mumbro Top, Drowsie Maggie (generated from their arrangements) |
 | Rhythm | Hat, snare, melody and bass orbs, hurdles and slalom cones, scenery, all timed to the song; a quiet boost |
 | Menu | RACE / BUILD TRACK, track select, leagues, five racers, challenge links |
-| Online | Share codes; race API (publish, fetch, browse, run submission, leaderboard); **live head-to-head rooms** (lobby, invite link, shared countdown, interpolated ships, relayed weapons, finish times). Not yet: replays and verified times, a hosted deployment, accounts |
+| Online | Share codes; race API (publish, fetch, browse, run submission, leaderboard); **live head-to-head rooms** (lobby, invite link, shared countdown, interpolated ships, relayed weapons, finish times). Not yet: replays and verified times, production hosting (a test box exists), accounts |
 | Quality | Lint clean, 105 tests, production build; browser checks by script, not by hand |
 
 ## Known limitations
@@ -26,7 +26,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 * **The track is long and thin** (about 564 x 4000 units for John B Keane), so the builder's fit-view cannot frame it all.
 * **The "in moderation" cut-off and the new sounds have not been heard.** Audio was checked through parameter values, and the game has not been played with a real keyboard.
 * **The player's own exhaust cloud** sits around the chase camera; the amount of smoke is a taste call.
-* **Live racing needs a reachable server.** `npm run server` works on a LAN or a tunnel; there is no hosted deployment yet. Ships don't collide online, there is no AI or spectating, and a dropped connection ends your race (no reconnect).
+* **Live racing needs a reachable server.** `npm run server` works on a LAN or a tunnel; a password-protected test deployment runs at acidracer.mullark.ie ([deployment](deployment.md)); there is no production hosting yet. Ships don't collide online, there is no AI or spectating, and a dropped connection ends your race (no reconnect).
 * **Drift and pump numbers are tuned by feel** and checked in a browser, not by long play; rivals don't drift or pump.
 * **Online times are self-reported** and only sanity-checked.
 * **Character balance is untested by play.** The stats were set by feel; only the direction is tested.

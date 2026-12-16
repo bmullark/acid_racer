@@ -13,6 +13,7 @@ import { attachRooms } from './wsServer.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const api = createApi(new FileStore(path.join(here, 'dev-data.json')));
 const port = Number(process.env.PORT) || 8787;
+const host = process.env.HOST || undefined;                       // deploy/ binds to 127.0.0.1 behind nginx
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 
 const server = http.createServer(async (req, res) => {
@@ -25,4 +26,4 @@ const server = http.createServer(async (req, res) => {
   res.end(Buffer.from(await response.arrayBuffer()));
 });
 attachRooms(server);
-server.listen(port, () => console.log(`race API on http://localhost:${port}  ·  live rooms on ws://localhost:${port}/ws`));
+server.listen(port, host, () => console.log(`race API on http://localhost:${port}  ·  live rooms on ws://localhost:${port}/ws`));

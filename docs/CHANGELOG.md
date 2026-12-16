@@ -2,6 +2,10 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Test deployment  (branch `feature/drift-pump-online`)
+
+* **Live at https://acidracer.mullark.ie** on the Hetzner box shared with indy-kitty: nginx serves the build and proxies `/api` and `/ws` to a PM2 process; the whole site is behind basic auth because it hosts unreleased songs ([030](decisions/030-hetzner-test-deployment.md), [deployment.md](deployment.md)). `./deploy/deploy.sh` releases; `server/dev.mjs` honours `HOST`.
+
 ## Turning, drift, pump track and live racing  (branch `feature/drift-pump-online`)
 
 * **The craft turns**: the nose follows its motion and the craft leans; the camera swings with it ([027](decisions/027-turning-drift-pump.md)).

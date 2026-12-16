@@ -29,7 +29,7 @@ The room clamps every number a client sends, rate-limits state, ignores a ship t
 
 ## Hosting
 
-`server/wsServer.mjs` attaches the rooms to any Node http server at `/ws`; `npm run server` runs it with the race API. To race over the internet put it on a host with a public address and either serve the game from the same host (the client then connects to `wss://<host>/ws`), build the game with `VITE_RACE_SERVER=wss://your.host/ws`, or add `?server=wss://your.host/ws` to the link. A Cloudflare Durable Object is the planned production adapter for the same `Room` class.
+The test deployment (https://acidracer.mullark.ie, behind basic auth) serves the game and rooms from one origin; see [deployment.md](../deployment.md). In general: `server/wsServer.mjs` attaches the rooms to any Node http server at `/ws`; `npm run server` runs it with the race API. To race over the internet put it on a host with a public address and either serve the game from the same host (the client then connects to `wss://<host>/ws`), build the game with `VITE_RACE_SERVER=wss://your.host/ws`, or add `?server=wss://your.host/ws` to the link. A Cloudflare Durable Object is the planned production adapter for the same `Room` class.
 
 ## Files
 

@@ -24,7 +24,7 @@ npm run server         # race API and live rooms on :8787 (see docs/architecture
 - **Worlds.** Five looks (acid, ice, inferno, toxic, mono) plus four colour pickers, saved with the track.
 - **Weapons.** Pints charge a weapon (the black-smoke pint exhaust, an oil slick or a shockwave; type and cost are per race). `F` fires it; whoever's hit is smoked out.
 - **Portals.** Place a ghost or a pill-shaped tablet; hit it for a 2.5 s invincible warp burst through a wormhole tunnel (Crash Team Racing mask style). They're small and off-centre, so you have to aim.
-- **Share.** The SHARE button copies a link that contains the whole race. Hosting and multiplayer plans are in [docs/architecture/online.md](docs/architecture/online.md).
+- **Share.** The SHARE button copies a link that contains the whole race. Hosting and multiplayer plans are in [docs/architecture/online.md](docs/architecture/online.md); the test deployment is described in [docs/deployment.md](docs/deployment.md).
 - **Racing.** Banked corners with an outside wall (bobsleigh), wall boost pads, orb trails, a **hop**, trick spins, three AI rivals that rubber-band.
 
 ## Controls
