@@ -1,0 +1,25 @@
+# Decision Records
+
+Each file records one significant choice: the situation, what we decided, what follows from it and what we rejected. They are written after the fact for the work up to now and should be added to (not rewritten) as decisions change; a superseded decision stays, marked as such, with a pointer to its replacement.
+
+To add one: copy the shape of any record (Status, Context, Decision, Consequences, Alternatives), number it next, and add a row below.
+
+| # | Decision | Status |
+|---|---|---|
+| [001](001-vanilla-stack.md) | Vanilla JavaScript, Three.js and Web Audio on Vite | Accepted |
+| [002](002-track-space-simulation.md) | Ships live in track space (s, x, y) | Accepted |
+| [003](003-beat-time.md) | Time is beats: 10 track units per beat, piece lengths in whole beats | Accepted |
+| [004](004-pure-sim-layering.md) | A pure `sim/` layer; dependencies point downward | Accepted |
+| [005](005-songs-from-ableton.md) | Songs come from the author's Ableton projects; audio is never committed | Accepted |
+| [006](006-layout-generation.md) | Tracks are hand-built per song, with a generator as a fallback | Accepted |
+| [007](007-pints-and-cues.md) | Pints are song cues: a drink sample places a pint, "in moderation" ends the boost | Accepted |
+| [008](008-reactive-audio.md) | Gameplay drives the music through one smoothed mix object | Accepted |
+| [009](009-loops-via-road-normal.md) | Loops: a per-sample road normal and a drift, not a new coordinate system | Accepted |
+| [010](010-wormhole.md) | The wormhole is a closed light tube plus a cockpit camera, with a filter sweep | Accepted |
+| [011](011-live-theme-palette.md) | Themes rewrite a live palette; track meshes rebuild | Accepted |
+| [012](012-weapons.md) | Weapons are data; pints charge them; the exhaust is black smoke | Accepted |
+| [013](013-portal-warp.md) | Portals are a small, aimed pickup that starts an invincible warp burst | Accepted (supersedes the first design) |
+| [014](014-share-codes.md) | Races travel as a compact binary share code in the URL hash | Accepted |
+| [015](015-hosting-and-race-api.md) | Static hosting for the game; a web-standard race API; audio never hosted | Accepted (API started) |
+| [016](016-multiplayer-model.md) | Live multiplayer: client-authoritative own ship, interpolated others, replay-verified results | Proposed |
+| [017](017-workflow.md) | Feature branches, `npm run check`, tests and docs with every change | Accepted |

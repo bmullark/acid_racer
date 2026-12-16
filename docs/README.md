@@ -6,6 +6,13 @@ Acid Racer is a browser track builder and anti-gravity racer in the spirit of Wi
 
 ## Contents
 
+### Start here
+| Document | Description |
+|---|---|
+| [Decision records](decisions/README.md) | Why it is built this way: 17 numbered decisions with context and alternatives |
+| [Roadmap](roadmap.md) | Current state, known limitations, what is next, open questions |
+| [Changelog](CHANGELOG.md) | What changed, branch by branch |
+
 ### Architecture
 How the code is organised and why.
 
@@ -50,3 +57,5 @@ Step-by-step playbooks.
 | [Hand-building a layout](guides/hand-building-a-layout.md) | Lay a track against a song's sections, beat by beat |
 | [Adding a piece](guides/adding-a-piece.md) | A new track piece end to end |
 | [Adding a music zone](guides/adding-a-music-zone.md) | A new audio treatment end to end |
+| [Adding a weapon](guides/adding-a-weapon.md) | A new table entry, or a new kind of effect |
+| [Adding a theme](guides/adding-a-theme.md) | A new world preset |

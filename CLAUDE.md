@@ -3,7 +3,7 @@
 ## What this is
 Acid Racer: a browser track builder and anti-gravity racing game where the soundtrack is part of the race. You build a track against a song (your own tracks, imported from Ableton) and the music reacts to how you race. Vanilla JavaScript ES modules + Three.js + Web Audio, built with Vite. No framework, no runtime dependencies besides Three.js.
 
-Full documentation: [`docs/README.md`](docs/README.md)
+Full documentation: [`docs/README.md`](docs/README.md) · why it is built this way: [`docs/decisions/`](docs/decisions/README.md) · what is next: [`docs/roadmap.md`](docs/roadmap.md)
 
 ---
 
@@ -19,6 +19,9 @@ Full documentation: [`docs/README.md`](docs/README.md)
 - **Audio params are smoothed:** reactive audio changes go through `ReactiveMix` (`smooth()`), never straight onto an `AudioParam` from gameplay code. One-shots go through `SoundEffects`.
 - **Every non-tweak change:** must pass `npm run check` (lint + tests + build), include tests for sim/tool logic, and update the relevant `docs/` file.
 - **Songs are the user's music:** audio files under `public/songs/` are gitignored. Never commit them. `song.json` (cues, layout) can be committed.
+- **Append-only tables:** `PIECES`, `ZONES`, `ITEMS`, `THEMES`, `WEAPONS` define the share-code format. Add at the end only; never reorder or delete.
+- **Determinism in `sim/`:** no `Math.random`, `Date.now` or `performance.now`, no frame-rate dependence (replays and online verification rely on it).
+- **Record decisions:** a choice a reader would ask "why?" about gets a record in `docs/decisions/`; plans go in `docs/roadmap.md`.
 - **Never push or merge to `main`.** Work on a feature branch and push that; open a PR and let a human merge.
 
 ---
@@ -30,7 +33,11 @@ Full documentation: [`docs/README.md`](docs/README.md)
 | Tuning constants (STEP, V0, BEAT_UNITS, gravity, hop, walls...) | `src/sim/constants.js` |
 | Piece catalogue / music zones / items | `src/sim/pieces.js` · `src/sim/zones.js` |
 | Track surface model | `src/sim/track.js` (class) + `crossSection.js`, `trackPickups.js` |
-| Ship physics | `src/sim/ship.js` (+ `tricks.js`, `shipInteractions.js`) |
+| Ship physics | `src/sim/ship.js` (+ `tricks.js`, `shipInteractions.js`, `loop.js`) |
+| Weapons | `src/sim/weapons.js` (data) · `weaponSystem.js` (rules) · `src/race/weaponEvents.js` (presentation) |
+| Themes / worlds | `src/gfx/themes.js` (+ `palette.js` `applyTheme`) · `src/ui/worldPanel.js` |
+| Share codes | `src/share/trackCodec.js` |
+| Race API | `server/api.js` · `validate.js` · `store.js` · `dev.mjs` (`npm run server`) |
 | AI drivers / ship collisions | `src/sim/aiDriver.js` · `src/sim/collisions.js` |
 | App context, mode switch | `src/app/context.js` |
 | Song library, file loading, toolbar bindings | `src/app/songLibrary.js` · `songControls.js` · `projectControls.js` |

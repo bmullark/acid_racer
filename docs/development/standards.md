@@ -83,3 +83,16 @@ chore/<name>      tooling, docs, refactors
 ## A note on TypeScript
 
 The code is JavaScript with JSDoc. The sim's shapes (`Track`, `Ship`, pickups, song cues) are small and stable, so a move to TypeScript would be a mechanical, low-risk step when it is wanted: `src/sim/` is already pure and has no `any`-style dynamism. It is deliberately not done yet to keep the build to a single dependency.
+
+
+## Append-only tables
+
+`PIECES`, `ZONES`, `ITEMS`, `THEMES` and `WEAPONS` define the share-code format. Add new entries at the **end**; never reorder or delete (retire an entry by hiding it from the UI instead). `test/share.test.mjs` pins the order and fails if you break it. See [decision 014](../decisions/014-share-codes.md).
+
+## Determinism
+
+Anything in `src/sim/` must give the same result for the same track and inputs: no `Math.random`, `Date.now` or `performance.now`, and no dependence on frame rate. The AI gets a seeded RNG from the race. Replay verification and online racing depend on this ([016](../decisions/016-multiplayer-model.md)). Visual effects (smoke, particles) are outside the sim and may be random.
+
+## Where decisions go
+
+A choice that a reader would otherwise ask "why?" about gets a record in `docs/decisions/` (copy any record's shape, number it next, add a row to its README). A superseded decision stays, marked as such, with a pointer to its replacement. Plans go in `docs/roadmap.md`; the online plan in `docs/architecture/online.md`.

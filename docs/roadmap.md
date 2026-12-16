@@ -1,0 +1,55 @@
+# Roadmap
+
+Where the project is, what is known to be rough, and what comes next. Decisions behind each item are in [decisions/](decisions/README.md); the online plan is in [architecture/online.md](architecture/online.md).
+
+## Where we are
+
+| Area | State |
+|---|---|
+| Builder | 18 pieces, zones, items, undo, autosave, JSON export/import, share links, world and weapon panel |
+| Racing | Hop, tricks, boosts, wall rides, bobsleigh corners, loops, steep climbs, jumps, three rubber-banding rivals, weapons, portals/warp |
+| Music | Reactive mix, zones, wormhole sweep, song cues, one-shot samples |
+| Songs | John B Keane imported with a hand-built track |
+| Online | Share codes (done); race API (publish, fetch, browse, run submission, leaderboard) with memory and file stores (done); everything else planned |
+| Quality | Lint clean, 59 tests, production build; browser checks by script, not by hand |
+
+## Known limitations
+
+* **Pints drift against the song.** They are placed at the nominal cruise position for their beat; boosts and crashes move you relative to that.
+* **The AI ignores pickups and weapons.** Rivals do not steer for pints, orbs or portals (they can hit them by chance) and never fire.
+* **Only John B Keane has a hand-built layout.** The generator exists but has not been run on other songs, and the importer has not been run on them either.
+* **The track is long and thin** (about 564 x 4000 units for John B Keane), so the builder's fit-view cannot frame it all.
+* **The "in moderation" cut-off and the new sounds have not been heard.** Audio was checked through parameter values, and the game has not been played with a real keyboard.
+* **The player's own exhaust cloud** sits around the chase camera; the amount of smoke is a taste call.
+* **Weapons are single-player.** Per-ship state supports anyone firing, but nothing triggers it.
+* **Run times are unverified.** The API stores them with `verified: false`.
+* **Glyphs** in the palette depend on the browser's fallback fonts (some arrows rendered as empty boxes in VT323; the affected ones were replaced).
+
+## Next (small, well understood)
+
+1. **Open the PR** from `feature/slopes-themes-weapons-portals` (it contains the refactor, wormhole and terrain/weapons/portals/share/server work) and merge to `main`.
+2. **In-game publish and browse**: a PUBLISH button posting the share code to the API, a browse list, opening a race by id, a leaderboard panel after a race.
+3. **AI that plays the game**: steer toward pints when the lane is cheap, fire the weapon at a rival ahead/behind, aim for portals on easy lines.
+4. **A hearing pass**: play John B Keane end to end with a keyboard and an ear; tune the moderation cut-off, the smoke, the warp sound and the zone sweeps.
+5. **Import the other songs** (oro_mo_bhadin, Yu Ming Lush) and decide each one's cue names and layout; finish drowsie_maggie in Ableton first.
+6. **Layout tools**: a "fit whole track" that frames long tracks (tilt and zoom to the bounding box), and a loop/steep/sweep-aware self-crossing warning in the builder.
+
+## Later (needs design)
+
+* **Replays and ghosts** (online stage 3): record inputs per sim step, store with the run, re-simulate in Node to verify, draw ghost ships.
+* **A real database adapter** (D1 or KV) and deploy on Cloudflare Pages and Workers; accounts (anonymous handle first), rate limiting, moderation of names.
+* **Live multiplayer rooms** (online stage 4): Durable Object rooms, clock sync, snapshot interpolation, victim-authoritative weapons.
+* **Song matching by content hash**, so shared races can use a song the receiver supplies locally without the audio ever being hosted.
+* **More terrain**: banked-wall sections that take you onto the ceiling, branching routes with a shortcut, moving obstacles.
+* **More weapons and pickups**: shields, mines with a trigger delay, a "reverse controls" smoke, power-ups that depend on the song's samples (each sample a pickup kind).
+* **A track-length-aware auto layout** that places jumps on crash cymbals and wormholes in the final drop by detecting song structure from the clip names.
+* **Mobile/touch controls** (steer by tilt or on-screen buttons).
+* **Accessibility**: reduced-motion option for the warp and smoke overlays; colour-blind safe presets.
+
+## Open questions
+
+* Which host and database (Cloudflare all-in-one, or Supabase for SQL and auth).
+* How much to trust clients online (friends only, or leaderboards that matter).
+* Whether rivals should be able to hurt the player once they can fire.
+* Whether the portal's invincibility should be shorter on later laps or higher difficulty.
+* Whether the loop should ever be skippable or failable, or stay a pure spectacle.
