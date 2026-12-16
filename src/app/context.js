@@ -56,7 +56,11 @@ export function createApp() {
   app.raceBuilderTrack = () => app.startRace({ course: courseFromProject(app.project), character: app.character, from: 'build' });
 
   /** Leave a race: back to wherever it was started from. */
-  app.exitRace = () => (app.race.setup?.from === 'build' ? app.setMode('build') : app.menu.open('main'));
+  app.exitRace = () => {
+    const { setup } = app.race;
+    if (setup?.online) { app.menu.leaveRoom(); return; }
+    if (setup?.from === 'build') app.setMode('build'); else app.menu.open('main');
+  };
 
   app.editor.setActive(false);
   return app;

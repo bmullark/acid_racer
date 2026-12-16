@@ -33,6 +33,25 @@ export class WeaponSystem {
     return victims;
   }
 
+  /**
+   * Someone else's shot arrives (online): apply it to `ships` (just me) if I am in its reach. The shooter
+   * is only a position `{ s, x }` here; their charge and cooldown are their own business. Returns the victims.
+   */
+  applyFrom(shooter, ships) {
+    const d = this.def;
+    if (d.effect === 'drop') {
+      this.hazards.push({ s: shooter.s - 4, x: shooter.x, radius: d.radius, age: 0, owner: shooter, power: 1 });
+      return [];
+    }
+    const victims = [];
+    for (const ship of ships) {
+      if (ship === shooter || ship.finished || !this.reaches(d, shooter, ship)) continue;
+      ship.applySlow(d.slow, d.seconds);
+      victims.push(ship);
+    }
+    return victims;
+  }
+
   /** Blast: a widening cone behind. Pulse: a window either side. */
   reaches(d, shooter, ship) {
     const gap = shooter.s - ship.s;                       // > 0: ship is behind the shooter

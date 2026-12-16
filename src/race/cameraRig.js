@@ -27,7 +27,8 @@ export class CameraRig {
   update(dt, player, track, racing) {
     const cam = this.world.camera;
     const S = track.sample(player.s);
-    const flat = new THREE.Vector3(-Math.sin(S.yaw), 0, -Math.cos(S.yaw));
+    const yaw = S.yaw + player.slip * 0.45;                  // the camera swings a little with the nose
+    const flat = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     // in a loop the camera rides the road's own frame: along the tangent, "up" = the road normal
     const normal = new THREE.Vector3(flat.x * S.nF, S.nY, flat.z * S.nF);
     const forward = S.loop ? flat.clone().multiplyScalar(S.nY).setY(-S.nF) : flat;

@@ -1,4 +1,5 @@
 import { PIECES } from '../sim/pieces.js';
+import { DRIFT_TIERS } from '../sim/drift.js';
 import { clamp } from '../util/math.js';
 import { formatRaceTime } from '../util/format.js';
 import { $, setHidden } from '../util/dom.js';
@@ -39,6 +40,7 @@ export class Hud {
     this.updateProgress(ships, track, player);
     this.updateWeapon(weapon, player);
     this.updateRhythm(rhythm);
+    this.updateDrift(player);
     $('smoke-overlay').style.opacity = String(Math.min(1, player.slowT / 0.9) * 0.92);
 
     this.message.seconds = Math.max(0, this.message.seconds - 1 / 60);
@@ -55,6 +57,15 @@ export class Hud {
     $('hud-weapon-name').textContent = ready ? `${def.name}  [F]` : def.name;
     $('hud-weapon').textContent = '●'.repeat(held) + '○'.repeat(def.cost - held);
     $('hud-weapon-box').classList.toggle('ready', ready);
+  }
+
+  /** The drift meter fills toward the third tier; its colour is the tier you would release at. */
+  updateDrift(player) {
+    const d = player.drift;
+    const fill = $('hud-drift-fill');
+    fill.style.width = `${Math.round(Math.min(1, d.charge / DRIFT_TIERS[2]) * 100)}%`;
+    fill.dataset.tier = String(d.on ? d.tier : 0);
+    $('hud-drift-box').classList.toggle('on', d.on);
   }
 
   /** The BEAT box: your streak of snare taps, and how many you have hit. Hidden for songs without instrument data. */

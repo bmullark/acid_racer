@@ -7,6 +7,7 @@ import { $ } from './util/dom.js';
 import { bindWorldPanel } from './ui/worldPanel.js';
 import { codeFromHash } from './share/trackCodec.js';
 import { joinCodeFromHash, decodeChallenge } from './share/challenge.js';
+import { roomCodeFromHash } from './net/serverUrl.js';
 import { toast } from './ui/toast.js';
 import { Menu } from './ui/menu/menu.js';
 import { bindRaceFlow } from './app/raceFlow.js';
@@ -49,6 +50,8 @@ async function loadStartingSong() {
  * They land on the menu with a banner; nothing is loaded until the player accepts.
  */
 function readChallengeFromLink() {
+  const room = roomCodeFromHash(location.hash);
+  if (room) { app.roomInvite = room; history.replaceState(null, '', location.pathname + location.search); return; }
   const join = joinCodeFromHash(location.hash), race = codeFromHash(location.hash);
   if (!join && !race) return;
   history.replaceState(null, '', location.pathname + location.search);

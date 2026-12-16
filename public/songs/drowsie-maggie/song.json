@@ -139,19 +139,19 @@
    "zone": "none"
   },
   {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
    "type": "wallride",
    "zone": "none"
   },
   {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
+   "type": "short",
    "zone": "none"
   },
   {
@@ -316,7 +316,7 @@
   },
   {
    "type": "booster",
-   "zone": "tunnel"
+   "zone": "none"
   },
   {
    "type": "left45",
@@ -324,6 +324,14 @@
   },
   {
    "type": "right45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "short",
+   "zone": "tunnel"
+  },
+  {
+   "type": "straight",
    "zone": "tunnel"
   },
   {
@@ -347,142 +355,6 @@
    "zone": "tunnel"
   },
   {
-   "type": "left45",
-   "zone": "hype"
-  },
-  {
-   "type": "right45",
-   "zone": "hype"
-  },
-  {
-   "type": "short",
-   "zone": "hype"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "tunnel"
-  },
-  {
-   "type": "left45",
-   "zone": "tunnel"
-  },
-  {
-   "type": "right45",
-   "zone": "hype"
-  },
-  {
    "type": "straight",
    "zone": "hype"
   },
@@ -491,14 +363,18 @@
    "zone": "hype"
   },
   {
-   "type": "booster",
-   "zone": "none"
+   "type": "short",
+   "zone": "hype"
   },
   {
    "type": "booster",
    "zone": "none"
   },
   {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
    "type": "left45",
    "zone": "none"
   },
@@ -511,7 +387,19 @@
    "zone": "none"
   },
   {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
    "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
    "zone": "none"
   },
   {
@@ -531,16 +419,120 @@
    "zone": "none"
   },
   {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
    "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
    "zone": "tunnel"
   },
   {
-   "type": "left45",
+   "type": "right90",
    "zone": "tunnel"
   },
   {
+   "type": "short",
+   "zone": "hype"
+  },
+  {
+   "type": "short",
+   "zone": "hype"
+  },
+  {
+   "type": "short",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
    "type": "right45",
-   "zone": "tunnel"
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
   },
   {
    "type": "left45",
@@ -555,11 +547,27 @@
    "zone": "tunnel"
   },
   {
-   "type": "hillup",
+   "type": "straight",
    "zone": "tunnel"
   },
   {
-   "type": "hilldown",
+   "type": "straight",
+   "zone": "tunnel"
+  },
+  {
+   "type": "pump",
+   "zone": "tunnel"
+  },
+  {
+   "type": "short",
+   "zone": "tunnel"
+  },
+  {
+   "type": "short",
+   "zone": "tunnel"
+  },
+  {
+   "type": "short",
    "zone": "tunnel"
   },
   {
@@ -567,11 +575,11 @@
    "zone": "tunnel"
   },
   {
-   "type": "right45",
+   "type": "pump",
    "zone": "hype"
   },
   {
-   "type": "left45",
+   "type": "short",
    "zone": "hype"
   },
   {
@@ -583,6 +591,14 @@
    "zone": "none"
   },
   {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
    "type": "booster",
    "zone": "none"
   },
@@ -595,7 +611,7 @@
    "zone": "none"
   },
   {
-   "type": "wallride",
+   "type": "pump",
    "zone": "none"
   },
   {
@@ -603,11 +619,7 @@
    "zone": "none"
   },
   {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
+   "type": "left45",
    "zone": "tunnel"
   },
   {
@@ -616,170 +628,178 @@
   },
   {
    "type": "left45",
+   "zone": "hype"
+  },
+  {
+   "type": "right45",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "right45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "left45",
+   "zone": "hype"
+  },
+  {
+   "type": "short",
+   "zone": "hype"
+  },
+  {
+   "type": "short",
+   "zone": "hype"
+  },
+  {
+   "type": "short",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "hype"
+  },
+  {
+   "type": "left45",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "tunnel"
+  },
+  {
+   "type": "straight",
    "zone": "hype"
   },
   {
    "type": "jump",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "tunnel"
-  },
-  {
-   "type": "hillup",
-   "zone": "tunnel"
-  },
-  {
-   "type": "hilldown",
-   "zone": "hype"
-  },
-  {
-   "type": "straight",
-   "zone": "hype"
-  },
-  {
-   "type": "short",
-   "zone": "hype"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "hype"
-  },
-  {
-   "type": "jump",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "tunnel"
-  },
-  {
-   "type": "straight",
-   "zone": "hype"
-  },
-  {
-   "type": "straight",
-   "zone": "worm"
-  },
-  {
-   "type": "booster",
    "zone": "worm"
   },
   {
@@ -787,11 +807,15 @@
    "zone": "worm"
   },
   {
-   "type": "straight",
+   "type": "right45",
    "zone": "worm"
   },
   {
-   "type": "straight",
+   "type": "left45",
+   "zone": "worm"
+  },
+  {
+   "type": "right45",
    "zone": "worm"
   },
   {
@@ -804,10 +828,6 @@
   },
   {
    "type": "left45",
-   "zone": "worm"
-  },
-  {
-   "type": "right45",
    "zone": "worm"
   },
   {

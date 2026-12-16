@@ -3,6 +3,8 @@ import { PIECES } from './pieces.js';
 import { updateSpin, resolveLanding } from './tricks.js';
 import { hitObstacles, collectPickups } from './shipInteractions.js';
 import { loopAngle } from './loop.js';
+import { newDrift, updateDrift, endDrift, driftPhysics } from './drift.js';
+import { pump, PUMP_HOP_VY, PUMP_COOLDOWN, PUMP_STREAK_TIMEOUT } from './pump.js';
 import { statsFor } from './characters.js';
 import { clamp } from '../util/math.js';
 
@@ -41,6 +43,9 @@ export class Ship {
     this.fireCool = 0;
     this.slowMul = 1; this.slowT = 0;             // set by weapons
     this.warp = 0;                                // seconds of portal warp left (fast and invincible)
+    this.drift = newDrift();                      // the slide and its charge (drift.js)
+    this.pumpStreak = 0; this.pumpIdle = 0;       // good pumps in a row (pump.js)
+    this.slip = 0; this.lean = 0;                 // visual: nose offset from the track direction, steering lean
     this.got = new Set();
     this.checkpoint = 0;
     this.finished = false; this.finishTime = 0;
@@ -88,10 +93,13 @@ export class Ship {
   }
 
   driveSideways(dt, input, S, track) {
-    let ax = input.steer * (this.grounded ? 48 : 16) * this.stats.handling;
+    updateDrift(this, dt, input);
+    const slide = driftPhysics(this);
+    this.lean = input.steer;
+    let ax = input.steer * (this.grounded ? 48 : 16) * this.stats.handling * slide.steer + (this.grounded ? slide.push : 0);
     if (this.grounded) ax += -GRAVITY * track.dhdx(S, this.x) * 0.9 + S.curv * this.vs * this.vs * 0.55;
     this.vx += ax * dt;
-    this.vx -= this.vx * (this.grounded ? 3 : 0.6) * Math.min(1, dt);
+    this.vx -= this.vx * (this.grounded ? slide.grip : 0.6) * Math.min(1, dt);
   }
 
   /** Hop, gravity, ground gluing, landing and air tricks. */
@@ -100,10 +108,18 @@ export class Ship {
     this.hopCool -= dt;
     if (S.loop) { this.rideLoop(S, track); return; }
     if (input.hop && this.grounded && this.hopCool <= 0 && !this.finished) {
-      this.vy = HOP_VY + Math.max(0, S.slope) * this.vs * 0.5;
-      this.grounded = false; this.hopCool = 0.35;
-      ev.push({ type: 'hop' });
+      if (S.pump) {                                              // on the whoops, hop is a pump (pump.js)
+        pump(this, S);
+        this.vy = PUMP_HOP_VY; this.hopCool = PUMP_COOLDOWN;
+      } else {
+        this.vy = HOP_VY + Math.max(0, S.slope) * this.vs * 0.5;
+        this.hopCool = 0.35;
+        ev.push({ type: 'hop' });
+      }
+      this.grounded = false;
     }
+    this.pumpIdle = S.pump ? 0 : this.pumpIdle + dt;
+    if (this.pumpIdle > PUMP_STREAK_TIMEOUT) this.pumpStreak = 0;
     this.vy -= GRAVITY * dt;
     this.y += this.vy * dt;
 
@@ -220,12 +236,16 @@ export class Ship {
 
   /** Visual pitch/roll/heading used by the renderer. */
   updateAttitude(dt, S, track) {
-    if (S.loop) { this.pitch = loopAngle(S); this.roll += (0 - this.roll) * Math.min(1, dt * 8); this.heading = S.yaw; return; }
+    if (S.loop) { this.pitch = loopAngle(S); this.roll += (0 - this.roll) * Math.min(1, dt * 8); this.heading = S.yaw; this.slip = 0; return; }
     const targetPitch = this.grounded ? Math.atan(S.slope) : Math.atan2(this.vy, Math.max(1, this.vs)) * 0.7;
-    const targetRoll = (this.grounded ? Math.atan(track.dhdx(S, this.x)) : 0) - this.vx * 0.025;
+    const sliding = this.drift.on ? this.drift.dir : 0;
+    const targetRoll = (this.grounded ? Math.atan(track.dhdx(S, this.x)) : 0) - this.vx * 0.025 - this.lean * 0.14 - sliding * 0.2;
     this.pitch += (targetPitch - this.pitch) * Math.min(1, dt * 8);
     this.roll += (targetRoll - this.roll) * Math.min(1, dt * 8);
-    this.heading = S.yaw;
+    // the nose points where the craft is going (and a little further into the turn), so it visibly turns
+    const targetSlip = -(Math.atan2(this.vx, Math.max(this.vs, 6)) * 1.15 + this.lean * 0.14 + sliding * 0.4);
+    this.slip += (targetSlip - this.slip) * Math.min(1, dt * 9);
+    this.heading = S.yaw + this.slip;
   }
 
   // ------------------------------------------------------------------ outcomes
@@ -235,6 +255,7 @@ export class Ship {
     this.invuln = 0.7;
     this.crashes++;
     this.boostEnv = 0;
+    endDrift(this, { boost: false });
     ev.push({ type: 'crash', why });
   }
 
@@ -245,6 +266,7 @@ export class Ship {
     this.y = track.height(S, 0) + HOVER; this.vy = 0;
     this.grounded = true; this.airTime = 0;
     this.crashEnv = 1; this.invuln = 1.5; this.boostEnv = 0;
+    endDrift(this, { boost: false });
     this.crashes++;
     this.events.push({ type: 'respawn' });
   }

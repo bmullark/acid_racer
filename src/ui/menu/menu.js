@@ -8,8 +8,13 @@ import { mainScreen } from './mainScreen.js';
 import { trackScreen } from './trackScreen.js';
 import { characterScreen } from './characterScreen.js';
 import { standingsScreen } from './standingsScreen.js';
+import { onlineScreen, joinScreen, lobbyScreen } from './onlineScreens.js';
+import { OnlineSession } from '../../net/session.js';
+import { raceServerUrl } from '../../net/serverUrl.js';
+import { getPlayerName } from './playerName.js';
+import { courseShareCode } from '../../race/course.js';
 
-const SCREENS = { main: mainScreen, tracks: trackScreen, character: characterScreen, standings: standingsScreen };
+const SCREENS = { main: mainScreen, tracks: trackScreen, character: characterScreen, standings: standingsScreen, online: onlineScreen, join: joinScreen, lobby: lobbyScreen };
 
 /**
  * The landing menu: RACE / BUILD TRACK, then a track (or a league), then a character. Each screen is a
@@ -20,7 +25,9 @@ export class Menu {
   constructor(app) {
     this.app = app;
     this.root = $('menu');
-    this.pick = { course: null, league: null };
+    this.pick = { course: null, league: null, online: null };
+    this.online = null;                // the OnlineSession while in a room
+    this.courseKey = null;             // which course the room has told us to load
   }
 
   /** Show the menu on a screen. */
@@ -63,11 +70,75 @@ export class Menu {
     catch (e) { console.error(e); toast(`COULD NOT LOAD: ${e.message}`, 4000); return null; }
   }
 
+  // ------------------------------------------------------------------ online
+  /** Open a room on a library track (or the builder's): pick a racer next. */
+  async chooseOnlineTrack(id, label) {
+    const course = await this.withLoading(label, () => this.courseFor(id));
+    if (!course) return;
+    this.pick = { course, league: null, online: 'create' };
+    this.courseKey = JSON.stringify(this.courseSpec(course));
+    this.previewCourse(course);
+    this.show('character');
+  }
+
+  /** Joining by code: pick a racer first, the track arrives with the room. */
+  startJoin(code) {
+    this.pick = { course: null, league: null, online: 'join', roomCode: code };
+    this.show('character');
+  }
+
+  /** What the server needs to know about a course: a library id or a share code. */
+  courseSpec(course) { return course.id === 'builder' ? { race: courseShareCode(course) } : { songId: course.id }; }
+
+  /** Connect, then create or join the room as `character`. */
+  async connectOnline(character) {
+    this.app.character = character;
+    const session = new OnlineSession();
+    try { await session.open(raceServerUrl()); }
+    catch (e) { toast('COULD NOT REACH THE RACE SERVER (start it with: npm run server)', 5000); return; }
+    this.online = session;
+    session.on('room', (m) => this.onRoom(m));
+    session.on('start', () => this.onOnlineStart());
+    session.on('error', (m) => toast(m.message.toUpperCase(), 4000));
+    session.on('closed', () => { if (this.online === session) { this.online = null; toast('DISCONNECTED FROM THE ROOM', 4000); if (this.app.mode !== 'build') this.open('main'); } });
+    const name = getPlayerName() || 'RACER';
+    if (this.pick.online === 'create') session.create({ name, character, course: this.courseSpec(this.pick.course) });
+    else session.join({ room: this.pick.roomCode, name, character });
+  }
+
+  /** The room changed: redraw the lobby, and load the host's track if it is new to us. */
+  async onRoom(message) {
+    if (this.app.mode === 'race' && message.phase !== 'lobby') return;
+    if (message.phase === 'lobby' || message.phase === 'done') { if (this.app.mode !== 'menu') this.open('lobby'); else this.show('lobby'); }
+    if (message.phase !== 'lobby') return;
+    const key = JSON.stringify(message.course);
+    const me = message.players.find((p) => p.id === message.you);
+    if (key === this.courseKey && this.pick.course) { if (me && !me.ready) this.online.setReady(true); return; }
+    this.courseKey = key;
+    const course = await this.withLoading('THE ROOM\'S TRACK', () => this.courseForChallenge({ songId: message.course?.songId ?? null, race: message.course?.race ?? null }));
+    if (!course) return;
+    this.pick.course = course;
+    this.previewCourse(course);
+    this.online.setReady(true);
+    this.show('lobby');
+  }
+
+  /** The host started: everyone races the same course, released at the same instant. */
+  onOnlineStart() {
+    this.app.startRace({ course: this.pick.course, character: this.app.character, online: this.online, from: 'online' });
+  }
+
+  leaveRoom() {
+    this.online?.leave();
+    this.online = null;
+    this.open('main');
+  }
+
   /** Pick a single track, then choose a character. */
   async chooseTrack(id, label) {
     const course = await this.withLoading(label, () => this.courseFor(id));
     if (!course) return;
-    this.pick = { course, league: null };
+    this.pick = { course, league: null, online: null };
     this.app.league = null;
     this.app.challenge = null;                 // picking your own track leaves any challenge behind
     this.previewCourse(course);
@@ -80,7 +151,7 @@ export class Menu {
     if (!course) return;
     this.app.league = new League(ids, CHARACTER_IDS);
     this.app.challenge = null;
-    this.pick = { course, league: this.app.league };
+    this.pick = { course, league: this.app.league, online: null };
     this.previewCourse(course);
     this.show('character');
   }
@@ -90,7 +161,7 @@ export class Menu {
     const league = this.app.league;
     const course = await this.withLoading('NEXT TRACK', () => this.courseFor(league.courseId));
     if (!course) return;
-    this.pick = { course, league };
+    this.pick = { course, league, online: null };
     this.app.startRace({ course, character: this.app.character, league });
   }
 
@@ -99,7 +170,7 @@ export class Menu {
     const challenge = this.app.challenge;
     const course = await this.withLoading('CHALLENGE', () => this.courseForChallenge(challenge));
     if (!course) return;
-    this.pick = { course, league: null };
+    this.pick = { course, league: null, online: null };
     this.app.league = null;
     this.previewCourse(course);
     this.show('character');

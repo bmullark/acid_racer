@@ -14,7 +14,8 @@
     "server": "node server/dev.mjs"
   },
   "dependencies": {
-    "three": "^0.170.0"
+    "three": "^0.170.0",
+    "ws": "^8.23.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

@@ -24,6 +24,10 @@ export function handlePlayerEvent(e, race) {
     case 'land': sfx.land(clamp(e.impact / 12, 0.2, 1)); camera.kick(clamp(e.impact / 20, 0, 0.6)); break;
     case 'scrape': sfx.bump(); break;
     case 'warp': handleWarp(e, race); break;
+    case 'driftStart': sfx.driftStart(); break;
+    case 'driftTier': sfx.driftTier(e.tier); break;
+    case 'driftBoost': sfx.boost(); hud.flash(`DRIFT BOOST ${'I'.repeat(e.tier)}`, 0.9); break;
+    case 'pump': sfx.pump(e.good, e.streak); hud.flash(e.good ? `PUMP x${e.streak}` : 'MISSED THE CREST', e.good ? 0.7 : 0.6); break;
     case 'slowed': sfx.slowed(); hud.flash('SMOKED!', 1); break;
     case 'bump': sfx.bump(); camera.kick(0.4); break;
     case 'trick': sfx.trick(e.spins); hud.flash(`TRICK x${e.spins}  +BOOST`, 1.5); break;

@@ -5,6 +5,8 @@ const WALL_COLOR = [0.7, 1, 0.1];
 
 const PLUME_SECONDS = 0.8;
 
+const TIER_COLORS = [[0.3, 0.66, 1], [1, 0.54, 0], [1, 0.17, 0.85]];     // match HEX.driftTier
+
 const jitter = (scale) => (Math.random() - 0.5) * scale;
 
 /** Particle effects: exhaust, rail sparks, wall-ride dust and one-off bursts. */
@@ -30,7 +32,8 @@ export class RaceEffects {
           particles.emit(back.x, back.y, back.z, jitter(2), jitter(1.5), jitter(2), boosting ? BOOST_COLOR : ENGINE_COLOR, 0.35);
         }
       }
-      if (ship.slowT > 0 && Math.random() < 0.55) this.puff(ship, track);          // a slowed ship trails smoke
+      if (ship.slowT > 0 && Math.random() < 0.55) this.puff(ship, track);
+      if (ship.drift.on && ship.drift.tier >= 0) this.driftSparks(ship, track);          // a slowed ship trails smoke
       if (ship.scraping > 0.4 && Math.random() < 0.8) {
         const side = track.worldPos(ship.s, ship.x + Math.sign(ship.x) * 1.2, ship.y);
         particles.emit(side.x, side.y, side.z, jitter(6), 2 + Math.random() * 4, jitter(6), SPARK_COLOR, 0.3);
@@ -61,6 +64,13 @@ export class RaceEffects {
       const along = ship.vs * 0.62 - (6 + Math.random() * 22);
       this.world.smoke.emit(p.x, p.y, p.z, fx * along + jitter(12), 1 + Math.random() * 4, fz * along + jitter(12), 2.5 + Math.random() * 3, 1.4 + Math.random() * 1.2, 3.0);
     }
+  }
+
+  /** Sparks off the outside rear of a sliding craft, coloured by drift tier (none, blue, orange, pink). */
+  driftSparks(ship, track) {
+    const color = ship.drift.tier === 0 ? SPARK_COLOR : TIER_COLORS[ship.drift.tier - 1];
+    const p = track.worldPos(ship.s - 1.8, ship.x - ship.drift.dir * 1.2, ship.y - 0.5);
+    for (let i = 0; i < 2; i++) this.world.particles.emit(p.x, p.y, p.z, jitter(7) - ship.drift.dir * 4, 1 + Math.random() * 3, jitter(7), color, 0.3);
   }
 
   /** A few puffs off a ship (hit by smoke, or just slowed). */

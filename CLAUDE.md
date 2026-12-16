@@ -42,6 +42,8 @@ Full documentation: [`docs/README.md`](docs/README.md) · why it is built this w
 | Rhythm layer | `src/sim/rhythm.js` (spawner) · `src/race/rhythmTracker.js` · `src/gfx/rhythmScenery.js` |
 | Song import (tracks, roles, events, sections, generator, timing, boost sample) | `tools/import-song.mjs` + `tools/lib/{tracks,roles,events,sections,generateFromEvents,align,sample}.mjs` · whole catalogue: `tools/import-catalogue.sh` |
 | Race API | `server/api.js` · `validate.js` · `store.js` · `dev.mjs` (`npm run server`) |
+| Live rooms | `server/room.js` (rules, pure) · `server/wsServer.mjs` (sockets) · `src/net/` (protocol, clock, snapshots, session) · `src/race/onlineRace.js` |
+| Drift / pump | `src/sim/drift.js` · `src/sim/pump.js` |
 | AI drivers / ship collisions | `src/sim/aiDriver.js` · `src/sim/collisions.js` |
 | App context, mode switch | `src/app/context.js` |
 | Song library, file loading, toolbar bindings | `src/app/songLibrary.js` · `songControls.js` · `projectControls.js` |

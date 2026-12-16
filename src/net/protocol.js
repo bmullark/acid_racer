@@ -1,0 +1,60 @@
+/**
+ * The live-race protocol, shared by the browser and the server. Messages are small JSON objects with a
+ * type `t`. See docs/architecture/online.md for the model.
+ *
+ * client -> server
+ *   create { name, character, course }       open a room (course: { songId } or { race: <share code> })
+ *   join   { room, name, character }         enter a room
+ *   ready  { ready }                          my song is loaded / not
+ *   course { course }                         host changes the track
+ *   start  {}                                 host starts the countdown
+ *   state  { s, x, y, vs, vx, vy, pitch, heading, roll, spin, boost, drift }   my ship, ~20 times a second
+ *   fire   { weapon }                         I fired my weapon (victims apply it to themselves)
+ *   finish { ms }                             I crossed the line
+ *   ping   { c }                              clock sync
+ *   leave  {}
+ *
+ * server -> client
+ *   room    { code, you, hostId, course, phase, players: [{ id, name, character, ready, finished, ms }] }
+ *   start   { startAt, slots: { id: [s, x] } }       startAt is server time (ms)
+ *   snap    { now, players: [{ id, at, s, x, y, vs, vx, vy, pitch, heading, roll, spin, boost, drift }] }
+ *   fire    { from, weapon, s, x }
+ *   finish  { id, ms }
+ *   results { order: [{ id, ms }] }
+ *   pong    { c, t }
+ *   error   { message }
+ */
+export const PROTOCOL_VERSION = 1;
+export const MAX_PLAYERS = 8;
+export const COUNTDOWN_MS = 5000;           // from "start" to GO; everyone's 3-2-1 counts down to the same instant
+export const SNAPSHOT_HZ = 20;
+export const STATE_MIN_INTERVAL_MS = 30;    // a client may not send state faster than this
+export const FINISH_GRACE_MS = 30000;       // results are called this long after the first finisher
+export const MAX_MESSAGE_BYTES = 4096;
+export const MAX_SPEED = 95;                // units per second a ship can plausibly cover (cruise is 20; a stacked boost about 60)
+export const MIN_RACE_MS = 15000;           // no finish counts if it is faster than this
+export const FIRE_COOLDOWN_MS = 400;
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no I, L, O, 0, 1
+export const ROOM_CODE_LENGTH = 5;
+export const GRID_SLOTS = [[8, 0], [5, -4.5], [5, 4.5], [2, -2.2], [2, 2.2], [-1, -4.5], [-1, 4.5], [-4, 0]];   // [s, x] on the starting grid
+
+/** Numeric fields of a ship state, each with the range the server clamps it to. */
+export const STATE_FIELDS = {
+  s: [0, 1e5], x: [-60, 60], y: [-500, 2000], vs: [0, 200], vx: [-80, 80], vy: [-120, 120],
+  pitch: [-7, 7], heading: [-20, 20], roll: [-4, 4], spin: [-60, 60], boost: [0, 2], drift: [0, 3],
+};
+
+/** A copy of `raw` with only the known numeric fields, each clamped, or null if it isn't usable. */
+export function cleanState(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const out = {};
+  for (const [key, [lo, hi]] of Object.entries(STATE_FIELDS)) {
+    const v = Number(raw[key]);
+    if (!Number.isFinite(v)) { if (key === 's' || key === 'x') return null; out[key] = 0; continue; }
+    out[key] = Math.min(hi, Math.max(lo, v));
+  }
+  return out;
+}
+
+/** A short, safe display name. */
+export const cleanPlayerName = (name) => String(name ?? '').replace(/[^\p{L}\p{N} _.'&!-]/gu, '').trim().slice(0, 18) || 'RACER';

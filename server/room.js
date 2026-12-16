@@ -1,0 +1,170 @@
+import {
+  MAX_PLAYERS, COUNTDOWN_MS, FINISH_GRACE_MS, STATE_MIN_INTERVAL_MS, MAX_SPEED, MIN_RACE_MS, FIRE_COOLDOWN_MS,
+  GRID_SLOTS, cleanState, cleanPlayerName,
+} from '../src/net/protocol.js';
+import { CHARACTER_IDS } from '../src/sim/characters.js';
+import { WEAPON_IDS } from '../src/sim/weapons.js';
+
+/**
+ * One live race room. Pure logic: it never touches a socket. The transport (server/wsServer.mjs, later a
+ * Durable Object) gives it a `send(playerId, message)` function and the current time, and calls its methods.
+ *
+ * The model (docs/architecture/online.md): every client simulates its own ship; the room relays ship states,
+ * fixes the shared start instant, relays weapon shots (each victim applies them to themselves) and collects
+ * finish times. The room trusts nobody's position blindly: states are clamped, rate-limited and speed-checked.
+ *
+ * phase: 'lobby' -> 'countdown' -> 'racing' -> 'done'
+ */
+export class Room {
+  /** @param {string} code  @param {{ send: (id: string, message: object) => void }} io */
+  constructor(code, { send }) {
+    this.code = code;
+    this.send = send;
+    this.players = new Map();           // id -> { id, name, character, ready, state, stateAt, lastFire, finished, ms }
+    this.hostId = null;
+    this.course = null;
+    this.phase = 'lobby';
+    this.startAt = 0;
+    this.firstFinishAt = 0;
+  }
+
+  get size() { return this.players.size; }
+  get isEmpty() { return this.players.size === 0; }
+
+  /** Broadcast to everyone (or everyone but `except`). */
+  broadcast(message, except = null) { for (const id of this.players.keys()) if (id !== except) this.send(id, message); }
+
+  roomMessage(forId) {
+    return {
+      t: 'room', code: this.code, you: forId, hostId: this.hostId, course: this.course, phase: this.phase,
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, character: p.character, ready: p.ready, finished: p.finished, ms: p.ms })),
+    };
+  }
+
+  /** Tell everyone the room changed. */
+  announce() { for (const id of this.players.keys()) this.send(id, this.roomMessage(id)); }
+
+  // ------------------------------------------------------------------ joining and leaving
+  join(id, { name, character }, course = null) {
+    if (this.players.has(id)) return { ok: true };
+    if (this.players.size >= MAX_PLAYERS) return { ok: false, error: 'room is full' };
+    if (this.phase !== 'lobby') return { ok: false, error: 'the race has already started' };
+    if (!this.hostId) { this.hostId = id; if (course) this.course = course; }
+    this.players.set(id, { id, name: cleanPlayerName(name), character: CHARACTER_IDS.includes(character) ? character : CHARACTER_IDS[0], ready: false, state: null, stateAt: 0, lastFire: 0, finished: false, ms: null });
+    this.announce();
+    return { ok: true };
+  }
+
+  leave(id, now) {
+    if (!this.players.delete(id)) return;
+    if (this.hostId === id) this.hostId = this.players.keys().next().value ?? null;     // the next player hosts
+    this.announce();
+    if (this.phase === 'racing') this.checkDone(now);
+  }
+
+  // ------------------------------------------------------------------ lobby
+  setReady(id, ready) {
+    const p = this.players.get(id);
+    if (!p || this.phase !== 'lobby') return;
+    p.ready = !!ready;
+    this.announce();
+  }
+
+  setCourse(id, course) {
+    if (id !== this.hostId || this.phase !== 'lobby' || !validCourse(course)) return;
+    this.course = course;
+    for (const p of this.players.values()) p.ready = false;          // everyone has to load the new track
+    this.announce();
+  }
+
+  /** Host starts the countdown. Needs two players, a course, and everyone ready. */
+  start(id, now) {
+    if (id !== this.hostId || this.phase !== 'lobby') return { ok: false, error: 'only the host can start from the lobby' };
+    if (this.players.size < 2) return { ok: false, error: 'a head-to-head needs at least two racers' };
+    if (!this.course) return { ok: false, error: 'pick a track first' };
+    if ([...this.players.values()].some((p) => !p.ready)) return { ok: false, error: 'waiting for everyone to load the track' };
+    this.phase = 'countdown';
+    this.startAt = now + COUNTDOWN_MS;
+    const slots = {};
+    [...this.players.keys()].forEach((pid, i) => { slots[pid] = GRID_SLOTS[i % GRID_SLOTS.length]; });
+    this.announce();
+    this.broadcast({ t: 'start', startAt: this.startAt, slots });
+    return { ok: true };
+  }
+
+  // ------------------------------------------------------------------ racing
+  /** A player's ship state. Returns false when it was ignored. */
+  state(id, raw, now) {
+    const p = this.players.get(id);
+    const clean = cleanState(raw);
+    if (!p || !clean || (this.phase !== 'racing' && this.phase !== 'countdown')) return false;
+    if (now - p.stateAt < STATE_MIN_INTERVAL_MS) return false;
+    if (p.state && p.stateAt) {
+      const dt = Math.max(0.02, (now - p.stateAt) / 1000);
+      if (Math.abs(clean.s - p.state.s) > MAX_SPEED * dt + 6) return false;        // teleporting
+    }
+    p.state = clean;
+    p.stateAt = now;
+    return true;
+  }
+
+  /** The latest state of every player who has sent one. */
+  snapshot() {
+    return [...this.players.values()].filter((p) => p.state).map((p) => ({ id: p.id, at: p.stateAt, ...p.state }));
+  }
+
+  fire(id, weapon, now) {
+    const p = this.players.get(id);
+    if (!p || this.phase !== 'racing' || !p.state || now - p.lastFire < FIRE_COOLDOWN_MS) return;
+    p.lastFire = now;
+    this.broadcast({ t: 'fire', from: id, weapon: WEAPON_IDS.includes(weapon) ? weapon : WEAPON_IDS[0], s: p.state.s, x: p.state.x }, id);
+  }
+
+  finish(id, ms, now) {
+    const p = this.players.get(id);
+    if (!p || p.finished || this.phase !== 'racing') return;
+    const t = Number(ms);
+    if (!Number.isFinite(t) || t < MIN_RACE_MS || t > 3600000) return;
+    p.finished = true; p.ms = Math.round(t);
+    if (!this.firstFinishAt) this.firstFinishAt = now;
+    this.broadcast({ t: 'finish', id, ms: p.ms });
+    this.checkDone(now);
+  }
+
+  /** Move the phases along. Call a few times a second. */
+  tick(now) {
+    if (this.phase === 'countdown' && now >= this.startAt) { this.phase = 'racing'; this.announce(); }
+    if (this.phase === 'racing' && this.firstFinishAt && now - this.firstFinishAt > FINISH_GRACE_MS) this.endRace();
+  }
+
+  checkDone(now) {
+    if (this.phase !== 'racing') return;
+    if (this.players.size === 0 || [...this.players.values()].every((p) => p.finished)) this.endRace();
+    else void now;
+  }
+
+  endRace() {
+    if (this.phase === 'done') return;
+    this.phase = 'done';
+    const all = [...this.players.values()];
+    const order = [...all.filter((p) => p.finished).sort((a, b) => a.ms - b.ms), ...all.filter((p) => !p.finished).sort((a, b) => (b.state?.s ?? 0) - (a.state?.s ?? 0))]
+      .map((p) => ({ id: p.id, ms: p.ms }));
+    this.broadcast({ t: 'results', order });
+    this.announce();
+  }
+
+  /** Back to the lobby for another race (host only). */
+  rematch(id) {
+    if (id !== this.hostId || this.phase !== 'done') return;
+    this.phase = 'lobby'; this.firstFinishAt = 0; this.startAt = 0;
+    for (const p of this.players.values()) Object.assign(p, { ready: false, state: null, stateAt: 0, finished: false, ms: null });
+    this.announce();
+  }
+}
+
+/** A course is a library song id or a builder track's share code. */
+export function validCourse(course) {
+  if (!course || typeof course !== 'object') return false;
+  if (typeof course.songId === 'string') return /^[a-z0-9-]{1,64}$/.test(course.songId);
+  return typeof course.race === 'string' && course.race.length > 0 && course.race.length <= 4000 && /^[A-Za-z0-9_-]+$/.test(course.race);
+}

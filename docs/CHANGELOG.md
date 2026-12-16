@@ -2,6 +2,17 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Test deployment  (branch `feature/drift-pump-online`)
+
+* **Live at https://acidracer.mullark.ie** on the Hetzner box shared with indy-kitty: nginx serves the build and proxies `/api` and `/ws` to a PM2 process; the whole site is behind basic auth because it hosts unreleased songs ([030](decisions/030-hetzner-test-deployment.md), [deployment.md](deployment.md)). `./deploy/deploy.sh` releases; `server/dev.mjs` honours `HOST`.
+
+## Turning, drift, pump track and live racing  (branch `feature/drift-pump-online`)
+
+* **The craft turns**: the nose follows its motion and the craft leans; the camera swings with it ([027](decisions/027-turning-drift-pump.md)).
+* **Drift** (Shift/Z while steering): a slide that charges three tiers and boosts on release; **pump track** piece: crest-timed Space for a streak boost; racers have `drift` and `pump` stats.
+* **Live head-to-head rooms**: lobby, invite link (`#room=CODE`), shared countdown on the server clock, interpolated remote ships, relayed weapons, finish times, rematch ([028](decisions/028-live-rooms.md), [029](decisions/029-transport-independent-rooms.md)). `npm run server` now serves WebSockets at `/ws` too.
+* Tests 105 -> 138 (room rules, real two-client server test, clock sync, interpolation, drift, pump).
+
 ## Menu, racers, leagues and element orbs  (branch `feature/menu-characters-league`)
 
 * **Menu** as the landing page: RACE / BUILD TRACK; track select with the six library tracks plus your own; leagues; racer select ([023](decisions/023-menu-and-courses.md)).
