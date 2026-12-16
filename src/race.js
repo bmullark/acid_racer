@@ -76,6 +76,7 @@ export class Race {
     this.msg = { text: '', t: 0 };
     this.shake = 0;
     this.camPos = null;
+    this.pov = 0;
     this.pintActive = false;
     this.acc = 0;
     this.lastBeatIdx = -1;
@@ -85,6 +86,7 @@ export class Race {
   }
 
   stop() {
+    $('cockpit').style.opacity = '0';
     this.audio.stop();
     this.world.clearShips();
   }
@@ -256,8 +258,16 @@ export class Race {
     const back = 11 + 3 * P.boostEnv - 2 * speed01;
     const want = base.clone().addScaledVector(fwd, -back);
     want.y += 4.4 + (P.grounded ? 0 : 1.5);
+    // driver POV inside wormholes: ease the camera into the cockpit
+    const inWorm = ZONE_IDS[S.zone] === 'worm' && this.state !== 'countdown';
+    this.pov += ((inWorm ? 1 : 0) - this.pov) * (1 - Math.exp(-dt * (inWorm ? 4 : 7)));
+    const cock = base.clone().addScaledVector(fwd, 0.5); cock.y += 0.55;
+    const povT = this.pov * this.pov * (3 - 2 * this.pov);
+    want.lerp(cock, povT);
     if (!this.camPos) this.camPos = want.clone();
-    this.camPos.lerp(want, 1 - Math.exp(-dt * 9));
+    this.camPos.lerp(want, 1 - Math.exp(-dt * (9 + 14 * povT)));
+    P.rec.group.visible = povT < 0.8; P.rec.shadow.visible = povT < 0.8;
+    $('cockpit').style.opacity = String(clamp((povT - 0.5) * 2, 0, 1));
     cam.position.copy(this.camPos);
     const look = base.clone().addScaledVector(fwd, 18);
     look.y += 1 + clamp(P.vy * 0.25, -3, 3) * 0.3;
@@ -265,7 +275,7 @@ export class Race {
     if (this.shake > 0) cam.position.add(new THREE.Vector3((Math.random() - 0.5), (Math.random() - 0.5), (Math.random() - 0.5)).multiplyScalar(this.shake * 1.4));
     cam.lookAt(look);
     cam.rotateZ(-P.roll * 0.35 + (-P.vx * 0.004));
-    cam.fov = 66 + 16 * speed01 + 14 * P.boostEnv;
+    cam.fov = 66 + 16 * speed01 + 14 * P.boostEnv + 22 * povT;
     cam.updateProjectionMatrix();
   }
 

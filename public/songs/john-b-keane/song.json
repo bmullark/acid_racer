@@ -231,11 +231,11 @@
    "zone": "none"
   },
   {
-   "type": "right90",
+   "type": "left90",
    "zone": "none"
   },
   {
-   "type": "left90",
+   "type": "right90",
    "zone": "none"
   },
   {
@@ -683,15 +683,11 @@
    "zone": "none"
   },
   {
-   "type": "right90",
+   "type": "left90",
    "zone": "none"
   },
   {
-   "type": "gauntlet",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
+   "type": "short",
    "zone": "none"
   },
   {
@@ -723,36 +719,50 @@
    "zone": "none"
   },
   {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
+   "type": "right90",
    "zone": "none"
   },
   {
    "type": "booster",
-   "zone": "none"
+   "zone": "worm"
   },
   {
-   "type": "gauntlet",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
+   "type": "straight",
+   "zone": "worm",
+   "items": "orbs"
   },
   {
    "type": "left45",
-   "zone": "none"
+   "zone": "worm"
   },
   {
-   "type": "wallride",
-   "zone": "none"
+   "type": "right45",
+   "zone": "worm"
+  },
+  {
+   "type": "straight",
+   "zone": "worm"
+  },
+  {
+   "type": "hillup",
+   "zone": "worm"
+  },
+  {
+   "type": "hilldown",
+   "zone": "worm"
+  },
+  {
+   "type": "booster",
+   "zone": "worm"
+  },
+  {
+   "type": "straight",
+   "zone": "worm",
+   "items": "orbs"
+  },
+  {
+   "type": "straight",
+   "zone": "worm"
   },
   {
    "type": "jump",

@@ -115,3 +115,11 @@ input { background: #070212; color: var(--cyan); border: 2px solid var(--line); 
 
 #song-lib { background: #070212; color: var(--cyan); border: 2px solid var(--line); padding: 2px 4px; max-width: 170px; }
 .hud-box.hidden { display: none; }
+
+/* driver POV frame shown inside wormholes */
+#cockpit { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.1s; }
+#cockpit::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 48%, rgba(10,0,30,0.75) 100%); }
+#cockpit i { position: absolute; background: #0b0420; border: 2px solid var(--line); }
+#cockpit .l { left: -6%; top: -10%; bottom: 0; width: 16%; transform: skewX(14deg); }
+#cockpit .r { right: -6%; top: -10%; bottom: 0; width: 16%; transform: skewX(-14deg); }
+#cockpit .dash { left: 18%; right: 18%; bottom: -2px; height: 15%; clip-path: polygon(0 100%, 6% 0, 94% 0, 100% 100%); border-top: 3px solid var(--cyan); box-shadow: 0 -2px 12px var(--cyan); }

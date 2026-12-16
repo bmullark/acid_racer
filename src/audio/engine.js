@@ -303,6 +303,8 @@ export class AudioEngine {
     logCut += Math.log(2400 / 20000) * air * (s.air ? 1 : 0);
     logCut += Math.log(450 / 20000) * clamp(s.crash, 0, 1);
     if (s.zone === 'tunnel') logCut += Math.log(650 / 20000);
+    // wormhole: starts muffled and the filter sweeps open towards the exit
+    if (s.zone === 'worm') logCut += Math.log(lerp(380, 7000, clamp(s.zoneT, 0, 1) ** 1.6) / 20000);
     let q = 0.7;
     if (s.wall > 0.05) {
       const sweep = 0.5 + 0.5 * Math.sin(this.ctx.currentTime * 2 * Math.PI * (this.bpm / 60) / 2);
@@ -324,6 +326,7 @@ export class AudioEngine {
     // ---- echo send
     let echoT = 0.08 + s.boost * 0.2 + s.crash * 0.3;
     if (s.zone === 'echo') echoT = 0.62;
+    if (s.zone === 'worm') echoT = 0.5;
     v.echo = sm(v.echo, echoT, dt, 0.15);
 
     // ---- music level
@@ -336,8 +339,9 @@ export class AudioEngine {
     v.scrape = sm(v.scrape, s.scrape * 0.28, dt, 0.05);
 
     // ---- hype noise riser
-    v.hypeNoise = sm(v.hypeNoise, s.zone === 'hype' ? 0.1 + 0.28 * s.zoneT : 0, dt, 0.1);
-    this.hypeF.frequency.value = 400 * 2 ** (s.zone === 'hype' ? 5 * s.zoneT : 0);
+    const rise = s.zone === 'hype' || s.zone === 'worm';
+    v.hypeNoise = sm(v.hypeNoise, rise ? (s.zone === 'worm' ? 0.04 : 0.1) + (s.zone === 'worm' ? 0.2 : 0.28) * s.zoneT : 0, dt, 0.1);
+    this.hypeF.frequency.value = 400 * 2 ** (rise ? 5 * s.zoneT : 0);
 
     // ---- rivals: engines with Doppler, panned by lateral offset
     let tension = 0;

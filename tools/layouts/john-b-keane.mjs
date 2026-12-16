@@ -39,25 +39,22 @@ sec('drop 2b',        432, 'none', 'booster wallride wallride left90 right90 sho
 sec('lush',           528, 'tunnel', 'straight left45 hillup right45');
 sec('riser 3',        544, 'hype', 'straight hilldown booster straight');
 // ---- final drop (560): everything on
-sec('final drop',     560, 'none', 'jump booster wallride wallride right90 right90 gauntlet booster wallride left45 right45 jump hillup hilldown left90 right90 wallride wallride booster gauntlet right45 left45 wallride jump');
+sec('final drop',     560, 'none', 'jump booster wallride wallride right90 right90 short wallride left45 right45 jump hillup hilldown left90 right90');
+// ---- wormhole (640-680): closed light tube, cockpit view; the filter sweeps open towards the exit
+sec('wormhole',       640, 'worm', 'booster straight+ left45 right45 straight hillup hilldown booster straight+ straight');
+// ---- the tube opens and the track finishes with a jump into the outro
+sec('jump finish',    680, 'none', 'jump');
 // ---- outro: the closing phrase at 692
-const rest = 688 - beat;
-if (rest < 0) throw new Error('final drop overran by ' + -rest + ' beats');
-out.push(...Array.from({ length: Math.floor(rest / 4) }, () => ({ type: 'straight', zone: 'none' })));
-beat += Math.floor(rest / 4) * 4;
-if (688 - beat === 2) { out.push({ type: 'short', zone: 'none' }); beat += 2; }
 sec('outro',          688, 'echo', 'straight left45 right45 straight hillup hilldown straight straight short short');
 if (beat !== 724) throw new Error('layout is ' + beat + ' beats, song is 724');
-// Corner pairs picked by a search so the circuit sweeps around but never crosses itself.
-const CORNER_PAIRS = {
-  22: ['right90', 'left90'],
-  37: ['right90', 'left90'],
-  70: ['left90', 'left90'],
-  84: ['right90', 'left90'],
-  103: ['right90', 'left90'],
-  134: ['right90', 'right90'],
-  144: ['left90', 'left90'],
-};
-for (const [i, [a, b]] of Object.entries(CORNER_PAIRS)) { out[+i].type = a; out[+i + 1].type = b; }
+// Corner pairs (consecutive 90s) picked by a search so the circuit sweeps around but never crosses itself.
+const PAIR_OPS = [2, 3, 0, 3, 3, 3, 2];
+{
+  const O = [['left90', 'left90'], ['right90', 'right90'], ['left90', 'right90'], ['right90', 'left90']];
+  let k = 0;
+  for (let i = 0; i + 1 < out.length; i++) {
+    if (/90$/.test(out[i].type) && /90$/.test(out[i + 1].type)) { const o = O[PAIR_OPS[k++] ?? 2]; out[i].type = o[0]; out[i + 1].type = o[1]; i++; }
+  }
+}
 
 export default out;
