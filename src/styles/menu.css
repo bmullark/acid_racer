@@ -4,8 +4,7 @@
 #menu.hidden { display: none; }
 .menu-screen { width: min(1180px, 96vw); padding: 16px; text-align: center; text-shadow: 2px 2px 0 var(--black); }
 .menu-screen h2 { margin: 0 0 12px; font-weight: normal; letter-spacing: 6px; color: var(--mag); font-size: 40px; }
-.logo.big { font-size: 112px; line-height: 1; }
-.tagline { color: var(--cyan); letter-spacing: 8px; font-size: 26px; margin: 4px 0 28px; }
+.logo.big { font-size: 112px; line-height: 1; margin-bottom: 32px; }
 .menu-list { display: flex; flex-direction: column; gap: 14px; align-items: center; }
 .menu-foot { margin-top: 28px; color: var(--muted); letter-spacing: 3px; }
 

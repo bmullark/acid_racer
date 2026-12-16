@@ -61,7 +61,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 * **More terrain**: banked-wall sections that take you onto the ceiling, branching routes with a shortcut, moving obstacles.
 * **More weapons and pickups**: shields, mines with a trigger delay, a "reverse controls" smoke, power-ups that depend on the song's samples (each sample a pickup kind).
 * **A track-length-aware auto layout** that places jumps on crash cymbals and wormholes in the final drop by detecting song structure from the clip names.
-* **Mobile/touch controls** (steer by tilt or on-screen buttons).
+* **Mobile**: on-screen buttons and fullscreen are done ([touch-controls](features/touch-controls.md)). Still open: tilt steering, a touch-friendly builder, and a play-test on real devices.
 * **Accessibility**: reduced-motion option for the warp and smoke overlays; colour-blind safe presets.
 
 ## Open questions

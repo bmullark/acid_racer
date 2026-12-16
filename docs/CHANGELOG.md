@@ -2,6 +2,12 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Phones and tablets  (branch `feature/mobile-controls`)
+
+* **On-screen controls** during a race on touch devices: ◀ ▶ steer, BOOST/BRAKE, and round HOP, DRIFT and FIRE buttons. Each holds a key code on `PlayerInput.setKey`, so the ship cannot tell touch from keyboard; buttons are multi-touch ([features/touch-controls.md](features/touch-controls.md)).
+* **Fullscreen** button on the menu and in the race (Android and desktop); on iPhone, Add to Home Screen runs it fullscreen. Landscape is requested, and portrait shows a "turn your phone" screen.
+* The builder remains desktop-only.
+
 ## Test deployment  (branch `feature/drift-pump-online`)
 
 * **Live at https://acidracer.mullark.ie** on the Hetzner box shared with indy-kitty: nginx serves the build and proxies `/api` and `/ws` to a PM2 process; the whole site is behind basic auth because it hosts unreleased songs ([030](decisions/030-hetzner-test-deployment.md), [deployment.md](deployment.md)). `./deploy/deploy.sh` releases; `server/dev.mjs` honours `HOST`.
