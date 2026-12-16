@@ -1,0 +1,81 @@
+import { PIECES } from '../sim/pieces.js';
+import { clamp } from '../util/math.js';
+import { formatRaceTime } from '../util/format.js';
+import { $, setHidden } from '../util/dom.js';
+
+const WARN_AHEAD = 90;           // units: how far ahead we announce the next feature
+const WARN_KINDS = ['jump', 'pipe', 'obst', 'pad'];
+
+/** The race HUD: speed, position, timer, boost bar, pints, messages, countdown, results. */
+export class Hud {
+  constructor() {
+    this.message = { text: '', seconds: 0 };
+    this.dotsBuilt = false;
+  }
+
+  /** Clear state for a new race. */
+  reset() {
+    this.message = { text: '', seconds: 0 };
+    this.dotsBuilt = false;
+    $('hud-dots').replaceChildren();
+    setHidden($('results'), true);
+    setHidden($('countdown'), false);
+  }
+
+  flash(text, seconds = 1.2) { this.message = { text, seconds }; }
+  setCountdown(text) { $('countdown').textContent = text; }
+  hideCountdown(afterMs = 600) { setTimeout(() => setHidden($('countdown'), true), afterMs); }
+  setCockpitOpacity(v) { $('cockpit').style.opacity = String(v); }
+
+  /** Called every frame while a race is showing. */
+  update({ player, ships, ranking, track, time, finished, tempoScale, pints, songName }) {
+    const position = ranking.indexOf(player) + 1;
+    $('hud-speed').textContent = String(Math.round(player.vs * tempoScale * 7)).padStart(3, '0');
+    $('hud-pos').textContent = `${position}/${ships.length}`;
+    $('hud-time').textContent = formatRaceTime(finished ? player.finishTime : time);
+    $('hud-boost-fill').style.width = `${Math.round(player.boostEnv * 100)}%`;
+    setHidden($('hud-pints-box'), !pints.total);
+    $('hud-pints').textContent = `${pints.count}/${pints.total}`;
+    this.updateProgress(ships, track, player);
+
+    this.message.seconds = Math.max(0, this.message.seconds - 1 / 60);
+    $('hud-msg').textContent = this.message.seconds > 0 ? this.message.text : '';
+    $('hud-next').textContent = this.nextFeature(track, player.s);
+    $('hud-song').textContent = songName;
+    $('hud-hint').classList.toggle('dim', time > 8);
+  }
+
+  updateProgress(ships, track, player) {
+    $('hud-prog-fill').style.width = `${clamp(player.s / track.length, 0, 1) * 100}%`;
+    const dots = $('hud-dots');
+    if (!this.dotsBuilt) {
+      for (const s of ships) {
+        const d = document.createElement('i');
+        d.style.background = '#' + s.color.toString(16).padStart(6, '0');
+        if (s.isPlayer) d.className = 'me';
+        dots.appendChild(d);
+      }
+      this.dotsBuilt = true;
+    }
+    ships.forEach((s, i) => { dots.children[i].style.left = `${clamp(s.s / track.length, 0, 1) * 100}%`; });
+  }
+
+  /** "⤴ JUMP" style callout for the next special piece within range. */
+  nextFeature(track, s) {
+    for (let pi = track.pieceIndexAt(s); pi < track.pieces.length; pi++) {
+      const away = track.pieceStart[pi] - s;
+      if (away > WARN_AHEAD) break;
+      if (away < 4) continue;
+      const def = PIECES[track.pieces[pi].type];
+      if (WARN_KINDS.includes(def.kind)) return `${def.glyph} ${def.name.toUpperCase()}`;
+    }
+    return '';
+  }
+
+  showResults(ranking) {
+    const rows = ranking.map((s, i) =>
+      `<tr class="${s.isPlayer ? 'me' : ''}"><td>${i + 1}</td><td>${s.name}</td><td>${s.finished ? formatRaceTime(s.finishTime) : 'DNF'}</td><td>${s.trickScore || ''}</td></tr>`).join('');
+    $('results-body').innerHTML = `<table><thead><tr><th>POS</th><th>PILOT</th><th>TIME</th><th>TRICKS</th></tr></thead><tbody>${rows}</tbody></table>`;
+    setHidden($('results'), false);
+  }
+}

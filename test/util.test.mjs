@@ -1,0 +1,29 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { unitsToSeconds, secondsToUnits } from '../src/sim/tempo.js';
+import { formatClock, formatRaceTime } from '../src/util/format.js';
+import { clamp, lerp, seededRandom, smooth, boxBlur } from '../src/util/math.js';
+
+test('tempo conversion round-trips', () => {
+  assert.equal(unitsToSeconds(10, 120), 0.5);                  // one beat at 120 BPM
+  assert.ok(Math.abs(secondsToUnits(unitsToSeconds(137, 93), 93) - 137) < 1e-9);
+});
+
+test('formatting', () => {
+  assert.equal(formatClock(125), '2:05');
+  assert.equal(formatClock(-5), '-0:05');
+  assert.equal(formatClock(NaN), '--:--');
+  assert.equal(formatRaceTime(65.5), '1:05.50');
+});
+
+test('math helpers', () => {
+  assert.equal(clamp(5, 0, 1), 1);
+  assert.equal(lerp(0, 10, 0.25), 2.5);
+  assert.ok(smooth(0, 1, 0.1, 0.1) > 0 && smooth(0, 1, 0.1, 0.1) < 1);
+  assert.deepEqual([...boxBlur(Float32Array.from([0, 3, 0]), 1)], [1, 1, 1]);
+});
+
+test('seeded random is deterministic and in range', () => {
+  const a = seededRandom(7), b = seededRandom(7);
+  for (let i = 0; i < 20; i++) { const v = a(); assert.equal(v, b()); assert.ok(v >= 0 && v < 1); }
+});

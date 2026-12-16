@@ -1,25 +1,14 @@
 import { Track } from './sim/track.js';
+import { STARTER } from './starterTrack.js';
 
-const KEY = 'acid_racer.project.v1';
+const STORAGE_KEY = 'acid_racer.project.v1';
+const UNDO_LIMIT = 100;
 
-// Starter layout, laid out against the built-in 128 BPM demo song:
-// intro -> riser build -> drop -> tunnel/echo breakdown -> drop 2 -> outro.
-const L = (type, zone = 'none') => ({ type, zone });
-export const STARTER = [
-  // intro
-  L('straight'), L('straight'), L('left45'), L('right45'), L('straight'), L('hillup'), L('straight'), L('hilldown'),
-  // build (riser)
-  L('right45', 'hype'), L('left45', 'hype'), L('straight', 'hype'), L('booster', 'hype'), L('straight', 'hype'), L('straight', 'hype'), L('short', 'hype'), L('short', 'hype'), L('straight', 'hype'),
-  // drop A
-  L('jump'), L('booster'), L('left90'), L('right90'), L('straight'), L('wallride'), L('wallride'), L('hillup'), L('hilldown'), L('jump'), L('straight'), L('right45'), L('left45'), L('booster'), L('straight'),
-  // breakdown
-  L('straight', 'tunnel'), L('left45', 'tunnel'), L('straight', 'tunnel'), L('right45', 'echo'), L('straight', 'echo'), L('straight', 'echo'), L('straight', 'hype'), L('straight', 'hype'),
-  // drop B
-  L('jump'), L('booster'), L('wallride'), L('wallride'), L('left90'), L('right90'), L('gauntlet'), L('jump'), L('straight'), L('hillup'), L('hilldown'), L('booster'),
-  // outro
-  L('straight'), L('straight'), L('straight'), L('straight', 'echo'), L('straight', 'echo'), L('straight', 'echo'),
-];
-
+/**
+ * The track being built: a name, an ordered list of pieces { type, zone, items },
+ * undo/redo, JSON import/export and localStorage autosave.
+ * Observers subscribe with onChange; every mutation emits and persists.
+ */
 export class Project {
   constructor() {
     this.name = 'STARTER TRACK';
@@ -40,7 +29,7 @@ export class Project {
   snapshot() { return JSON.stringify({ pieces: this.pieces }); }
   checkpoint() {
     this.undoStack.push(this.snapshot());
-    if (this.undoStack.length > 100) this.undoStack.shift();
+    if (this.undoStack.length > UNDO_LIMIT) this.undoStack.shift();
     this.redoStack.length = 0;
   }
   undo() {
@@ -89,11 +78,11 @@ export class Project {
   }
 
   persist() {
-    try { localStorage.setItem(KEY, JSON.stringify(this.toJSON())); } catch (e) { /* storage unavailable */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.toJSON())); } catch (e) { /* storage unavailable */ }
   }
   load() {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const o = JSON.parse(raw);
       if (o && Array.isArray(o.pieces) && o.pieces.length) {
