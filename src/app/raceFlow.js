@@ -22,7 +22,7 @@ export function bindRaceFlow(app) {
 function extras(app, setup, player) {
   const out = [];
   if (setup.online) {
-    const waiting = app.race.ships.some((s) => !s.finished);
+    const waiting = app.race.ships.some((s) => !s.finished && !(app.race.spectating && s === app.race.player));
     out.push(el('div', { class: 'note' }, waiting ? `ROOM ${setup.online.code} · WAITING FOR THE OTHERS TO FINISH…` : `ROOM ${setup.online.code} · RACE OVER`));
     return out;
   }

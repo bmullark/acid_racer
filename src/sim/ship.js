@@ -1,4 +1,4 @@
-import { V0, GRAVITY, HOVER, HOP_VY, LOOP_MIN_SPEED, WARP_SECONDS, WARP_BOOST } from './constants.js';
+import { V0, PAD_HALF_WIDTH, GRAVITY, HOVER, HOP_VY, LOOP_MIN_SPEED, WARP_SECONDS, WARP_BOOST } from './constants.js';
 import { PIECES } from './pieces.js';
 import { updateSpin, resolveLanding } from './tricks.js';
 import { hitObstacles, collectPickups } from './shipInteractions.js';
@@ -196,7 +196,7 @@ export class Ship {
 
   touchPads(dt, S) {
     this.padCool -= dt;
-    if (S.pad && this.grounded && Math.abs(this.x) <= 4.2) {
+    if (S.pad && this.grounded && Math.abs(this.x) <= PAD_HALF_WIDTH) {
       if (this.padCool <= 0) this.events.push({ type: 'boost' });
       this.padCool = 0.5;
       this.boostEnv = 1;

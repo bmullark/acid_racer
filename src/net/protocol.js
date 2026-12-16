@@ -16,8 +16,9 @@
  *   leave  {}
  *
  * server -> client
- *   room    { code, you, hostId, course, phase, players: [{ id, name, character, ready, finished, ms }] }
- *   start   { startAt, slots: { id: [s, x] } }       startAt is server time (ms)
+ *   room    { code, you, hostId, course, phase, players: [{ id, name, character, ready, finished, ms, spectator }] }
+ *           (someone who joins after the lobby is a spectator until the next lobby, when they become a racer)
+ *   start   { startAt, slots: { id: [s, x] } }       startAt is server time (ms); a spectator who joins mid-race is sent it too
  *   snap    { now, players: [{ id, at, s, x, y, vs, vx, vy, pitch, heading, roll, spin, boost, drift }] }
  *   fire    { from, weapon, s, x }
  *   finish  { id, ms }
@@ -27,7 +28,8 @@
  *   error   { message }
  */
 export const PROTOCOL_VERSION = 1;
-export const MAX_PLAYERS = 8;
+export const MAX_PLAYERS = 8;               // racers in a room
+export const MAX_SPECTATORS = 8;            // extra people who may watch
 export const COUNTDOWN_MS = 5000;           // from "start" to GO; everyone's 3-2-1 counts down to the same instant
 export const SNAPSHOT_HZ = 20;
 export const STATE_MIN_INTERVAL_MS = 30;    // a client may not send state faster than this
@@ -41,7 +43,9 @@ export const MIN_RACE_MS = 15000;           // no finish counts if it is faster 
 export const FIRE_COOLDOWN_MS = 400;
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no I, L, O, 0, 1
 export const ROOM_CODE_LENGTH = 5;
-export const GRID_SLOTS = [[8, 0], [5, -4.5], [5, 4.5], [2, -2.2], [2, 2.2], [-1, -4.5], [-1, 4.5], [-4, 0]];   // [s, x] on the starting grid
+// [s, x] on the starting grid. Every x is inside a boost pad's reach (PAD_HALF_WIDTH): a racer who is not steering
+// still crosses the pads, so the racers on the outside of the grid are not left without boost.
+export const GRID_SLOTS = [[8, 0], [5, -3.4], [5, 3.4], [2, -1.7], [2, 1.7], [-1, -3.4], [-1, 3.4], [-4, 0]];
 
 /** Numeric fields of a ship state, each with the range the server clamps it to. */
 export const STATE_FIELDS = {

@@ -3,6 +3,8 @@ import { CHARACTERS, DEFAULT_CHARACTER } from '../sim/characters.js';
 import { PLAYER_GRID } from './rivals.js';
 import { handleRemoteFire } from './weaponEvents.js';
 
+const MIRRORED = ['s', 'x', 'y', 'vs', 'vx', 'vy', 'pitch', 'heading', 'roll', 'spin', 'boostEnv'];   // what the camera needs of the followed ship
+
 /**
  * The online half of a race: other humans appear as remote ships that follow their snapshots, my state
  * goes out about 20 times a second, shots and finishes are relayed, and the countdown runs to the
@@ -12,14 +14,21 @@ import { handleRemoteFire } from './weaponEvents.js';
  * not collide. A shot applies to *me* only if I am in its reach: victims apply effects to themselves.
  */
 export class OnlineRace {
-  constructor(race, session) {
+  /** @param {{ spectate?: boolean }} [options] spectate: watch the racers instead of racing (see below) */
+  constructor(race, session, { spectate = false } = {}) {
     this.race = race;
     this.session = session;
+    this.spectate = spectate;
     this.remotes = new Map();                 // player id -> remote Ship
+    this.watchedId = null;                    // spectating: which racer the camera follows
     this.unsubscribe = [
-      session.on('fire', (m) => handleRemoteFire(race, m, this.remotes.get(m.from))),
       session.on('finish', (m) => this.remoteFinished(m)),
     ];
+    if (spectate) {
+      this.unsubscribe.push(session.on('results', () => race.showResults()));
+      this.onKey = (e) => { if (e.code === 'ArrowLeft') this.watchNext(-1); else if (e.code === 'ArrowRight') this.watchNext(1); };
+      window.addEventListener('keydown', this.onKey);
+    } else this.unsubscribe.push(session.on('fire', (m) => handleRemoteFire(race, m, this.remotes.get(m.from))));
   }
 
   get startAt() { return this.session.startAt; }
@@ -28,7 +37,7 @@ export class OnlineRace {
   /** Create the remote ships (with meshes) for everyone else in the room. */
   spawnRemotes(world) {
     for (const p of this.session.players) {
-      if (p.id === this.session.you) continue;
+      if (p.id === this.session.you || p.spectator) continue;
       const c = CHARACTERS[p.character] ?? CHARACTERS[DEFAULT_CHARACTER];
       const ship = new Ship(p.name, { color: c.color, character: p.character });
       ship.remote = true; ship.id = p.id;
@@ -36,8 +45,41 @@ export class OnlineRace {
       ship.mesh = world.makeShip(c.color, c.accent, c.look);
       this.remotes.set(p.id, ship);
     }
+    this.watchedId = this.remotes.keys().next().value ?? null;
+    this.announceWatched();
     return [...this.remotes.values()];
   }
+
+  // ------------------------------------------------------------------ spectating
+  // A spectator has no ship of their own. The race keeps a hidden stand-in 'player' that the camera follows;
+  // every frame `mirrorWatched` copies the followed racer's (interpolated) state onto it.
+
+  /** The remote ship being followed, or null. */
+  get watched() { return this.remotes.get(this.watchedId) ?? null; }
+
+  /** Follow the next (+1) or previous (-1) racer. */
+  watchNext(step) {
+    const ids = [...this.remotes.keys()];
+    if (!ids.length) return;
+    this.watchedId = ids[(ids.indexOf(this.watchedId) + step + ids.length) % ids.length];
+    this.announceWatched();
+  }
+
+  announceWatched() {
+    const name = document.getElementById('spec-name');
+    if (name) name.textContent = this.watched ? `WATCHING ${this.watched.name}` : 'WAITING FOR RACERS…';
+  }
+
+  /** Put the stand-in where the followed racer is. */
+  mirrorWatched(stand) {
+    const w = this.watched;
+    if (!w) return;
+    for (const key of MIRRORED) stand[key] = w[key];
+    stand.grounded = true;
+  }
+
+  /** Seconds the race has been running on the server's clock (0 before GO): how far into the song a late spectator should be. */
+  secondsSinceGo() { return Math.max(0, -this.msToGo() / 1000); }
 
   /** Milliseconds until GO on the server's clock (negative once it has passed). */
   msToGo() { return this.session.startAt - this.session.serverNow(); }
@@ -69,5 +111,8 @@ export class OnlineRace {
     this.race.refreshResults();
   }
 
-  dispose() { for (const off of this.unsubscribe) off(); }
+  dispose() {
+    for (const off of this.unsubscribe) off();
+    if (this.onKey) window.removeEventListener('keydown', this.onKey);
+  }
 }

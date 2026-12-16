@@ -4,7 +4,7 @@ import { CHARACTERS, CHARACTER_IDS } from '../sim/characters.js';
 
 /** Where everyone sits on the starting grid ([s, x]): the player in front, rivals around. */
 export const PLAYER_GRID = [8, 0];
-const RIVAL_SLOTS = [[5, -4.5], [5, 4.5], [2, -2.2], [2, 2.2]];
+const RIVAL_SLOTS = [[5, -3.4], [5, 3.4], [2, -1.7], [2, 1.7]];      // inside a boost pad's reach (PAD_HALF_WIDTH)
 
 /** The player's ship for a character: stats, colours, mesh. */
 export function spawnPlayer(world, characterId) {

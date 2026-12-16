@@ -77,3 +77,4 @@
 .chat-row { display: flex; gap: 8px; margin-top: 6px; }
 .chat-input { flex: 1; font: inherit; font-size: 22px; padding: 4px 10px; color: var(--white); background: var(--well); border: 3px solid var(--line); min-width: 0; }
 .chat-send { font-size: 20px; }
+.lobby-watchers { color: var(--muted); letter-spacing: 3px; font-size: 18px; margin: 6px 0; }

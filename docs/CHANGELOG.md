@@ -2,13 +2,18 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Spectators and a boost fix  (branch `feature/spectate-and-boost-fix`)
+
+* **Joining a room mid-race** no longer fails: you arrive as a spectator, in the lobby, and choose **WATCH THE RACE** (the camera follows a racer, ◀ ▶ or the arrow keys switch, the song joins at the right point) or wait. At the rematch spectators become racers. Spectators never gate the start, the finish or the results ([features/online-racing.md](features/online-racing.md)).
+* **Boost fix**: the second and third grid slots sat at x = ±4.5, just outside a boost pad's reach (±4.2), so anyone not steering to the middle missed the pads. All slots are now inside the pad (a test guards it); the touch "BOOST" button is renamed GAS, which is what it is.
+
 ## Lobby chat  (branch `feature/lobby-chat`)
 
 * **Chat in the room lobby**: text box and log under the racer list. The server cleans each line (200 characters, no control characters), rate-limits it (one per 0.6 s per player), relays it to everyone, and keeps the last 40 lines to replay to people who join later. See [online-racing](features/online-racing.md).
 
 ## Phones and tablets  (branch `feature/mobile-controls`)
 
-* **On-screen controls** during a race on touch devices: touching the left or right half of the screen steers, BOOST/BRAKE, and round HOP, DRIFT and FIRE buttons. Each holds a key code on `PlayerInput.setKey`, so the ship cannot tell touch from keyboard; buttons are multi-touch ([features/touch-controls.md](features/touch-controls.md)).
+* **On-screen controls** during a race on touch devices: touching the left or right half of the screen steers, GAS/BRAKE, and round HOP, DRIFT and FIRE buttons. Each holds a key code on `PlayerInput.setKey`, so the ship cannot tell touch from keyboard; buttons are multi-touch ([features/touch-controls.md](features/touch-controls.md)).
 * **Fullscreen** button on the menu and in the race (Android and desktop); on iPhone, Add to Home Screen runs it fullscreen. Landscape is requested, and portrait shows a "turn your phone" screen.
 * The builder remains desktop-only.
 

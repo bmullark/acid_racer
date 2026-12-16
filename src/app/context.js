@@ -1,4 +1,5 @@
 import { TouchControls, isTouchDevice } from '../ui/touchControls.js';
+import { fullscreenButton } from '../ui/fullscreen.js';
 import { World } from '../gfx/world.js';
 import { AudioEngine } from '../audio/engine.js';
 import { Project } from '../project.js';
@@ -31,6 +32,8 @@ export function createApp() {
   app.race = new Race(app, { onExit: () => app.exitRace() });
   app.touch = new TouchControls(app.race.input, () => app.exitRace());
   app.touch.mount($('race-ui'));
+  const spectateFullscreen = fullscreenButton();
+  if (spectateFullscreen) $('spectate-bar').append(spectateFullscreen);
 
   /** Switch between the menu, the builder and the race UI. */
   app.setMode = (mode) => {
@@ -42,7 +45,7 @@ export function createApp() {
     $('race-ui').classList.toggle('hidden', !racing);
     $('view').style.cursor = racing ? 'none' : mode === 'build' ? 'grab' : 'default';
     app.editor.setActive(mode === 'build');
-    app.touch.setActive(racing && isTouchDevice());
+    app.touch.setActive(racing && isTouchDevice() && !app.race.setup?.spectate);
     if (racing) { app.race.attach(); app.race.start(); }
     else {
       if (was === 'race') { app.race.detach(); app.race.stop(); }

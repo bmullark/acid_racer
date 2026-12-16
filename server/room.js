@@ -1,5 +1,5 @@
 import {
-  MAX_PLAYERS, COUNTDOWN_MS, FINISH_GRACE_MS, STATE_MIN_INTERVAL_MS, MAX_SPEED, MIN_RACE_MS, FIRE_COOLDOWN_MS,
+  MAX_PLAYERS, MAX_SPECTATORS, COUNTDOWN_MS, FINISH_GRACE_MS, STATE_MIN_INTERVAL_MS, MAX_SPEED, MIN_RACE_MS, FIRE_COOLDOWN_MS,
   GRID_SLOTS, cleanState, cleanPlayerName, cleanChatText, CHAT_MIN_INTERVAL_MS, CHAT_HISTORY,
 } from '../src/net/protocol.js';
 import { CHARACTER_IDS } from '../src/sim/characters.js';
@@ -26,10 +26,13 @@ export class Room {
     this.phase = 'lobby';
     this.startAt = 0;
     this.firstFinishAt = 0;
+    this.lastStart = null;              // the last 'start' message, replayed to spectators who join mid-race
     this.chatLog = [];                  // the last CHAT_HISTORY lines, for people who join later
   }
 
   get size() { return this.players.size; }
+  /** The people actually racing (everyone but the spectators). */
+  get racers() { return [...this.players.values()].filter((p) => !p.spectator); }
   get isEmpty() { return this.players.size === 0; }
 
   /** Broadcast to everyone (or everyone but `except`). */
@@ -38,7 +41,7 @@ export class Room {
   roomMessage(forId) {
     return {
       t: 'room', code: this.code, you: forId, hostId: this.hostId, course: this.course, phase: this.phase,
-      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, character: p.character, ready: p.ready, finished: p.finished, ms: p.ms })),
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, character: p.character, ready: p.ready, finished: p.finished, ms: p.ms, spectator: !!p.spectator })),
     };
   }
 
@@ -46,20 +49,22 @@ export class Room {
   announce() { for (const id of this.players.keys()) this.send(id, this.roomMessage(id)); }
 
   // ------------------------------------------------------------------ joining and leaving
+  /** Join a room. Once the race is under way (or over) a newcomer is a spectator until the next lobby. */
   join(id, { name, character }, course = null) {
     if (this.players.has(id)) return { ok: true };
-    if (this.players.size >= MAX_PLAYERS) return { ok: false, error: 'room is full' };
-    if (this.phase !== 'lobby') return { ok: false, error: 'the race has already started' };
+    const spectator = this.phase !== 'lobby';
+    if (spectator ? this.players.size - this.racers.length >= MAX_SPECTATORS : this.racers.length >= MAX_PLAYERS) return { ok: false, error: 'room is full' };
     if (!this.hostId) { this.hostId = id; if (course) this.course = course; }
-    this.players.set(id, { id, name: cleanPlayerName(name), character: CHARACTER_IDS.includes(character) ? character : CHARACTER_IDS[0], ready: false, state: null, stateAt: 0, lastFire: 0, lastChat: 0, finished: false, ms: null });
+    this.players.set(id, { id, name: cleanPlayerName(name), character: CHARACTER_IDS.includes(character) ? character : CHARACTER_IDS[0], ready: false, spectator, state: null, stateAt: 0, lastFire: 0, lastChat: 0, finished: false, ms: null });
     this.announce();
+    if (spectator && this.lastStart && this.phase !== 'done') this.send(id, this.lastStart);
     if (this.chatLog.length) this.send(id, { t: 'chat', messages: this.chatLog });
     return { ok: true };
   }
 
   leave(id, now) {
     if (!this.players.delete(id)) return;
-    if (this.hostId === id) this.hostId = this.players.keys().next().value ?? null;     // the next player hosts
+    if (this.hostId === id) this.hostId = (this.racers[0] ?? [...this.players.values()][0])?.id ?? null;     // the next racer hosts
     this.announce();
     if (this.phase === 'racing') this.checkDone(now);
   }
@@ -67,7 +72,7 @@ export class Room {
   // ------------------------------------------------------------------ lobby
   setReady(id, ready) {
     const p = this.players.get(id);
-    if (!p || this.phase !== 'lobby') return;
+    if (!p || p.spectator || this.phase !== 'lobby') return;
     p.ready = !!ready;
     this.announce();
   }
@@ -82,15 +87,16 @@ export class Room {
   /** Host starts the countdown. Needs two players, a course, and everyone ready. */
   start(id, now) {
     if (id !== this.hostId || this.phase !== 'lobby') return { ok: false, error: 'only the host can start from the lobby' };
-    if (this.players.size < 2) return { ok: false, error: 'a head-to-head needs at least two racers' };
+    if (this.racers.length < 2) return { ok: false, error: 'a head-to-head needs at least two racers' };
     if (!this.course) return { ok: false, error: 'pick a track first' };
-    if ([...this.players.values()].some((p) => !p.ready)) return { ok: false, error: 'waiting for everyone to load the track' };
+    if (this.racers.some((p) => !p.ready)) return { ok: false, error: 'waiting for everyone to load the track' };
     this.phase = 'countdown';
     this.startAt = now + COUNTDOWN_MS;
     const slots = {};
-    [...this.players.keys()].forEach((pid, i) => { slots[pid] = GRID_SLOTS[i % GRID_SLOTS.length]; });
+    this.racers.forEach((p, i) => { slots[p.id] = GRID_SLOTS[i % GRID_SLOTS.length]; });
+    this.lastStart = { t: 'start', startAt: this.startAt, slots };
     this.announce();
-    this.broadcast({ t: 'start', startAt: this.startAt, slots });
+    this.broadcast(this.lastStart);
     return { ok: true };
   }
 
@@ -113,7 +119,7 @@ export class Room {
   state(id, raw, now) {
     const p = this.players.get(id);
     const clean = cleanState(raw);
-    if (!p || !clean || (this.phase !== 'racing' && this.phase !== 'countdown')) return false;
+    if (!p || p.spectator || !clean || (this.phase !== 'racing' && this.phase !== 'countdown')) return false;
     if (now - p.stateAt < STATE_MIN_INTERVAL_MS) return false;
     if (p.state && p.stateAt) {
       const dt = Math.max(0.02, (now - p.stateAt) / 1000);
@@ -131,14 +137,14 @@ export class Room {
 
   fire(id, weapon, now) {
     const p = this.players.get(id);
-    if (!p || this.phase !== 'racing' || !p.state || now - p.lastFire < FIRE_COOLDOWN_MS) return;
+    if (!p || p.spectator || this.phase !== 'racing' || !p.state || now - p.lastFire < FIRE_COOLDOWN_MS) return;
     p.lastFire = now;
     this.broadcast({ t: 'fire', from: id, weapon: WEAPON_IDS.includes(weapon) ? weapon : WEAPON_IDS[0], s: p.state.s, x: p.state.x }, id);
   }
 
   finish(id, ms, now) {
     const p = this.players.get(id);
-    if (!p || p.finished || this.phase !== 'racing') return;
+    if (!p || p.spectator || p.finished || this.phase !== 'racing') return;
     const t = Number(ms);
     if (!Number.isFinite(t) || t < MIN_RACE_MS || t > 3600000) return;
     p.finished = true; p.ms = Math.round(t);
@@ -155,14 +161,14 @@ export class Room {
 
   checkDone(now) {
     if (this.phase !== 'racing') return;
-    if (this.players.size === 0 || [...this.players.values()].every((p) => p.finished)) this.endRace();
+    if (this.racers.every((p) => p.finished)) this.endRace();
     else void now;
   }
 
   endRace() {
     if (this.phase === 'done') return;
     this.phase = 'done';
-    const all = [...this.players.values()];
+    const all = this.racers;
     const order = [...all.filter((p) => p.finished).sort((a, b) => a.ms - b.ms), ...all.filter((p) => !p.finished).sort((a, b) => (b.state?.s ?? 0) - (a.state?.s ?? 0))]
       .map((p) => ({ id: p.id, ms: p.ms }));
     this.broadcast({ t: 'results', order });
@@ -172,8 +178,8 @@ export class Room {
   /** Back to the lobby for another race (host only). */
   rematch(id) {
     if (id !== this.hostId || this.phase !== 'done') return;
-    this.phase = 'lobby'; this.firstFinishAt = 0; this.startAt = 0;
-    for (const p of this.players.values()) Object.assign(p, { ready: false, state: null, stateAt: 0, finished: false, ms: null });
+    this.phase = 'lobby'; this.firstFinishAt = 0; this.startAt = 0; this.lastStart = null;
+    for (const p of this.players.values()) Object.assign(p, { spectator: false, ready: false, state: null, stateAt: 0, finished: false, ms: null });
     this.announce();
   }
 }
