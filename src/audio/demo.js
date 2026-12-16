@@ -9,13 +9,31 @@ function lcg(seed) {
   return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
 }
 
+const CHUNK = 8;                      // bars per offline graph (one giant graph renders very slowly)
+const TAIL = 5;                       // seconds of ring-out rendered past each chunk
+
 export async function renderDemo(sampleRate = 44100) {
+  const bar = (60 / DEMO_BPM) * 4;
+  const total = Math.ceil((BARS * bar + 2) * sampleRate);
+  const out = new AudioBuffer({ numberOfChannels: 2, length: total, sampleRate });
+  const rnd = lcg(1337);
+  for (let b0 = 0; b0 < BARS; b0 += CHUNK) {
+    const buf = await renderChunk(b0, Math.min(BARS, b0 + CHUNK), sampleRate, rnd);
+    const at = Math.round(b0 * bar * sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const src = buf.getChannelData(c), dst = out.getChannelData(c);
+      for (let i = 0, n = Math.min(src.length, total - at); i < n; i++) dst[at + i] += src[i];
+    }
+  }
+  return out;
+}
+
+async function renderChunk(b0, b1, sampleRate, rnd) {
   const beat = 60 / DEMO_BPM;
   const bar = beat * 4;
   const step = beat / 4;
-  const dur = BARS * bar + 2;
+  const dur = (b1 - b0) * bar + TAIL;
   const ctx = new OfflineAudioContext(2, Math.ceil(dur * sampleRate), sampleRate);
-  const rnd = lcg(1337);
 
   const master = ctx.createGain();
   master.gain.value = 0.8;
@@ -111,8 +129,8 @@ export async function renderDemo(sampleRate = 44100) {
   const arpNotes = [57, 60, 64, 67, 69, 67, 64, 60, 57, 60, 64, 72, 69, 67, 64, 60];
   const chords = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]];
 
-  for (let b = 0; b < BARS; b++) {
-    const t0 = b * bar;
+  for (let b = b0; b < b1; b++) {
+    const t0 = (b - b0) * bar;
     const sec = b < 8 ? 'intro' : b < 16 ? 'build' : b < 32 ? 'dropA' : b < 40 ? 'break' : b < 56 ? 'dropB' : 'outro';
     const fade = sec === 'outro' ? 1 - (b - 56) / 9 : 1;
 
