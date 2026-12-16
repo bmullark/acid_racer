@@ -32,6 +32,14 @@ export const HEX = {
   pintRing: 0xffd23a,
   gateStart: 0x7cff00,
   gateFinish: 0xffffff,
+  tap: 0xff2bd6,                 // snare
+  hatOrb: 0x39ff88,              // hats: green
+  note: 0x4fa8ff,                // melody: blue
+  subOrb: 0xff8a00,              // bass: orange
+  hurdle: 0xff3b6b,
+  rhythmHat: 0xff4fd8,
+  rhythmBass: 0x20e0ff,
+  rhythmKick: 0xffffff,
   portalGhost: 0x4a6cff,
   portalTablet: 0xe8202a,
   portalHalo: 0x7cf6ff,

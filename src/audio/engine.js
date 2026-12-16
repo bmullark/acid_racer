@@ -13,6 +13,8 @@ import { SoundEffects } from './soundEffects.js';
  *
  * It owns the AudioContext, song loading and the transport (play / stop / song time).
  */
+const GRID_GRACE = 0.04;      // seconds after a grid line that still counts as "on" it
+
 export class AudioEngine {
   constructor() {
     this.ctx = null;
@@ -25,7 +27,7 @@ export class AudioEngine {
     this.playing = false;
     this.listeners = new Set();
     this.mix = new ReactiveMix();
-    this.sfx = new SoundEffects(() => this.ctx, () => this.graph, this.mix.params);
+    this.sfx = new SoundEffects(() => this.ctx, () => this.graph, this.mix.params, { samples: () => this.samples, grid: (beats) => this.secondsToGrid(beats), clock: () => ({ beat: this.playing ? this.songBeat() : null, beatSeconds: this.beatDur }) });
   }
 
   /** Current smoothed mix parameters (also handy in the console). */
@@ -63,6 +65,18 @@ export class AudioEngine {
   async addSample(name, arrayBuffer) {
     this.ensure();
     this.samples[name] = await this.ctx.decodeAudioData(arrayBuffer);
+  }
+
+  /** Forget every sample (the previous song's drink / boost) before loading a new song's. */
+  clearSamples() { this.samples = {}; }
+
+  /** Seconds until the song's next 16th-note line, so one-shots can land on the grid (0 when no song is playing). */
+  secondsToGrid(gridBeats = 0.25) {
+    if (!this.playing) return 0;
+    const beat = this.songBeat();
+    const since = (beat - Math.floor(beat / gridBeats) * gridBeats) * this.beatDur;
+    if (since < GRID_GRACE) return 0;                              // just after a grid line: that already feels on the beat
+    return Math.max(0, (Math.ceil(beat / gridBeats) * gridBeats - beat) * this.beatDur);
   }
 
   /** Play a song sample straight to the master bus so it cuts through the music filters. */

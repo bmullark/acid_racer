@@ -2,6 +2,24 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Menu, racers, leagues and element orbs  (branch `feature/menu-characters-league`)
+
+* **Menu** as the landing page: RACE / BUILD TRACK; track select with the six library tracks plus your own; leagues; racer select ([023](decisions/023-menu-and-courses.md)).
+* **Five racers** with their own stats and orb affinities; the AI field uses the rest ([024](decisions/024-characters-as-data.md)).
+* **Element orbs**: green hats (a shuffle that weaves), magenta snare taps, blue melody gems, orange bass orbs, snare hurdles to hop, slalom cones; bass-entry corners in generated tracks ([025](decisions/025-element-orbs.md)).
+* **Quieter boost**: a fifth of the level, on the next beat, at most every two beats, and the mix no longer thins on a boost.
+* **Challenge links** (`#join=`) with a time to beat ([026](decisions/026-challenge-links.md)); live rooms still need a server.
+* Songs now carry a world (`--theme`) and the index has `bpm`, `beats`, `theme`; tests 69 -> 105 (the rhythm tests had silently not been running; now they do).
+
+## Music-driven tracks and a rhythm layer  (branch `feature/music-driven-tracks`)
+
+* **Five songs imported** with their instrument tracks: Oro Mo Bhadin, Yu Ming Lush, Well Below Remix, Mumbro Top, Drowsie Maggie; John B Keane re-imported for timing and events ([020](decisions/020-events-from-ableton.md), [021](decisions/021-generated-layouts.md)).
+* **Rhythm layer**: taps on the snare, notes on the melody, posts on the hats, pillars on the bass, bands on the kick, spawned ahead of the player to land on the beat ([018](decisions/018-rhythm-spawner.md)); BEAT streak in the HUD.
+* **Timing**: the importer measures the beat-grid offset and tempo drift against the mix ([019](decisions/019-timing-alignment.md)).
+* **Generated tracks** from the arrangement: echo intro/outro, risers, tunnels in breakdowns, boosters and jumps on drops, flavour by the loudest instrument, a wormhole and jump finish.
+* **Soft boost**: a slice of each song's own sample on the 16th-note grid, replacing the harsh synth sweep ([022](decisions/022-soft-boost-sample.md)).
+* Tests grew from 59 to 69; `tools/import-catalogue.sh` re-imports the catalogue.
+
 ## Terrain, worlds, weapons, portals, sharing and a race API  (branch `feature/slopes-themes-weapons-portals`)
 
 * **Terrain:** Steep Up/Down, Sweep Left/Right (long, strongly banked), Loop and Loop (L) with a per-sample road normal and a sideways drift ([009](decisions/009-loops-via-road-normal.md)).

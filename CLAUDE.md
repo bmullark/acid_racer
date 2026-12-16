@@ -19,7 +19,7 @@ Full documentation: [`docs/README.md`](docs/README.md) · why it is built this w
 - **Audio params are smoothed:** reactive audio changes go through `ReactiveMix` (`smooth()`), never straight onto an `AudioParam` from gameplay code. One-shots go through `SoundEffects`.
 - **Every non-tweak change:** must pass `npm run check` (lint + tests + build), include tests for sim/tool logic, and update the relevant `docs/` file.
 - **Songs are the user's music:** audio files under `public/songs/` are gitignored. Never commit them. `song.json` (cues, layout) can be committed.
-- **Append-only tables:** `PIECES`, `ZONES`, `ITEMS`, `THEMES`, `WEAPONS` define the share-code format. Add at the end only; never reorder or delete.
+- **Append-only tables:** `PIECES`, `ZONES`, `ITEMS`, `THEMES`, `WEAPONS` define the share-code format (and `CHARACTERS` ids travel in challenge links: append only). Add at the end only; never reorder or delete.
 - **Determinism in `sim/`:** no `Math.random`, `Date.now` or `performance.now`, no frame-rate dependence (replays and online verification rely on it).
 - **Record decisions:** a choice a reader would ask "why?" about gets a record in `docs/decisions/`; plans go in `docs/roadmap.md`.
 - **Never push or merge to `main`.** Work on a feature branch and push that; open a PR and let a human merge.
@@ -36,7 +36,11 @@ Full documentation: [`docs/README.md`](docs/README.md) · why it is built this w
 | Ship physics | `src/sim/ship.js` (+ `tricks.js`, `shipInteractions.js`, `loop.js`) |
 | Weapons | `src/sim/weapons.js` (data) · `weaponSystem.js` (rules) · `src/race/weaponEvents.js` (presentation) |
 | Themes / worlds | `src/gfx/themes.js` (+ `palette.js` `applyTheme`) · `src/ui/worldPanel.js` |
+| Characters (racers, stats, orb affinities) | `src/sim/characters.js` |
+| Menu / courses / league / challenge links | `src/ui/menu/` · `src/race/course.js` · `src/race/league.js` · `src/app/raceFlow.js` · `src/share/challenge.js` |
 | Share codes | `src/share/trackCodec.js` |
+| Rhythm layer | `src/sim/rhythm.js` (spawner) · `src/race/rhythmTracker.js` · `src/gfx/rhythmScenery.js` |
+| Song import (tracks, roles, events, sections, generator, timing, boost sample) | `tools/import-song.mjs` + `tools/lib/{tracks,roles,events,sections,generateFromEvents,align,sample}.mjs` · whole catalogue: `tools/import-catalogue.sh` |
 | Race API | `server/api.js` · `validate.js` · `store.js` · `dev.mjs` (`npm run server`) |
 | AI drivers / ship collisions | `src/sim/aiDriver.js` · `src/sim/collisions.js` |
 | App context, mode switch | `src/app/context.js` |

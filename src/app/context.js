@@ -3,6 +3,8 @@ import { AudioEngine } from '../audio/engine.js';
 import { Project } from '../project.js';
 import { Editor } from '../ui/editor.js';
 import { Race } from '../race/race.js';
+import { courseFromProject } from '../race/course.js';
+import { DEFAULT_CHARACTER } from '../sim/characters.js';
 import { $ } from '../util/dom.js';
 
 /**
@@ -14,28 +16,48 @@ import { $ } from '../util/dom.js';
  *   project  the track being built (pieces, undo, persistence)
  *   editor   builder mode
  *   race     race mode
- *   mode     'build' | 'race'
+ *   menu     the landing menu (set by main.js)
+ *   mode     'menu' | 'build' | 'race'
+ *   league   the league in progress, or null (race/league.js)
+ *   challenge  a challenge link that was opened, or null (share/challenge.js)
  */
 export function createApp() {
-  const app = { mode: 'build' };
+  const app = { mode: 'menu', league: null, challenge: null, character: DEFAULT_CHARACTER };
   app.world = new World($('view'));
   app.audio = new AudioEngine();
   app.project = new Project();
   app.editor = new Editor(app);
-  app.race = new Race(app, { onExit: () => app.setMode('build') });
+  app.race = new Race(app, { onExit: () => app.exitRace() });
 
-  /** Switch between the builder and the race UI. */
+  /** Switch between the menu, the builder and the race UI. */
   app.setMode = (mode) => {
+    const was = app.mode;
     app.mode = mode;
     const racing = mode === 'race';
-    $('build-ui').classList.toggle('hidden', racing);
+    $('menu').classList.toggle('hidden', mode !== 'menu');
+    $('build-ui').classList.toggle('hidden', mode !== 'build');
     $('race-ui').classList.toggle('hidden', !racing);
-    $('view').style.cursor = racing ? 'none' : 'grab';
-    app.editor.setActive(!racing);
+    $('view').style.cursor = racing ? 'none' : mode === 'build' ? 'grab' : 'default';
+    app.editor.setActive(mode === 'build');
     if (racing) { app.race.attach(); app.race.start(); }
-    else { app.race.detach(); app.race.stop(); app.editor.refresh(true); }
+    else {
+      if (was === 'race') { app.race.detach(); app.race.stop(); }
+      if (mode === 'build') app.editor.refresh(true);
+    }
   };
 
-  app.editor.setActive(true);
+  /** Race a course as a character: `setup` = { course, character, league?, from? }. */
+  app.startRace = (setup) => {
+    app.race.setup = setup;
+    app.setMode('race');
+  };
+
+  /** Race the track in the builder. */
+  app.raceBuilderTrack = () => app.startRace({ course: courseFromProject(app.project), character: app.character, from: 'build' });
+
+  /** Leave a race: back to wherever it was started from. */
+  app.exitRace = () => (app.race.setup?.from === 'build' ? app.setMode('build') : app.menu.open('main'));
+
+  app.editor.setActive(false);
   return app;
 }

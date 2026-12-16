@@ -56,6 +56,7 @@ export class Track {
     this.pickups.push(...pintPickups(opts.cues || [], this.length, (s) => this.pieceIndexAt(s)));
     this.pickups.sort((a, b) => a.s - b.s);
     this.pickups.forEach((p, k) => { p.id = k; });
+    this.nextPickupId = this.pickups.length;
     this._tmp = this.makeSample();
   }
 
@@ -223,6 +224,26 @@ export class Track {
     const a = this.pieceStart[pi];
     const b = pi + 1 < this.pieceStart.length ? this.pieceStart[pi + 1] : this.totalLength;
     return [a, b];
+  }
+
+  /** Add an obstacle while racing (rhythm hurdles and slalom cones). Keeps `obstacles` sorted by s. */
+  addObstacle(obstacle) {
+    obstacle.piece = this.pieceIndexAt(obstacle.s);
+    obstacle.hitT = 0;
+    let i = this.obstacles.length;
+    while (i > 0 && this.obstacles[i - 1].s > obstacle.s) i--;
+    this.obstacles.splice(i, 0, obstacle);
+    return obstacle;
+  }
+
+  /** Add a pickup while racing (the rhythm layer spawns them ahead of the player). Keeps `pickups` sorted by s. */
+  addPickup(pickup) {
+    pickup.id = this.nextPickupId++;
+    pickup.piece = this.pieceIndexAt(pickup.s);
+    let i = this.pickups.length;
+    while (i > 0 && this.pickups[i - 1].s > pickup.s) i--;
+    this.pickups.splice(i, 0, pickup);
+    return pickup;
   }
 
   /** Obstacles whose s is within [a, b]. */

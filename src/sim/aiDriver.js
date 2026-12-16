@@ -44,7 +44,7 @@ export class AIDriver {
 
   /** Pick the free lane furthest from the obstacles ahead. */
   dodge(track, sh, fallback) {
-    const ahead = track.obstaclesNear(sh.s, sh.s + 36).filter((o) => o.hitT <= 0);
+    const ahead = track.obstaclesNear(sh.s, sh.s + 36).filter((o) => o.hitT <= 0 && !o.playerOnly);
     if (!ahead.length) return fallback;
     let best = fallback, bestScore = -1e9;
     for (const lane of LANES) {

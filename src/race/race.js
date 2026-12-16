@@ -1,5 +1,4 @@
 import { V0 } from '../sim/constants.js';
-import { Ship } from '../sim/ship.js';
 import { collideShips } from '../sim/collisions.js';
 import { seededRandom } from '../util/math.js';
 import { PlayerInput } from './playerInput.js';
@@ -9,9 +8,12 @@ import { RaceEffects } from './effects.js';
 import { ModerationCues } from './moderationCues.js';
 import { handlePlayerEvent } from './playerEvents.js';
 import { buildAudioState } from './audioState.js';
-import { spawnRivals, PLAYER_LOOK, PLAYER_GRID } from './rivals.js';
+import { spawnRivals, spawnPlayer } from './rivals.js';
+import { DEFAULT_CHARACTER } from '../sim/characters.js';
 import { fireWeapon, hazardTripped } from './weaponEvents.js';
 import { WeaponSystem } from '../sim/weaponSystem.js';
+import { RhythmSpawner } from '../sim/rhythm.js';
+import { RhythmTracker } from './rhythmTracker.js';
 import { HazardMeshes } from '../gfx/hazardMeshes.js';
 
 const SIM_STEP = 1 / 60;          // fixed sim step; scaled by tempo so tracks play the same at any BPM
@@ -23,19 +25,21 @@ const RESULTS_DELAY = 1.6;        // seconds after crossing the line
  * three AI rivals, and the glue that feeds the result to sound, camera, HUD.
  *
  * state: 'countdown' -> 'racing' -> 'finished'
- * `app` is the shared context ({ world, audio, project }) - see app/context.js.
+ * It runs a `setup` = { course, character, league?, from? }: the Course (race/course.js) to race and the
+ * character the player drives. `app` is the shared context ({ world, audio }) - see app/context.js.
  */
 export class Race {
   constructor(app, { onExit }) {
     this.world = app.world;
     this.audio = app.audio;
-    this.project = app.project;
+    this.setup = null;
+    this.onResults = null;            // set by app/raceFlow.js: called with the finishing order when the results show
     this.hud = new Hud();
     this.camera = new CameraRig(this.world);
     this.effects = new RaceEffects(this.world);
     this.moderation = new ModerationCues();
     this.hazardMeshes = new HazardMeshes(this.world.scene);
-    this.weapons = new WeaponSystem(this.project.weapon);
+    this.weapons = new WeaponSystem(undefined);
     this.input = new PlayerInput({
       onExit,
       onRestart: () => this.start(),
@@ -50,15 +54,19 @@ export class Race {
   get tempoScale() { return this.audio.bpm / 120; }
 
   // ------------------------------------------------------------------ lifecycle
-  start() {
+  /** Start (or restart) a race. With no argument it reruns the last setup. */
+  start(setup = this.setup) {
+    this.setup = setup;
+    const { course } = setup;
     const { audio, world } = this;
     audio.ensure();
     audio.stop();
-    this.track = this.project.track();
-    world.setTheme(this.project.theme);
+    this.track = course.track();
+    world.setTheme(course.theme);
     world.setTrack(this.track);
-    this.weapons = new WeaponSystem(this.project.weapon);
+    this.weapons = new WeaponSystem(course.weapon);
     this.hazardMeshes.clear();
+    this.rhythm = new RhythmTracker(new RhythmSpawner(course.events), world);
     world.setSelected(-1);
     world.setCursor(null);
     world.clearShips();
@@ -81,11 +89,10 @@ export class Race {
 
   spawnShips() {
     const { world, track } = this;
-    this.player = new Ship('YOU', { isPlayer: true, color: PLAYER_LOOK.color });
-    this.player.reset(...PLAYER_GRID);
-    this.player.mesh = world.makeShip(PLAYER_LOOK.color, PLAYER_LOOK.accent);
+    const character = this.setup.character || DEFAULT_CHARACTER;
+    this.player = spawnPlayer(world, character);
     world.collected = this.player.got;
-    this.rivals = spawnRivals(world, seededRandom(42));
+    this.rivals = spawnRivals(world, character, seededRandom(42));
     this.ships = [this.player, ...this.rivals.map((d) => d.ship)];
     this.ships.forEach((s) => world.placeShip(s.mesh, s, track));
   }
@@ -111,11 +118,12 @@ export class Race {
     this.hazardMeshes.sync(this.weapons.hazards, this.track, this.weapons.def.color);
     this.updateCamera(dt);
     this.world.warpLevel = this.player.warpLevel;
+    this.world.songBeat = this.audio.playing ? this.audio.songBeat() : -99;
     this.audio.update(dt, this.state === 'countdown' ? null : buildAudioState(this.player, this.rivals, this.track, this.state === 'finished'));
     this.hud.update({
       player: this.player, ships: this.ships, ranking: this.ranking(), track: this.track, time: this.time,
-      finished: this.state === 'finished', tempoScale: this.tempoScale, pints: this.pints, songName: this.audio.song?.name ?? '',
-      weapon: this.weapons.def,
+      finished: this.state === 'finished', tempoScale: this.tempoScale, pints: this.pints, songName: this.setup.course.name,
+      weapon: this.weapons.def, rhythm: this.rhythm.stats,
     });
     this.world.update(dt, this.audio.playing ? this.audio.beatPhase() : 0.5, this.world.camera.position);
     this.world.render();
@@ -169,6 +177,7 @@ export class Race {
   simStep(dt) {
     const { track, player } = this;
     if (this.moderation.crossed(this.audio) && this.pints.active) this.endPintBoost();
+    this.rhythm.update(this.audio.songBeat(), player, track);
 
     for (const driver of this.rivals) driver.ship.step(dt, driver.control(track, player.s, dt, this.time), track);
     const finished = this.state === 'finished';
@@ -180,6 +189,7 @@ export class Race {
 
     for (const ship of this.ships) {
       for (const e of ship.events) {
+        if (ship === player && e.type === 'pickup') this.rhythm.collected(e.pickup);
         if (ship === player) handlePlayerEvent(e, this);
         else if (e.type === 'slowed') this.effects.puff(ship, track, 8);
         if (e.type === 'finish') this.onFinish(ship);
@@ -219,5 +229,6 @@ export class Race {
   showResults() {
     this.results = this.ranking();
     this.hud.showResults(this.results);
+    if (this.onResults) this.onResults(this.results, this.player);
   }
 }
