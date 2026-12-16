@@ -8,15 +8,13 @@ export const isTouchDevice = () =>
 /**
  * The on-screen controls, shown during a race on touch devices.
  *
- *   left thumb   [ ◀ ] [ ▶ ]            steer
- *   right thumb  HOP  DRIFT  FIRE       one button each, plus GAS / BRAKE above them
+ *   touch the left / right half of the screen   steer (slide a finger across the middle to switch sides)
+ *   right thumb  HOP  DRIFT  FIRE       one button each, plus BOOST / BRAKE above them
  *
- * Every button just holds a key code down on the PlayerInput (the same codes the keyboard uses), so the
- * ship cannot tell the difference. Buttons track their own pointer, so several can be held at once.
+ * Everything just holds a key code down on the PlayerInput (the same codes the keyboard uses), so the
+ * ship cannot tell the difference. Each finger is tracked on its own, so several can be held at once.
  */
 const BUTTONS = [
-  { code: 'ArrowLeft', label: '◀', area: 'steer', class: 'steer' },
-  { code: 'ArrowRight', label: '▶', area: 'steer', class: 'steer' },
   { code: 'ArrowUp', label: 'BOOST', area: 'pedals' },
   { code: 'ArrowDown', label: 'BRAKE', area: 'pedals' },
   { code: 'Space', label: 'HOP', area: 'actions', class: 'big' },
@@ -30,7 +28,8 @@ export class TouchControls {
     this.input = input;
     this.root = el('div', { id: 'touch-ui', class: 'hidden' });
     const areas = {};
-    for (const name of ['steer', 'pedals', 'actions']) {
+    this.root.append(this.makeSteerZone());
+    for (const name of ['pedals', 'actions']) {
       areas[name] = el('div', { class: `touch-area ${name}` });
       this.root.append(areas[name]);
     }
@@ -40,6 +39,32 @@ export class TouchControls {
     const fs = fullscreenButton();
     if (fs) top.append(fs);
     this.root.append(top);
+  }
+
+  /** A full-screen layer under the buttons: a finger on its left half steers left, on its right half right. */
+  makeSteerZone() {
+    const zone = el('div', { class: 'steer-zone' });
+    const fingers = new Map();                       // pointerId -> 'ArrowLeft' | 'ArrowRight'
+    const apply = () => {
+      const sides = new Set(fingers.values());
+      this.input.setKey('ArrowLeft', sides.has('ArrowLeft'));
+      this.input.setKey('ArrowRight', sides.has('ArrowRight'));
+    };
+    const sideOf = (e) => (e.clientX < window.innerWidth / 2 ? 'ArrowLeft' : 'ArrowRight');
+    zone.addEventListener('pointerdown', (e) => {
+      zone.setPointerCapture?.(e.pointerId);
+      fingers.set(e.pointerId, sideOf(e));
+      apply();
+      e.preventDefault();
+    });
+    zone.addEventListener('pointermove', (e) => {
+      if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, sideOf(e)); apply(); }
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      zone.addEventListener(type, (e) => { if (fingers.delete(e.pointerId)) apply(); });
+    }
+    zone.addEventListener('contextmenu', (e) => e.preventDefault());
+    return zone;
   }
 
   makeButton({ code, label, class: cls = '' }) {

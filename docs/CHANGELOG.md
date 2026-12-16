@@ -4,7 +4,7 @@ What changed and when, newest first. Dates are approximate for the earlier items
 
 ## Phones and tablets  (branch `feature/mobile-controls`)
 
-* **On-screen controls** during a race on touch devices: ◀ ▶ steer, BOOST/BRAKE, and round HOP, DRIFT and FIRE buttons. Each holds a key code on `PlayerInput.setKey`, so the ship cannot tell touch from keyboard; buttons are multi-touch ([features/touch-controls.md](features/touch-controls.md)).
+* **On-screen controls** during a race on touch devices: touching the left or right half of the screen steers, BOOST/BRAKE, and round HOP, DRIFT and FIRE buttons. Each holds a key code on `PlayerInput.setKey`, so the ship cannot tell touch from keyboard; buttons are multi-touch ([features/touch-controls.md](features/touch-controls.md)).
 * **Fullscreen** button on the menu and in the race (Android and desktop); on iPhone, Add to Home Screen runs it fullscreen. Landscape is requested, and portrait shows a "turn your phone" screen.
 * The builder remains desktop-only.
 
