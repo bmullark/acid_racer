@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { STEP, ZONES, ZONE_IDS } from '../sim/pieces.js';
-import { pipeH, PIPE_FLAT } from '../sim/track.js';
+import { PIPE_FLAT } from '../sim/track.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -26,20 +26,21 @@ function buildPieceGeometry(track, pi) {
   const rows = b - a + 1;
 
   for (let i = a; i <= b; i++) {
-    const hw = track.halfW[i], bank = track.bank[i], pa = track.pipe[i];
-    const cx = track.px[i], cy = track.py[i], cz = track.pz[i], yaw = track.yaw[i];
+    const hwL = track.halfWL[i], hwR = track.halfWR[i];
+    const cx = track.px[i], cz = track.pz[i], yaw = track.yaw[i];
     const rx = Math.cos(yaw), rz = -Math.sin(yaw);
     const stripe = Math.floor((i * STEP) / 10) & 1;
     const zid = track.zone[Math.min(i, Math.max(a, b - 1))];
     const zc = ZONES[ZONE_IDS[zid]].color;
     const hasZone = zid > 0;
     for (let j = 0; j <= J; j++) {
-      const x = (-1 + (2 * j) / J) * hw;
+      const x = -hwL + ((hwL + hwR) * j) / J;
       const ax = Math.abs(x);
-      pos.push(cx + rx * x, cy + x * bank + pipeH(x, pa), cz + rz * x);
+      const pa = x < 0 ? track.pipeL[i] : track.pipeR[i];
+      pos.push(cx + rx * x, track.heightAt(i, x), cz + rz * x);
       let c = stripe ? C.roadB : C.roadA;
       if (pa > 0 && ax > PIPE_FLAT) c = mix(c, C.pipe, clamp((ax - PIPE_FLAT) / 17, 0, 1) * 0.75 * pa);
-      if (j === J / 2 && Math.floor((i * STEP) / 4) & 1) c = mix(c, C.center, 0.85);
+      if (ax < (hwL + hwR) / J * 0.5 && Math.floor((i * STEP) / 4) & 1) c = mix(c, C.center, 0.85);
       if (track.pad[i] && ax <= 4.01) c = stripe ? C.pad : mix(C.pad, [0.4, 0.3, 0], 0.5);
       if (hasZone) c = mix(c, zc, 0.22);
       if (j === 0 || j === J) c = hasZone ? mix(C.edge, zc, 0.65) : C.edge;
@@ -61,10 +62,10 @@ function buildPieceGeometry(track, pi) {
   let vbase = pos.length / 3;
   for (const side of [-1, 1]) {
     for (let i = a; i <= b; i++) {
-      const hw = track.halfW[i], bank = track.bank[i], pa = track.pipe[i];
-      const cx = track.px[i], cy = track.py[i], cz = track.pz[i], yaw = track.yaw[i];
+      const hw = side < 0 ? track.halfWL[i] : track.halfWR[i];
+      const cx = track.px[i], cz = track.pz[i], yaw = track.yaw[i];
       const rx = Math.cos(yaw), rz = -Math.sin(yaw);
-      const x = side * hw, y = cy + x * bank + pipeH(x, pa);
+      const x = side * hw, y = track.heightAt(i, x);
       const zid = track.zone[Math.min(i, Math.max(a, b - 1))];
       const rc = zid > 0 ? mix(C.rail, ZONES[ZONE_IDS[zid]].color, 0.6) : C.rail;
       pos.push(cx + rx * x, y, cz + rz * x, cx + rx * (x - side * 0.3), y + 1.5, cz + rz * (x - side * 0.3));
@@ -156,6 +157,8 @@ export class World {
     this.scene.add(this.trackGroup);
     this.pieceMeshes = [];
     this.obstacleMeshes = [];
+    this.pickupMeshes = [];
+    this.collected = null;                 // Set of pickup ids the player already has
     this.selected = -1;
     this.ships = [];
     this.particles = new Particles(this.scene);
@@ -242,6 +245,7 @@ export class World {
     }
     this.pieceMeshes = [];
     this.obstacleMeshes = [];
+    this.pickupMeshes = [];
   }
 
   setTrack(track) {
@@ -258,6 +262,7 @@ export class World {
     }
     this.buildDeco(track);
     this.buildObstacles(track);
+    this.buildPickups(track);
     this.buildGates(track);
     this.buildGround(track);
   }
@@ -268,11 +273,11 @@ export class World {
     const ground = track.minY - 45;
     const n = track.n;
     for (let i = 0; i < n - 1; i += 5) {
-      const hw = track.halfW[i], bank = track.bank[i], pa = track.pipe[i];
+      const hw = Math.min(track.halfWL[i], track.halfWR[i]);
       const cx = track.px[i], cy = track.py[i], cz = track.pz[i], yaw = track.yaw[i];
       const rx = Math.cos(yaw), rz = -Math.sin(yaw);
       const P = (x, h) => [cx + rx * x, h, cz + rz * x];
-      const base = (x) => cy + x * bank + pipeH(x, pa);
+      const base = (x) => track.heightAt(i, x);
       if (track.solid[i]) {
         seg(P(0, cy - 0.4), P(0, ground), [0.28, 0.1, 0.5]);
         if (i % 20 === 0) { seg(P(-hw * 0.9, base(-hw * 0.9)), P(0, cy - 0.4), [0.2, 0.08, 0.4]); seg(P(hw * 0.9, base(hw * 0.9)), P(0, cy - 0.4), [0.2, 0.08, 0.4]); }
@@ -315,18 +320,65 @@ export class World {
   }
 
   buildObstacles(track) {
-    const geo = new THREE.BoxGeometry(4, 5, 4);
+    const geo = new THREE.BoxGeometry(4, 3.5, 4);
     const edges = new THREE.EdgesGeometry(geo);
     for (const o of track.obstacles) {
       const S = track.sample(o.s);
       const g = new THREE.Group();
       g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x8a1030 })));
       g.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffe600 })));
-      const p = track.worldPos(o.s, o.x, track.height(S, o.x) + 2.5);
+      const p = track.worldPos(o.s, o.x, track.height(S, o.x) + 1.75);
       g.position.set(p.x, p.y, p.z);
       g.rotation.y = S.yaw;
       this.trackGroup.add(g);
       this.obstacleMeshes.push(g);
+    }
+  }
+
+  buildPickups(track) {
+    // glowing orbs, chevron wall pads, and the pint
+    const orbGeo = new THREE.OctahedronGeometry(0.9, 0);
+    const orbMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+    const padGeo = new THREE.BoxGeometry(5, 0.25, 7);
+    const padMat = new THREE.MeshBasicMaterial({ color: 0xffe600 });
+    const padEdge = new THREE.EdgesGeometry(padGeo);
+    const glass = new THREE.CylinderGeometry(0.95, 0.65, 2.3, 8);
+    const head = new THREE.CylinderGeometry(0.97, 0.95, 0.55, 8);
+    const ring = new THREE.TorusGeometry(1.7, 0.1, 4, 14);
+    const glassMat = new THREE.MeshBasicMaterial({ color: 0x1a0c08 });
+    const rubyMat = new THREE.MeshBasicMaterial({ color: 0x5a1a10 });
+    const headMat = new THREE.MeshBasicMaterial({ color: 0xf6ecd2 });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd23a });
+    for (const q of track.pickups) {
+      const S = track.sample(q.s);
+      const g = new THREE.Group();
+      const p = track.worldPos(q.s, q.x, 0);
+      if (q.kind === 'orb') {
+        g.add(new THREE.Mesh(orbGeo, orbMat));
+        p.y = track.height(S, q.x) + q.h;
+      } else if (q.kind === 'wallpad') {
+        const m = new THREE.Mesh(padGeo, padMat);
+        g.add(m, new THREE.LineSegments(padEdge, new THREE.LineBasicMaterial({ color: 0xffffff })));
+        // lie flat on the wall surface
+        const sl = track.dhdx(S, q.x);
+        g.rotation.order = 'YXZ';
+        g.userData.tilt = Math.atan(sl);
+        p.y = track.height(S, q.x) + 0.25;
+      } else {
+        const body = new THREE.Mesh(glass, glassMat);
+        const ruby = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.55, 1.7, 8), rubyMat);
+        ruby.position.y = -0.1;
+        const hd = new THREE.Mesh(head, headMat); hd.position.y = 1.4;
+        const r1 = new THREE.Mesh(ring, ringMat); r1.rotation.x = Math.PI / 2; r1.scale.set(1, 1, 1);
+        g.add(body, ruby, hd, r1);
+        g.scale.setScalar(1.25);
+        p.y = track.height(S, q.x) + q.h;
+      }
+      g.position.set(p.x, p.y, p.z);
+      g.rotation.y = S.yaw;
+      if (g.userData.tilt !== undefined) g.rotation.z = g.userData.tilt;
+      this.trackGroup.add(g);
+      this.pickupMeshes.push({ g, q, baseY: p.y });
     }
   }
 
@@ -454,6 +506,15 @@ export class World {
       const o = this.track.obstacles[i];
       if (o.hitT > 0) { o.hitT -= dt; g.visible = false; } else g.visible = true;
     });
+    const tNow = performance.now() / 1000;
+    for (const m of this.pickupMeshes) {
+      const got = this.collected && this.collected.has(m.q.id);
+      m.g.visible = !got;
+      if (got) continue;
+      if (m.q.kind === 'orb') { m.g.rotation.y += dt * 3; m.g.position.y = m.baseY + Math.sin(tNow * 3 + m.q.id) * 0.3; }
+      else if (m.q.kind === 'pint') { m.g.rotation.y += dt * 2.2; m.g.position.y = m.baseY + Math.sin(tNow * 2.5 + m.q.id) * 0.35; }
+      else m.g.children[0].material.color.setHex(Math.floor(tNow * 6) & 1 ? 0xffe600 : 0xff8a00);
+    }
     this.particles.update(dt);
     const p = camPos || this.camera.position;
     this.sky.position.copy(p);

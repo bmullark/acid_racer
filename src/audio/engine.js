@@ -29,10 +29,10 @@ export class AudioEngine {
   }
 
   // ---------------------------------------------------------------- loading
-  async loadArrayBuffer(data, name) {
+  async loadArrayBuffer(data, name, known = null) {
     const off = new OfflineAudioContext(2, 1, 44100);
     const buffer = await off.decodeAudioData(data);
-    this.setSong(buffer, name);
+    this.setSong(buffer, name, known);
     return this.song;
   }
 
@@ -45,9 +45,26 @@ export class AudioEngine {
   setSong(buffer, name, known = null) {
     this.stop();
     const a = analyze(buffer);
-    if (known) { a.bpm = known.bpm; a.offset = known.offset; }
-    this.song = { name, buffer, ...a, detectedBpm: a.bpm };
+    if (known) { a.bpm = known.bpm; a.offset = known.offset ?? 0; }
+    this.samples = {};
+    this.song = { name, buffer, ...a, detectedBpm: a.bpm, cues: known?.cues || [], id: known?.id || null };
     this.listeners.forEach((fn) => fn(this.song));
+  }
+
+  /** Decode a one-shot sample (e.g. the song's own "drink" vocal) so gameplay can retrigger it. */
+  async addSample(name, arrayBuffer) {
+    this.ensure();
+    this.samples[name] = await this.ctx.decodeAudioData(arrayBuffer);
+  }
+
+  /** Fire a song sample straight to the master bus (it should cut through the music filters). */
+  playSample(name, gain = 1) {
+    const buf = this.samples && this.samples[name];
+    if (!buf || !this.ctx) return;
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const g = this.ctx.createGain(); g.gain.value = gain;
+    src.connect(g); g.connect(this.master);
+    src.start();
   }
 
   onSong(fn) { this.listeners.add(fn); if (this.song) fn(this.song); }

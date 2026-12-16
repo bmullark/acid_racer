@@ -1,3 +1,9 @@
 node_modules
 dist
 .DS_Store
+
+# imported songs: audio is your own music, keep it out of git unless you decide otherwise
+public/songs/*/*.mp3
+public/songs/*/*.wav
+public/songs/*/*.ogg
+public/songs/*/*.aif*

@@ -266,6 +266,11 @@ export class Editor {
         html += `<button class="zone-btn ${p.zone === z ? 'on' : ''}" data-zone="${z}" style="--c:${zoneCss(z)}">${ZONES[z].short}</button>`;
       }
       html += `</div><div class="note">${ZONES[p.zone].note}</div>`;
+      html += `<div class="sub">ITEMS</div><div class="zones">`;
+      for (const [k, label] of [['none', 'NONE'], ['orbs', 'ORB TRAIL']]) {
+        html += `<button class="zone-btn ${(p.items || 'none') === k ? 'on' : ''}" data-items="${k}" style="--c:#00f0ff">${label}</button>`;
+      }
+      html += `</div><div class="note">Orbs give a small speed boost. Wall rides and banked corners get wall boost pads automatically.</div>`;
       html += `<div class="row"><button data-act="left">◀ [</button><button data-act="right">] ▶</button><button data-act="dup">DUP</button><button data-act="del" class="danger">DEL</button></div>`;
     } else {
       html += `<div class="note">No piece selected. Click a piece in the palette to start laying track.</div>`;
@@ -282,6 +287,7 @@ export class Editor {
     }
     el.innerHTML = html;
     el.querySelectorAll('[data-zone]').forEach((b) => b.addEventListener('click', () => this.project.setZone(this.sel, b.dataset.zone)));
+    el.querySelectorAll('[data-items]').forEach((b) => b.addEventListener('click', () => this.project.setItems(this.sel, b.dataset.items)));
     el.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
       const a = b.dataset.act;
       if (a === 'left') this.moveSel(-1); else if (a === 'right') this.moveSel(1);
@@ -350,6 +356,12 @@ export class Editor {
         const x = (t / dur) * w;
         g.fillStyle = '#ff2bd6'; g.fillRect(x, 0, 2, waveH);
         g.font = '9px monospace'; g.fillText('DROP', x + 4, 22);
+      }
+      // song cues: pints (drink) and the "in moderation" cut-off
+      for (const c of song.cues || []) {
+        const x = ((song.offset + (c.beat * 60) / this.bpm) / dur) * w;
+        if (c.kind === 'drink') { g.fillStyle = '#ffd23a'; g.fillRect(x - 1, waveH - 16, 3, 16); g.fillStyle = '#f6ecd2'; g.fillRect(x - 2, waveH - 20, 5, 4); }
+        else if (c.kind === 'moderation') { g.fillStyle = '#00f0ff'; g.fillRect(x, waveH - 10, 2, 10); }
       }
       // playhead
       if (this.previewing) {

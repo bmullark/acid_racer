@@ -4,6 +4,8 @@ import { V0, PIECES } from './pieces.js';
 // every track/trajectory is geometrically identical whatever the song tempo.
 export const G = 9;            // floaty gravity
 export const HOVER = 1.2;
+export const HOP_VY = 7.5;
+export const OBST_H = 3.5;       // obstacle top above the surface; hop over it
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -13,18 +15,20 @@ export class Ship {
     this.isPlayer = !!opts.isPlayer;
     this.color = opts.color ?? 0xffffff;
     this.skill = opts.skill ?? 1;
+    this.collectsPints = !!opts.isPlayer;
     this.reset(0, 0);
   }
 
   reset(s, x) {
-    this.s = s; this.x = x; this.y = 0;
+    this.s = s; this.x = x; this.y = 0; this.pintCue = null;
     this.vs = 0; this.vx = 0; this.vy = 0;
     this.grounded = true;
     this.airTime = 0; this.lastAir = 0;
     this.boostEnv = 0; this.crashEnv = 0;
     this.wallRide = 0; this.scraping = 0;
     this.spin = 0; this.spinTotal = 0;
-    this.padCool = 0; this.bumpCool = 0; this.invuln = 0;
+    this.padCool = 0; this.bumpCool = 0; this.invuln = 0; this.hopCool = 0; this.pintHold = 0;
+    this.got = new Set();
     this.checkpoint = 0;
     this.finished = false; this.finishTime = 0;
     this.roll = 0; this.pitch = 0; this.heading = 0;
@@ -51,7 +55,9 @@ export class Ship {
     const boostMul = 1 + 0.6 * this.boostEnv;
     let vt = V0 * input.speedMul * boostMul * (1 - clamp(S.slope, -0.5, 0.5) * 0.5);
     if (this.finished) vt = V0 * 0.3;
-    const k = this.grounded ? 1.6 : 0.12;
+    // the ramp is a launch strip: nobody (player or AI) gets stuck short of the gap
+    if (S.ramp && this.grounded && !this.finished) vt = Math.max(vt, V0 * 0.97);
+    const k = S.ramp && this.grounded ? 5 : this.grounded ? 1.6 : 0.12;
     this.vs += (vt - this.vs) * Math.min(1, k * dt);
 
     // --- lateral -----------------------------------------------------------
@@ -65,6 +71,12 @@ export class Ship {
 
     // --- vertical ----------------------------------------------------------
     track.sample(this.s, S);
+    this.hopCool -= dt;
+    if (input.hop && this.grounded && this.hopCool <= 0 && !this.finished) {
+      this.vy = HOP_VY + Math.max(0, S.slope) * this.vs * 0.5;
+      this.grounded = false; this.hopCool = 0.35;
+      ev.push({ type: 'hop' });
+    }
     this.vy -= G * dt;
     this.y += this.vy * dt;
     const wasGrounded = this.grounded;
@@ -101,7 +113,7 @@ export class Ship {
     // --- rails -----------------------------------------------------------------
     this.scraping = 0;
     if (S.solid && S.rails) {
-      const lim = S.halfW - 1.3;
+      const lim = (this.x < 0 ? S.halfWL : S.halfWR) - 1.3;
       if (Math.abs(this.x) > lim) {
         const hit = Math.abs(this.vx);
         this.x = lim * Math.sign(this.x);
@@ -115,7 +127,8 @@ export class Ship {
     }
 
     // --- wall riding -------------------------------------------------------------
-    const onWall = S.pipe > 0.5 && this.grounded && Math.abs(this.x) > S.halfW * 0.45;
+    const wallAmt = this.x < 0 ? S.pipeL : S.pipeR, wallHw = this.x < 0 ? S.halfWL : S.halfWR;
+    const onWall = wallAmt > 0.5 && this.grounded && Math.abs(this.x) > wallHw * 0.45;
     this.wallRide += ((onWall ? 1 : 0) - this.wallRide) * Math.min(1, dt * 5);
     if (onWall) this.boostEnv = Math.max(this.boostEnv, 0.35);
 
@@ -132,7 +145,7 @@ export class Ship {
     if (this.invuln <= 0 && track.obstacles.length) {
       for (const o of track.obstaclesNear(this.s - 4, this.s + 4)) {
         if (o.hitT > 0) continue;
-        if (Math.abs(o.s - this.s) < 2.6 && Math.abs(o.x - this.x) < 3.1 && this.y - track.height(S, o.x) < 5) {
+        if (Math.abs(o.s - this.s) < 2.6 && Math.abs(o.x - this.x) < 3.1 && this.y - track.height(S, o.x) < OBST_H) {
           o.hitT = 4;
           this.crash(0.45, ev, 'obstacle');
           this.vx = (this.x >= o.x ? 1 : -1) * 9;
@@ -140,6 +153,20 @@ export class Ship {
         }
       }
     }
+
+    // --- pickups ----------------------------------------------------------------------
+    for (const q of track.pickupsNear(this.s - 3, this.s + 3)) {
+      if (this.got.has(q.id)) continue;
+      if (q.kind === 'pint' && !this.collectsPints) continue;
+      if (Math.abs(q.s - this.s) > 2.6 || Math.abs(q.x - this.x) > 2.7) continue;
+      if (Math.abs(this.y - (track.height(S, q.x) + q.h)) > 3) continue;
+      this.got.add(q.id);
+      if (q.kind === 'orb') this.boostEnv = Math.max(this.boostEnv, 0.6);
+      else if (q.kind === 'wallpad') this.boostEnv = 1;
+      else if (q.kind === 'pint') { this.pintHold = 1; this.boostEnv = 1; this.pintCue = q.cue; }
+      ev.push({ type: 'pickup', kind: q.kind, pickup: q });
+    }
+    if (this.pintHold > 0) { this.pintHold -= dt; this.boostEnv = 1; }
 
     // --- timers ------------------------------------------------------------------------
     this.boostEnv = Math.max(0, this.boostEnv - dt / 2.2);
@@ -150,8 +177,10 @@ export class Ship {
 
     // checkpoint = start of the piece we last drove on
     if (this.grounded && S.solid) {
-      const pi = track.pieceIndexAt(this.s);
-      this.checkpoint = track.pieceStart[Math.min(pi, track.pieceStart.length - 1)];
+      let pi = Math.min(track.pieceIndexAt(this.s), track.pieces.length - 1);
+      // never respawn ON a jump: back up to the piece before so there is a run-up
+      if (pi > 0 && track.pieces[pi] && PIECES[track.pieces[pi].type].kind === 'jump') pi--;
+      this.checkpoint = track.pieceStart[pi];
     }
 
     // --- finish ---------------------------------------------------------------------------------
@@ -194,7 +223,7 @@ export class Ship {
   respawn(track, ev) {
     const s = Math.max(0, this.checkpoint - 2);
     const S = track.sample(s);
-    this.s = s; this.x = 0; this.vx = 0; this.vs = V0 * 0.6; this.spin = 0;
+    this.s = s; this.x = 0; this.vx = 0; this.vs = V0 * 0.9; this.spin = 0; this.pintHold = 0;
     this.y = track.height(S, 0) + HOVER; this.vy = 0;
     this.grounded = true; this.airTime = 0;
     this.crashEnv = 1; this.invuln = 1.5; this.boostEnv = 0;
@@ -237,7 +266,8 @@ export class AIDriver {
     const nextJump = this.nextKind(track, sh.s, 'jump', 50);
     if (kind === 'jump' || nextJump) tx = 0;
     else if (kind === 'pad' || this.nextKind(track, sh.s, 'pad', 25)) tx = clamp(tx, -1.5, 1.5);
-    else if (kind === 'pipe' && sh.skill > 0.98) tx = Math.sign(this.laneBias || 1) * 11;
+    else if (kind === 'pipe' && sh.skill > 0.98) tx = Math.sign(this.laneBias || 1) * 10.5;
+    else if (piece && PIECES[piece.type].turn && sh.skill > 0.97) tx = Math.sign(PIECES[piece.type].turn) * 9.6;   // ride the bobsleigh wall
 
     const steer = clamp((tx - sh.x) * 0.55 - sh.vx * 0.3, -1, 1);
 

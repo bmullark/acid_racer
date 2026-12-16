@@ -43,6 +43,7 @@ function setMode(m) {
 // -------------------------------------------------------------- song loading
 async function loadSongFile(file) {
   if (!file) return;
+  project.cues = []; project.songId = null;
   toast('ANALYSING ' + file.name.toUpperCase() + '…', 8000);
   try {
     const data = await file.arrayBuffer();
@@ -62,12 +63,58 @@ $('btn-song').onclick = () => $('file-song').click();
 $('file-song').onchange = (e) => loadSongFile(e.target.files[0]);
 $('btn-demo').onclick = async () => {
   toast('RENDERING DEMO…', 8000);
+  project.cues = []; project.songId = null;
   await audio.loadDemo();
   project.bpmOverride = null;
   project.emit();
   toast('DEMO LOADED · 128 BPM');
 };
 $('btn-preview').onclick = () => { audio.ensure(); editor.togglePreview(); };
+
+// -------------------------------------------------------------- song library
+// public/songs/index.json -> [{ id, name }];  public/songs/<id>/song.json (see tools/import-song.mjs)
+let library = [];
+async function loadLibrarySong(id, { applyLayout = true } = {}) {
+  const entry = library.find((e) => e.id === id);
+  if (!entry) return false;
+  toast('LOADING ' + entry.name.toUpperCase() + '…', 15000);
+  try {
+    const base = `songs/${entry.id}/`;
+    const meta = await (await fetch(base + 'song.json')).json();
+    const data = await (await fetch(base + meta.audio)).arrayBuffer();
+    project.cues = meta.cues || [];
+    const firstTime = project.songId !== entry.id;
+    project.bpmOverride = null;
+    await audio.loadArrayBuffer(data, meta.name || entry.name, { bpm: meta.bpm, offset: meta.offset || 0, cues: meta.cues || [], id: entry.id });
+    for (const [k, file] of Object.entries(meta.samples || {})) {
+      await audio.addSample(k, await (await fetch(base + file)).arrayBuffer());
+    }
+    project.songId = entry.id; project.songName = meta.name || entry.name;
+    if (applyLayout && firstTime && meta.layout) {
+      project.replaceAll(meta.layout.map((p) => (typeof p === 'string' ? { type: p, zone: 'none' } : { zone: 'none', ...p })));
+      project.name = (meta.name || entry.name).toUpperCase().slice(0, 24);
+      $('proj-name').value = project.name;
+    }
+    project.emit();
+    $('song-lib').value = entry.id;
+    const pints = (meta.cues || []).filter((c) => c.kind === 'drink').length;
+    toast(`${(meta.name || entry.name).toUpperCase()} · ${meta.bpm} BPM${pints ? ' · ' + pints + ' PINTS' : ''}`);
+    return true;
+  } catch (e) {
+    console.error(e);
+    toast('COULD NOT LOAD THAT SONG');
+    return false;
+  }
+}
+async function initLibrary() {
+  try {
+    library = await (await fetch('songs/index.json')).json();
+  } catch (e) { library = []; }
+  const sel = $('song-lib');
+  sel.innerHTML = '<option value="">LIBRARY…</option>' + library.map((e) => `<option value="${e.id}">${e.name}</option>`).join('');
+  sel.classList.toggle('hidden', !library.length);
+  sel.onchange = () => { if (sel.value) loadLibrarySong(sel.value); };
+}
 
 function setBpm(v) {
   v = Math.max(60, Math.min(200, v));
@@ -138,14 +185,19 @@ function frame(now) {
 }
 
 (async () => {
-  try {
-    await audio.loadDemo();
-  } catch (e) {
-    console.error('demo render failed', e);
+  await initLibrary();
+  let ok = false;
+  if (project.songId) ok = await loadLibrarySong(project.songId, { applyLayout: false });
+  if (!ok) {
+    try {
+      await audio.loadDemo();
+    } catch (e) {
+      console.error('demo render failed', e);
+    }
   }
   $('loading').classList.add('done');
   requestAnimationFrame(frame);
 })();
 
 // debug / test hooks
-window.__acid = { world, audio, project, editor, race, setMode };
+window.__acid = { world, audio, project, editor, race, setMode, loadLibrarySong };

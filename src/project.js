@@ -26,6 +26,8 @@ export class Project {
     this.pieces = STARTER.map((p) => ({ ...p }));
     this.bpmOverride = null;
     this.songName = null;
+    this.songId = null;               // entry in public/songs/index.json, if any
+    this.cues = [];                   // song cues (drink / moderation ...) set by main.js
     this.undoStack = [];
     this.redoStack = [];
     this.listeners = new Set();
@@ -67,19 +69,21 @@ export class Project {
     return true;
   }
   setZone(idx, zone) { this.checkpoint(); this.pieces[idx].zone = zone; this.emit(); }
+  setItems(idx, items) { this.checkpoint(); this.pieces[idx].items = items; this.emit(); }
   replaceAll(pieces) { this.checkpoint(); this.pieces = pieces; this.emit(); }
 
-  track() { return new Track(this.pieces); }
+  track() { return new Track(this.pieces, { cues: this.cues }); }
 
   toJSON() {
-    return { app: 'acid_racer', v: 1, name: this.name, bpmOverride: this.bpmOverride, songName: this.songName, pieces: this.pieces };
+    return { app: 'acid_racer', v: 1, name: this.name, bpmOverride: this.bpmOverride, songName: this.songName, songId: this.songId, pieces: this.pieces };
   }
   fromJSON(o) {
     if (!o || !Array.isArray(o.pieces)) throw new Error('Not an Acid Racer track file');
     this.name = o.name || 'IMPORTED';
     this.bpmOverride = o.bpmOverride || null;
     this.songName = o.songName || null;
-    this.pieces = o.pieces.map((p) => ({ type: p.type, zone: p.zone || 'none' }));
+    this.songId = o.songId || null;
+    this.pieces = o.pieces.map((p) => ({ type: p.type, zone: p.zone || 'none', items: p.items || 'none' }));
     this.undoStack.length = 0; this.redoStack.length = 0;
     this.emit();
   }
@@ -96,6 +100,7 @@ export class Project {
         this.name = o.name || this.name;
         this.bpmOverride = o.bpmOverride || null;
         this.songName = o.songName || null;
+        this.songId = o.songId || null;
         this.pieces = o.pieces;
       }
     } catch (e) { /* ignore corrupt storage */ }

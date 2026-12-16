@@ -18,6 +18,7 @@
       <div class="logo">ACID<span>RACER</span></div>
       <input id="proj-name" maxlength="24" spellcheck="false" title="Track name" />
       <div class="grp">
+        <select id="song-lib" title="Songs imported with tools/import-song.mjs"></select>
         <button id="btn-demo" title="Use the built-in 128 BPM acid track">DEMO SONG</button>
         <button id="btn-song" title="Load an mp3 / wav / ogg from your computer">LOAD SONG…</button>
         <input id="file-song" type="file" accept="audio/*" hidden />
@@ -62,6 +63,7 @@
   <div id="race-ui" class="hidden">
     <div id="hud-top">
       <div class="hud-box"><small>POS</small><b id="hud-pos">1/4</b></div>
+      <div class="hud-box hidden" id="hud-pints-box"><small>PINTS</small><b id="hud-pints">0/0</b></div>
       <div class="hud-box wide"><small id="hud-song"></small>
         <div id="hud-prog"><div id="hud-prog-fill"></div><div id="hud-dots"></div></div>
       </div>
@@ -74,7 +76,7 @@
       <div class="hud-box"><small>KPH</small><b id="hud-speed">000</b></div>
       <div class="hud-box wide"><small>BOOST</small><div id="hud-boost"><div id="hud-boost-fill"></div></div></div>
     </div>
-    <div id="hud-hint">← → STEER · ↑ THROTTLE · ↓ BRAKE · SPACE (IN AIR) TRICK · R RESTART · ESC BUILDER</div>
+    <div id="hud-hint">← → STEER · ↑ THROTTLE · ↓ BRAKE · SPACE HOP · SPACE/SHIFT IN AIR SPIN · R RESTART · ESC BUILDER</div>
     <div id="results" class="hidden">
       <div class="results-card">
         <h2>RACE OVER</h2>

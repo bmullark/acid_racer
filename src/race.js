@@ -21,6 +21,10 @@ export class Race {
       this.keys[e.code] = down;
       if (down && e.code === 'Escape') this.onExit();
       if (down && e.code === 'KeyR') this.start();
+      if (down && !e.repeat && e.code === 'Space') {
+        this.hopQueued = true;
+        this.spaceFresh = !!(this.player && !this.player.grounded);   // a press made mid-air starts a spin
+      }
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
     };
   }
@@ -44,6 +48,13 @@ export class Race {
     this.ships = [];
     this.player = new Ship('YOU', { isPlayer: true, color: 0xb6ff00 });
     this.player.reset(8, 0);
+    world.collected = this.player.got;
+    this.hopQueued = false; this.spaceFresh = false;
+    const cues = (audio.song && audio.song.cues) || [];
+    this.modCues = cues.filter((c) => c.kind === 'moderation').map((c) => c.beat).sort((a, b) => a - b);
+    this.lastBeat = -1;
+    this.pintCount = 0;
+    this.pintTotal = this.track.pickups.filter((q) => q.kind === 'pint').length;
     this.player.rec = world.makeShip(0xb6ff00, 0xff2bd6);
     this.ships.push(this.player);
     const slots = [[5, -4.5], [5, 4.5], [2, 0]];
@@ -65,6 +76,7 @@ export class Race {
     this.msg = { text: '', t: 0 };
     this.shake = 0;
     this.camPos = null;
+    this.pintActive = false;
     this.acc = 0;
     this.lastBeatIdx = -1;
     $('results').classList.add('hidden');
@@ -86,7 +98,8 @@ export class Race {
     return {
       steer: (right ? 1 : 0) - (left ? 1 : 0),
       speedMul: 1 + (up ? 0.25 : 0) - (down ? 0.45 : 0),
-      trick: !!(k.Space || k.ShiftLeft || k.ShiftRight),
+      trick: !!((k.Space && this.spaceFresh) || k.ShiftLeft || k.ShiftRight),
+      hop: (() => { const h = this.hopQueued; this.hopQueued = false; return h; })(),
     };
   }
 
@@ -136,8 +149,26 @@ export class Race {
     this.world.render();
   }
 
+  /** The song says "in moderation": any pint boost ends right there. */
+  checkCues() {
+    const a = this.audio, song = a.song;
+    if (!song || !this.modCues.length || !a.playing) return;
+    const beat = ((a.songTime() - song.offset) * song.bpm) / 60;
+    if (beat < this.lastBeat) this.lastBeat = beat - 0.01;      // song looped
+    for (const c of this.modCues) {
+      if (c > this.lastBeat && c <= beat && this.pintActive) {
+        this.pintActive = false;
+        this.player.pintHold = 0;
+        this.player.boostEnv = Math.min(this.player.boostEnv, 0.1);
+        this.flash('…IN MODERATION', 1.4);
+      }
+    }
+    this.lastBeat = beat;
+  }
+
   simStep(dt) {
     const track = this.track, P = this.player;
+    this.checkCues();
     for (const d of this.ais) {
       const inp = d.control(track, P.s, dt, this.time);
       d.ship.step(dt, inp, track);
@@ -162,6 +193,16 @@ export class Race {
     const a = this.audio;
     switch (e.type) {
       case 'boost': a.boostHit(); this.flash('BOOST!', 0.7); break;
+      case 'hop': a.blip(520, 0.08, 0.14); break;
+      case 'pickup':
+        if (e.kind === 'pint') {
+          this.pintCount++; this.pintActive = true;
+          a.playSample('drink', 1);
+          this.flash('🍺 DRINK!  +BOOST', 1.2);
+          this.burst(this.player, [0.96, 0.9, 0.8], 18);
+        } else if (e.kind === 'wallpad') { a.boostHit(); this.flash('WALL BOOST!', 0.7); }
+        else { a.blip(1175, 0.07, 0.18); }
+        break;
       case 'crash': a.crashHit(1); this.shake = 1; this.flash(e.why === 'botched' ? 'BAD LANDING' : 'CRASH!', 1); this.burst(this.player, [1, 0.3, 0.2], 24); break;
       case 'respawn': a.crashHit(1); this.shake = 1; this.flash('OFF TRACK!', 1.2); break;
       case 'land': a.landHit(clamp(e.impact / 12, 0.2, 1)); this.shake = Math.max(this.shake, clamp(e.impact / 20, 0, 0.6)); break;
@@ -283,6 +324,8 @@ export class Race {
     const pos = rank.indexOf(P) + 1;
     $('hud-speed').textContent = String(Math.round(P.vs * this.ts * 7)).padStart(3, '0');
     $('hud-pos').textContent = `${pos}/${this.ships.length}`;
+    $('hud-pints-box').classList.toggle('hidden', !this.pintTotal);
+    $('hud-pints').textContent = `${this.pintCount}/${this.pintTotal}`;
     $('hud-time').textContent = fmtTimeMs(this.state === 'finished' ? P.finishTime : this.time);
     $('hud-boost-fill').style.width = `${Math.round(P.boostEnv * 100)}%`;
     const prog = clamp(P.s / tr.length, 0, 1);

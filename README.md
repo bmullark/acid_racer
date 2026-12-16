@@ -51,3 +51,20 @@ src/gfx      Three.js world: track meshes, sky, ships, particles
 src/ui       builder (palette, inspector, timeline, orbit camera)
 src/race.js  race loop, HUD, camera, audio state hookup
 ```
+
+## Your own songs (Ableton import)
+
+```
+node tools/import-song.mjs \
+  --als "~/Documents/tunes/John_B_Keane Project/Acid_1.als" \
+  --audio "~/Documents/tunes/ah sure another john b keane.mp3" \
+  --id john-b-keane --name "John B Keane" \
+  --cue drink=johnbkeandrink --cue moderation=johnbkeaninmoderation
+```
+
+Reads tempo and clip positions from the `.als`, copies the bounce and cue samples into `public/songs/<id>/`
+(audio is gitignored), and generates a track layout exactly as long as the song. Pick it from the LIBRARY menu.
+
+- `drink` cues become collectable **pints** placed where the song plays the sample. Collecting one retriggers the sample and gives a full boost for 1 s; the boost is cut when the next `moderation` cue plays.
+- Banked corners have a raised outer wall (bobsleigh); wall rides and corners carry **wall boost pads**; any piece can get an **orb trail**.
+- **SPACE** hops (clears obstacles, bridges gaps); SPACE again / SHIFT in the air spins for a trick boost. Ramps now launch slow ships at a safe speed.
