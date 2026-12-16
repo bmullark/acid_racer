@@ -66,3 +66,9 @@
 #hud-drift-fill[data-tier="1"] { background: var(--drift-1); }
 #hud-drift-fill[data-tier="2"] { background: var(--drift-2); }
 #hud-drift-fill[data-tier="3"] { background: var(--drift-3); }
+
+/* spectating: who you are watching, and how to switch */
+#spectate-bar { position: absolute; left: 50%; bottom: 124px; transform: translateX(-50%); z-index: 26; display: flex; gap: 10px; align-items: center; pointer-events: auto; background: var(--hud-box); border: 2px solid var(--line); padding: 4px 10px; }
+#spectate-bar #spec-name { color: var(--yellow); letter-spacing: 3px; min-width: 200px; text-align: center; }
+#spectate-bar:not(.hidden) ~ #hud-hint { display: none; }
+#spectate-bar button { height: 36px; }

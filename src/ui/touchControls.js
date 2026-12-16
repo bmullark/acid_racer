@@ -9,13 +9,13 @@ export const isTouchDevice = () =>
  * The on-screen controls, shown during a race on touch devices.
  *
  *   touch the left / right half of the screen   steer (slide a finger across the middle to switch sides)
- *   right thumb  HOP  DRIFT  FIRE       one button each, plus BOOST / BRAKE above them
+ *   right thumb  HOP  DRIFT  FIRE       one button each, plus GAS / BRAKE above them
  *
  * Everything just holds a key code down on the PlayerInput (the same codes the keyboard uses), so the
  * ship cannot tell the difference. Each finger is tracked on its own, so several can be held at once.
  */
 const BUTTONS = [
-  { code: 'ArrowUp', label: 'BOOST', area: 'pedals' },
+  { code: 'ArrowUp', label: 'GAS', area: 'pedals' },
   { code: 'ArrowDown', label: 'BRAKE', area: 'pedals' },
   { code: 'Space', label: 'HOP', area: 'actions', class: 'big' },
   { code: 'ShiftLeft', label: 'DRIFT', area: 'actions', class: 'big' },

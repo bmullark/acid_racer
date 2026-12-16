@@ -31,6 +31,8 @@ export class OnlineSession {
   get code() { return this.room?.code ?? null; }
   get isHost() { return !!this.room && this.room.hostId === this.room.you; }
   get players() { return this.room?.players ?? []; }
+  /** Joined after the lobby closed: watching until the next one. */
+  get isSpectator() { return !!this.players.find((p) => p.id === this.you)?.spectator; }
   get phase() { return this.room?.phase ?? 'lobby'; }
   playerName(id) { return this.players.find((p) => p.id === id)?.name ?? 'RACER'; }
   serverNow() { return this.net.serverNow(); }

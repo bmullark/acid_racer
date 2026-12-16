@@ -23,6 +23,7 @@ export const TAU = Math.PI * 2;
 export const PIPE_FLAT = 3;       // half-width of the flat centre before a wall starts to curve up
 export const PIPE_CURVE = 0.06;   // wall curvature
 export const BASE_HALF_WIDTH = 8;     // road half-width
+export const PAD_HALF_WIDTH = 4.2;    // a boost pad catches a ship this close to the centre line (the painted stripe is just inside)
 export const WALL_EXTRA_WIDTH = 12;   // extra half-width a full-height wall adds on its side
 export const CORNER_WALL = 0.85;      // outer bobsleigh wall height on banked turns
 export const BANK_GAIN = 12.5;        // radians of bank per (radian / unit) of curvature

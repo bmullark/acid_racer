@@ -9,7 +9,7 @@ In a race on a touch device (a coarse pointer, or `?touch` on the address for te
 | Where | Button | Same as key |
 |---|---|---|
 | left / right half of the screen | touch and hold | arrows: steer (slide across the middle to switch) |
-| right, upper | BOOST, BRAKE | Up, Down |
+| right, upper | GAS (+25% speed), BRAKE | Up, Down |
 | bottom right | HOP, DRIFT, FIRE | Space, Shift, F |
 | top right | ✕ EXIT, ⛶ FULLSCREEN | Esc |
 

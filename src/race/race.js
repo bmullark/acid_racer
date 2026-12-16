@@ -1,3 +1,4 @@
+import { $, setHidden } from '../util/dom.js';
 import { V0 } from '../sim/constants.js';
 import { collideShips } from '../sim/collisions.js';
 import { seededRandom } from '../util/math.js';
@@ -42,6 +43,9 @@ export class Race {
     this.moderation = new ModerationCues();
     this.hazardMeshes = new HazardMeshes(this.world.scene);
     this.weapons = new WeaponSystem(undefined);
+    $('spec-prev').onclick = () => this.online?.watchNext(-1);
+    $('spec-next').onclick = () => this.online?.watchNext(1);
+    $('spec-exit').onclick = () => onExit();
     this.input = new PlayerInput({
       onExit,
       onRestart: () => { if (!this.online) this.start(); },
@@ -50,7 +54,7 @@ export class Race {
   }
 
   attach() { this.input.attach(); }
-  detach() { this.input.detach(); }
+  detach() { this.input.detach(); setHidden($('spectate-bar'), true); }
 
   /** Real seconds -> sim seconds. */
   get tempoScale() { return this.audio.bpm / 120; }
@@ -61,7 +65,9 @@ export class Race {
     this.setup = setup;
     const { course } = setup;
     this.online?.dispose();
-    this.online = setup.online ? new OnlineRace(this, setup.online) : null;
+    this.spectating = !!(setup.online && setup.spectate);
+    this.online = setup.online ? new OnlineRace(this, setup.online, { spectate: this.spectating }) : null;
+    setHidden($('spectate-bar'), !this.spectating);
     const { audio, world } = this;
     audio.ensure();
     audio.stop();
@@ -96,7 +102,11 @@ export class Race {
     const character = this.setup.character || DEFAULT_CHARACTER;
     this.player = spawnPlayer(world, character);
     world.collected = this.player.got;
-    if (this.online) {                                            // other humans, not AI
+    if (this.spectating) {                                        // the 'player' is only the camera's stand-in for the racer being watched
+      this.rivals = this.online.spawnRemotes(world).map((ship) => ({ ship }));
+      this.player.mesh.group.visible = false;
+      this.player.mesh.shadow.visible = false;
+    } else if (this.online) {                                     // other humans, not AI
       this.player.reset(...this.online.gridSlot);
       this.player.name = this.online.session.playerName(this.online.session.you);
       this.rivals = this.online.spawnRemotes(world).map((ship) => ({ ship }));
@@ -123,6 +133,7 @@ export class Race {
     else this.idleOnGrid();
 
     this.online?.update(this.tempoScale);
+    if (this.spectating) this.online.mirrorWatched(this.player);
     this.ships.forEach((s) => this.world.placeShip(s.mesh, s, this.track));
     this.effects.trails(this.ships, this.track, dt);
     this.hazardMeshes.sync(this.weapons.hazards, this.track, this.weapons.def.color);
@@ -130,9 +141,10 @@ export class Race {
     this.world.warpLevel = this.player.warpLevel;
     this.world.songBeat = this.audio.playing ? this.audio.songBeat() : -99;
     this.audio.update(dt, this.state === 'countdown' ? null : buildAudioState(this.player, this.rivals, this.track, this.state === 'finished'));
+    const hudPlayer = this.spectating ? this.online.watched ?? this.player : this.player;
     this.hud.update({
-      player: this.player, ships: this.ships, ranking: this.ranking(), track: this.track, time: this.time,
-      finished: this.state === 'finished', tempoScale: this.tempoScale, pints: this.pints, songName: this.setup.course.name,
+      player: hudPlayer, ships: this.spectating ? this.ships.slice(1) : this.ships, ranking: this.ranking(), track: this.track, time: this.time,
+      finished: this.state === 'finished' || (this.spectating && hudPlayer.finished), tempoScale: this.tempoScale, pints: this.spectating ? { count: 0, total: 0 } : this.pints, songName: this.setup.course.name,
       weapon: this.weapons.def, rhythm: this.rhythm.stats,
     });
     this.world.update(dt, this.audio.playing ? this.audio.beatPhase() : 0.5, this.world.camera.position);
@@ -141,6 +153,7 @@ export class Race {
 
   updateCamera(dt) {
     this.camera.update(dt, this.player, this.track, this.state !== 'countdown');
+    if (this.spectating) { this.hud.setCockpitOpacity(0); return; }
     const hidden = this.camera.cockpit >= 0.8;                    // you are the ship in cockpit view
     this.player.mesh.group.visible = !hidden;
     this.player.mesh.shadow.visible = !hidden;
@@ -165,10 +178,11 @@ export class Race {
     const { audio, hud } = this;
     this.state = 'racing';
     audio.sfx.blip(1320, 0.4, 0.35);
-    audio.play(audio.song ? audio.song.offset : 0, { loop: true });
-    this.time = 0;
+    const late = this.online?.secondsSinceGo() ?? 0;              // a spectator may arrive part-way through the race
+    audio.play((audio.song ? audio.song.offset : 0) + late, { loop: true });
+    this.time = late;
     this.ships.forEach((s) => { if (!s.remote) s.vs = V0 * 0.55; });
-    hud.flash('GO!', 0.8);
+    if (late < 1) hud.flash('GO!', 0.8);
     hud.hideCountdown();
   }
 
@@ -208,6 +222,7 @@ export class Race {
     const { track, player } = this;
     if (this.moderation.crossed(this.audio) && this.pints.active) this.endPintBoost();
     this.rhythm.update(this.audio.songBeat(), player, track);
+    if (this.spectating) return;                                  // watchers only watch: no input, no weapons, no collisions
 
     for (const driver of this.rivals) if (driver.control) driver.ship.step(dt, driver.control(track, player.s, dt, this.time), track);
     const finished = this.state === 'finished';
@@ -258,7 +273,7 @@ export class Race {
   }
 
   ranking() {
-    return this.ships.slice().sort((a, b) => {
+    return this.ships.filter((s) => !(this.spectating && s === this.player)).sort((a, b) => {
       if (a.finished && b.finished) return a.finishTime - b.finishTime;
       if (a.finished) return -1;
       if (b.finished) return 1;

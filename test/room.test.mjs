@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Room, validCourse } from '../server/room.js';
-import { COUNTDOWN_MS, FINISH_GRACE_MS, MAX_PLAYERS, cleanState } from '../src/net/protocol.js';
+import { PAD_HALF_WIDTH } from '../src/sim/constants.js';
+import { GRID_SLOTS, COUNTDOWN_MS, FINISH_GRACE_MS, MAX_PLAYERS, MAX_SPECTATORS, cleanState } from '../src/net/protocol.js';
 
 function makeRoom() {
   const log = [];
@@ -70,14 +71,13 @@ test('start gives everyone the same start instant and a grid slot', () => {
   assert.notDeepEqual(a.slots.host, a.slots.guest);
 });
 
-test('the countdown turns into a race at the start instant, and late joiners are refused', () => {
+test('the countdown turns into a race at the start instant', () => {
   const { room } = lobby();
   room.start('host', 0);
   room.tick(COUNTDOWN_MS - 1);
   assert.equal(room.phase, 'countdown');
   room.tick(COUNTDOWN_MS);
   assert.equal(room.phase, 'racing');
-  assert.equal(room.join('late', { name: 'x' }).ok, false);
 });
 
 test('changing the track un-readies everyone; only the host can, and only a valid course', () => {
@@ -170,4 +170,47 @@ test('when the host leaves the next player hosts; leaving mid-race can end it; a
   const r2 = lobby();
   r2.room.leave('host', 0);
   assert.equal(r2.room.hostId, 'guest');
+});
+
+test('someone joining mid-race is a spectator: gets the start message, never gates the race, becomes a racer at the rematch', () => {
+  const { room, sent } = racing();
+  assert.equal(room.join('fan', { name: 'Watcher', character: 'viper' }).ok, true);
+  const roomMsg = sent('room', 'fan').pop();
+  assert.equal(roomMsg.players.find((p) => p.id === 'fan').spectator, true);
+  const start = sent('start', 'fan');
+  assert.equal(start.length, 1, 'the spectator is told when the race started');
+  assert.ok(!('fan' in start[0].slots), 'and has no grid slot');
+
+  room.state('fan', state(10), room.go + 100);
+  room.fire('fan', 'oil', room.go + 100);
+  room.finish('fan', 60000, room.go + 100);
+  assert.equal(room.racers.length, 2, 'a spectator cannot act as a racer');
+
+  room.finish('host', 60000, room.go + 61000);
+  room.finish('guest', 61000, room.go + 62000);
+  assert.equal(room.phase, 'done', 'the race ends when the racers finish, not the watcher');
+  assert.deepEqual(sent('results').pop().order.map((o) => o.id).sort(), ['guest', 'host']);
+
+  room.rematch('host');
+  assert.equal(room.phase, 'lobby');
+  assert.equal(room.players.get('fan').spectator, false);
+});
+
+test('spectators are capped separately from racers, and do not count towards starting', () => {
+  const { room } = racing();
+  for (let i = 0; i < MAX_SPECTATORS; i++) assert.equal(room.join(`s${i}`, { name: 'x' }).ok, true);
+  assert.equal(room.join('one-too-many', { name: 'x' }).ok, false);
+  assert.equal(room.setReady('s0', true), undefined);
+  assert.equal(room.players.get('s0').ready, false);
+});
+
+test('when the host leaves, a racer hosts rather than a spectator', () => {
+  const { room } = racing();
+  room.join('fan', { name: 'Watcher' });
+  room.leave('host', room.go + 10);
+  assert.equal(room.hostId, 'guest');
+});
+
+test('every starting slot is inside a boost pad\'s reach, so no racer starts without boost', () => {
+  for (const [, x] of GRID_SLOTS) assert.ok(Math.abs(x) <= PAD_HALF_WIDTH, `slot x=${x} is outside the pad`);
 });

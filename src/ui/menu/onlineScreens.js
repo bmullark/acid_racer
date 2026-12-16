@@ -42,17 +42,22 @@ export function lobbyScreen(menu) {
   if (!session || !session.room) return el('div', { class: 'menu-screen' }, el('h2', {}, 'CONNECTING…'));
   const { room } = session;
   const course = menu.pick.course;
-  const rows = room.players.map((p) => {
+  const racers = room.players.filter((p) => !p.spectator), watchers = room.players.filter((p) => p.spectator);
+  const spectating = session.isSpectator;
+  const underway = room.phase === 'countdown' || room.phase === 'racing';
+  const rows = racers.map((p) => {
     const c = CHARACTERS[p.character];
     const status = p.id === room.hostId ? (p.ready ? 'HOST · READY' : 'HOST · LOADING') : p.ready ? 'READY' : 'LOADING…';
     return el('tr', { class: p.id === room.you ? 'me' : '' },
       el('td', {}, p.name), el('td', {}, c ? c.name : ''), el('td', {}, room.phase === 'done' && p.finished ? `${(p.ms / 1000).toFixed(2)}s` : status));
   });
-  const everyoneReady = room.players.length >= 2 && room.players.every((p) => p.ready);
+  const everyoneReady = racers.length >= 2 && racers.every((p) => p.ready);
   const link = roomLink(window.location, room.code);
   const actions = [];
-  if (room.phase === 'done') actions.push(session.isHost ? menu.button('REMATCH ▶', () => session.rematch(), 'go big') : el('div', { class: 'blurb' }, 'Waiting for the host to start a rematch…'));
-  else if (session.isHost) actions.push(menu.button(everyoneReady ? 'START RACE ▶' : room.players.length < 2 ? 'WAITING FOR A FRIEND…' : 'WAITING FOR EVERYONE TO LOAD…', () => session.startRace(), everyoneReady ? 'go big' : 'big dim'));
+  if (spectating && underway) actions.push(menu.button(course ? 'WATCH THE RACE ▶' : 'LOADING THE TRACK…', () => menu.watchRace(), course ? 'go big' : 'big dim'));
+  if (spectating) actions.push(el('div', { class: 'blurb' }, underway ? 'A race is on. Watch it live, or wait here: you will join the next one.' : room.phase === 'done' ? 'The race is over. You will join the next one when the host starts a rematch.' : 'You will race in the next lobby.'));
+  else if (room.phase === 'done') actions.push(session.isHost ? menu.button('REMATCH ▶', () => session.rematch(), 'go big') : el('div', { class: 'blurb' }, 'Waiting for the host to start a rematch…'));
+  else if (session.isHost) actions.push(menu.button(everyoneReady ? 'START RACE ▶' : racers.length < 2 ? 'WAITING FOR A FRIEND…' : 'WAITING FOR EVERYONE TO LOAD…', () => session.startRace(), everyoneReady ? 'go big' : 'big dim'));
   else actions.push(el('div', { class: 'blurb' }, 'Waiting for the host to start…'));
   actions.push(menu.button('COPY INVITE LINK', async () => {
     try { await navigator.clipboard.writeText(link); toast('Invite link copied: send it to a friend', 3000); } catch (e) { prompt('Copy this link:', link); }
@@ -61,6 +66,7 @@ export function lobbyScreen(menu) {
   return el('div', { class: 'menu-screen lobby' },
     el('h2', {}, `ROOM ${room.code}`),
     el('div', { class: 'lobby-track' }, course ? `TRACK · ${course.name}` : 'LOADING TRACK…'),
+    watchers.length ? el('div', { class: 'lobby-watchers' }, `WATCHING: ${watchers.map((p) => p.name).join(', ')}`) : null,
     el('table', {}, el('thead', {}, el('tr', {}, ...['RACER', 'CHARACTER', 'STATUS'].map((h) => el('th', {}, h)))), el('tbody', {}, ...rows)),
     el('div', { class: 'menu-row' }, ...actions),
     menu.chat ? menu.chat.mount() : null);

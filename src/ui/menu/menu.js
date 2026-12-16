@@ -108,26 +108,40 @@ export class Menu {
     else session.join({ room: this.pick.roomCode, name, character });
   }
 
-  /** The room changed: redraw the lobby, and load the host's track if it is new to us. */
+  /**
+   * The room changed: redraw the lobby, and load the host's track if it is new to us.
+   * Someone who joined while a race was on is a spectator: they get the lobby with WATCH / WAIT choices
+   * (and the track is loaded for them too, so watching is one tap away).
+   */
   async onRoom(message) {
-    if (this.app.mode === 'race' && message.phase !== 'lobby') return;
-    if (message.phase === 'lobby' || message.phase === 'done') { if (this.app.mode !== 'menu') this.open('lobby'); else this.show('lobby'); }
-    if (message.phase !== 'lobby') return;
-    const key = JSON.stringify(message.course);
     const me = message.players.find((p) => p.id === message.you);
-    if (key === this.courseKey && this.pick.course) { if (me && !me.ready) this.online.setReady(true); return; }
+    const spectator = !!me?.spectator;
+    const underway = message.phase === 'countdown' || message.phase === 'racing';
+    if (this.app.mode === 'race' && message.phase !== 'lobby') return;
+    if (message.phase === 'lobby' || message.phase === 'done' || (spectator && underway)) { if (this.app.mode !== 'menu') this.open('lobby'); else this.show('lobby'); }
+    if (message.phase !== 'lobby' && !spectator) return;
+    const key = JSON.stringify(message.course);
+    const ready = () => { if (message.phase === 'lobby' && !spectator && me && !me.ready) this.online.setReady(true); };
+    if (key === this.courseKey && this.pick.course) { ready(); return; }
     this.courseKey = key;
     const course = await this.withLoading('THE ROOM\'S TRACK', () => this.courseForChallenge({ songId: message.course?.songId ?? null, race: message.course?.race ?? null }));
     if (!course) return;
     this.pick.course = course;
     this.previewCourse(course);
-    this.online.setReady(true);
+    if (message.phase === 'lobby' && !spectator) this.online.setReady(true);
     this.show('lobby');
   }
 
-  /** The host started: everyone races the same course, released at the same instant. */
+  /** The host started: everyone racing takes the grid, released at the same instant. (A spectator is only replayed this message.) */
   onOnlineStart() {
+    if (this.online.isSpectator) return;
     this.app.startRace({ course: this.pick.course, character: this.app.character, online: this.online, from: 'online' });
+  }
+
+  /** A spectator chooses to watch the race that is on. */
+  watchRace() {
+    if (!this.pick.course || !this.online) return;
+    this.app.startRace({ course: this.pick.course, character: this.app.character, online: this.online, from: 'online', spectate: true });
   }
 
   leaveRoom() {

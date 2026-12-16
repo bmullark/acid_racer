@@ -43,3 +43,10 @@ A chat box sits under the racer list while a room is in the lobby (and after a r
 * Rules live in the pure `Room.chat`: control characters removed, spaces collapsed, 200 characters at most, one line per 0.6 s per player, only players in the room, 40 lines of history. Lines are kept in memory only and vanish with the room.
 * UI: `ui/menu/chatPanel.js`. The lobby is redrawn on every room change, so the panel is built once per session and its element moved into each new lobby, which keeps your half-typed line and focus. Text is inserted with `textContent`, never HTML. Typing in the box does not trigger game hotkeys.
 * Not done: chat during the race itself, names or colours per message, moderation or muting.
+
+## Spectators
+
+* A player who joins after the lobby closes (countdown, racing or done) is a **spectator**: `spectator: true` in the room's player list, no grid slot, no ready check, and the server ignores any state, shot or finish from them. A spectator who joins mid-race is sent the `start` message (start instant and slots) so the client can sync. Up to 8 watch beside the 8 racers.
+* The lobby shows them **WATCH THE RACE** and a note that they will join the next race. At the rematch every spectator becomes a racer. If the host leaves, a racer takes over.
+* Client: `Race` has a spectate mode (`setup.spectate`). The race keeps a hidden stand-in `player` that `OnlineRace.mirrorWatched` copies the followed racer's interpolated state onto, so the camera, HUD and audio need no special cases. The song starts at the right position for someone who arrives late. ◀ ▶ buttons (or the arrow keys) change who you follow; results appear when the server calls them.
+* Not done: free camera, following the leader automatically, spectators in chat during the race.
