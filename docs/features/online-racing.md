@@ -1,0 +1,36 @@
+# Online head-to-head racing
+
+Race a friend live, on the same track, at the same time. The plan and the reasoning are in [Online architecture](../architecture/online.md) (stage 4); the decisions are [028](../decisions/028-live-rooms.md) and [029](../decisions/029-transport-independent-rooms.md).
+
+## Playing
+
+1. Start the race server: `npm run server` (port 8787). For friends over the internet it has to be reachable by them (see *Hosting* below).
+2. **RACE A FRIEND (ONLINE)** on the menu -> **OPEN A ROOM** -> pick a track -> pick a racer. You are in the **lobby** with a 5-character room code.
+3. **COPY INVITE LINK** and send it. The friend opens it, sees "YOU'RE INVITED TO ROOM ABCDE", taps **JOIN**, picks a racer, and lands in the lobby. (Or choose **JOIN WITH A CODE** and type it.)
+4. Each player's game **loads the room's track and song**, then shows READY. The host's **START RACE** lights up when there are at least two racers and everyone is ready.
+5. A shared **GET READY, 3, 2, 1, GO** counts down to the same instant for everyone, and the song starts on GO.
+6. Race. You see the other racer's ship, driven by their machine. The results card shows the order as people finish. **BACK TO THE LOBBY**, and the host can start a **REMATCH**.
+
+Up to 8 racers. No AI in an online race, and ships don't collide. Pints, orbs, hurdles and cones are all per player (everyone's rhythm layer is generated from the same song on their own machine).
+
+## Weapons online
+
+Fire with F as usual. Your shot goes to the room with your position; every other player's machine decides **for itself** whether it is in reach and, if so, slows its own ship (and shows the smoke or the slick). Nobody's ship is ever moved by another machine.
+
+## How it stays smooth
+
+* **Everyone simulates only their own ship**, so your controls have no lag.
+* Your state goes out about 20 times a second. Other racers are drawn **100 ms in the past**, interpolating between their last two states (and extrapolating briefly if a packet is late) so they glide.
+* The countdown uses the **server's clock**, estimated from ping round trips (the best few of the recent samples), so everyone is released together to within a few milliseconds on a local network.
+
+## Fair play (friends-grade)
+
+The room clamps every number a client sends, rate-limits state, ignores a ship that jumps further than any speed allows, ignores finish times faster than anyone could race, and refuses starts without two ready players. A determined cheater could still lie about their own position; replay verification (stage 3) is the planned answer and is not built.
+
+## Hosting
+
+`server/wsServer.mjs` attaches the rooms to any Node http server at `/ws`; `npm run server` runs it with the race API. To race over the internet put it on a host with a public address and either serve the game from the same host (the client then connects to `wss://<host>/ws`), build the game with `VITE_RACE_SERVER=wss://your.host/ws`, or add `?server=wss://your.host/ws` to the link. A Cloudflare Durable Object is the planned production adapter for the same `Room` class.
+
+## Files
+
+`src/net/` (protocol.js, clockSync.js, snapshotBuffer.js, netClient.js, session.js, serverUrl.js) · `src/race/onlineRace.js` · `src/ui/menu/onlineScreens.js` · `server/room.js` (the rules) · `server/wsServer.mjs` (the sockets).

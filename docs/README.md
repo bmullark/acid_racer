@@ -9,7 +9,7 @@ Acid Racer is a browser track builder and anti-gravity racer in the spirit of Wi
 ### Start here
 | Document | Description |
 |---|---|
-| [Decision records](decisions/README.md) | Why it is built this way: 26 numbered decisions with context and alternatives |
+| [Decision records](decisions/README.md) | Why it is built this way: 29 numbered decisions with context and alternatives |
 | [Roadmap](roadmap.md) | Current state, known limitations, what is next, open questions |
 | [Changelog](CHANGELOG.md) | What changed, branch by branch |
 
@@ -38,6 +38,8 @@ What the game does and how each piece works.
 | [Rhythm layer](features/rhythm.md) | Taps on the snare, notes on the melody, scenery on the hats and bass; the soft boost sound |
 | [Menu, characters, leagues, challenges](features/menu-and-leagues.md) | The landing menu, five racers and their orb affinities, leagues, challenge links |
 | [Generated tracks](features/generated-tracks.md) | How a track is built from a song's arrangement; the catalogue |
+| [Online head-to-head](features/online-racing.md) | Rooms, lobby, invite links, the shared countdown, how it stays smooth |
+| [Drift and pump](features/drift-and-pump.md) | The turning craft, CTR-style drift boost, the pump track |
 | [Terrain](features/terrain.md) | Steep climbs, long banked sweeps and vertical loops |
 | [Worlds](features/worlds.md) | Theme presets and colour overrides |
 | [Weapons](features/weapons.md) | Pints charge a weapon; the exhaust, slick and shockwave |

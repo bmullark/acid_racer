@@ -11,7 +11,7 @@ export function bindRaceFlow(app) {
   app.race.onResults = (ranking, player) => {
     const { setup } = app.race;
     const order = ranking.map((s) => s.character);
-    if (setup.league && !setup.recorded) { setup.league.record(order); setup.recorded = true; }
+    if (setup.league && !setup.online && !setup.recorded) { setup.league.record(order); setup.recorded = true; }
     $('results-extra').replaceChildren(...extras(app, setup, player));
     $('results-actions').replaceChildren(...buttons(app, setup, player));
     setHidden($('results'), false);
@@ -21,6 +21,11 @@ export function bindRaceFlow(app) {
 /** League progress and the challenge verdict. */
 function extras(app, setup, player) {
   const out = [];
+  if (setup.online) {
+    const waiting = app.race.ships.some((s) => !s.finished);
+    out.push(el('div', { class: 'note' }, waiting ? `ROOM ${setup.online.code} · WAITING FOR THE OTHERS TO FINISH…` : `ROOM ${setup.online.code} · RACE OVER`));
+    return out;
+  }
   const { league } = setup;
   if (league) {
     const top = league.standings().slice(0, 3).map((s, i) => `${i + 1}. ${CHARACTERS[s.id].name} ${s.points}`).join('   ');
@@ -38,6 +43,12 @@ function extras(app, setup, player) {
 
 function buttons(app, setup, player) {
   const { menu } = app;
+  if (setup.online) {
+    return [
+      el('button', { class: 'go', onclick: () => menu.open('lobby') }, 'BACK TO THE LOBBY'),
+      el('button', { onclick: () => app.exitRace() }, 'LEAVE ROOM'),
+    ];
+  }
   const list = [el('button', { class: 'go', onclick: () => app.race.start() }, 'RETRY (R)')];
   if (setup.league) {
     list.unshift(setup.league.done

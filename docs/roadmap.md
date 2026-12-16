@@ -7,12 +7,12 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 | Area | State |
 |---|---|
 | Builder | 18 pieces, zones, items, undo, autosave, JSON export/import, share links, world and weapon panel |
-| Racing | Hop, tricks, boosts, wall rides, bobsleigh corners, loops, steep climbs, jumps, three rubber-banding rivals, weapons, portals/warp |
+| Racing | Hop, tricks, drift with charge tiers, pump track, boosts, wall rides, bobsleigh corners, loops, steep climbs, jumps, three rubber-banding rivals, weapons, portals/warp |
 | Music | Reactive mix, zones, wormhole sweep, song cues, one-shot samples |
 | Songs | Six: John B Keane (hand-built), Oro Mo Bhadin, Yu Ming Lush, Well Below Remix, Mumbro Top, Drowsie Maggie (generated from their arrangements) |
 | Rhythm | Hat, snare, melody and bass orbs, hurdles and slalom cones, scenery, all timed to the song; a quiet boost |
 | Menu | RACE / BUILD TRACK, track select, leagues, five racers, challenge links |
-| Online | Share codes (done); race API (publish, fetch, browse, run submission, leaderboard) with memory and file stores (done); everything else planned |
+| Online | Share codes; race API (publish, fetch, browse, run submission, leaderboard); **live head-to-head rooms** (lobby, invite link, shared countdown, interpolated ships, relayed weapons, finish times). Not yet: replays and verified times, a hosted deployment, accounts |
 | Quality | Lint clean, 105 tests, production build; browser checks by script, not by hand |
 
 ## Known limitations
@@ -26,7 +26,9 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 * **The track is long and thin** (about 564 x 4000 units for John B Keane), so the builder's fit-view cannot frame it all.
 * **The "in moderation" cut-off and the new sounds have not been heard.** Audio was checked through parameter values, and the game has not been played with a real keyboard.
 * **The player's own exhaust cloud** sits around the chase camera; the amount of smoke is a taste call.
-* **Racing a friend is asynchronous.** A challenge link gives the same track and a time to beat; two people cannot race each other live (needs the stage 4 server).
+* **Live racing needs a reachable server.** `npm run server` works on a LAN or a tunnel; there is no hosted deployment yet. Ships don't collide online, there is no AI or spectating, and a dropped connection ends your race (no reconnect).
+* **Drift and pump numbers are tuned by feel** and checked in a browser, not by long play; rivals don't drift or pump.
+* **Online times are self-reported** and only sanity-checked.
 * **Character balance is untested by play.** The stats were set by feel; only the direction is tested.
 * **Names**: John B Keane was a real person; check the name is fine to ship publicly.
 * **Hurdles may be hard to read** at speed (a pink bar across the road); the hop window is generous but the first one catches people out.
@@ -36,7 +38,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 
 ## Next (small, well understood)
 
-1. **Open the PR** for the latest feature branch and merge it (`main` has the work up to terrain, weapons, portals and the race API).
+1. **Open the PR** for the latest feature branch and merge it (`main` has the work up to the menu, racers, leagues and challenge links).
 2. **In-game publish and browse**: a PUBLISH button posting the share code to the API, a browse list, opening a race by id, a leaderboard panel after a race.
 3. **AI that plays the game**: steer toward pints when the lane is cheap, fire the weapon at a rival ahead/behind, aim for portals on easy lines.
 4. **A hearing pass**: play John B Keane end to end with a keyboard and an ear; tune the moderation cut-off, the smoke, the warp sound and the zone sweeps.
@@ -46,7 +48,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 
 ## Later (needs design)
 
-* **Live rooms**: simultaneous racing from a challenge link (needs the server; see online.md stage 4). **Hop and fire as timed taps with grades.**
+* **Hosted deployment** of the race server (Cloudflare Durable Objects adapter for `Room`), **replays and verified times** (online stage 3), reconnecting, spectators, matchmaking, ship collisions online.
 * **Tap grades**: a hit button with Perfect / Good timing against the beat, scored per song.
 * **Key-aware boost**: pitch the boost sample to the song's key from the melody events.
 * **Generated-track tuning from data**: use the events' density to size pieces (more hats -> tighter corners), place pints and cues for any song, detect chorus vs verse by repetition.

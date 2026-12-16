@@ -1,6 +1,6 @@
 # Online: hosting, sharing and multiplayer
 
-Status: **design, partly implemented.** Share links (stage 0) work today with no server. Everything else here is a plan, ordered so that each stage is useful on its own and none forces a rewrite of the one before.
+Status: **stages 0, 2 (started) and 4 (basic) are implemented; stage 3 (replays, verified leaderboards) is not.** Share links work with no server; the race API stores and lists races; live head-to-head rooms work over WebSocket ([online racing](../features/online-racing.md)). Each stage is useful on its own and none forces a rewrite of the one before.
 
 ## What we have that makes this easy
 
@@ -49,7 +49,10 @@ Record a run as the **input stream per sim step** (steer -1..1 quantised to 2 bi
 
 Determinism rules to keep: no `Math.random` or wall-clock in `src/sim/`, no dependence on frame rate (already true), and replays store the BPM override and track code.
 
-### 4. Live multiplayer
+### 4. Live multiplayer (implemented: basic)
+
+**Built:** rooms of up to 8 (`server/room.js`, `server/wsServer.mjs`), the protocol (`src/net/protocol.js`), clock sync, snapshot interpolation, lobby UI, shared countdown, relayed weapons (victim-authoritative), finish times and results, rematch. **Not built:** a Durable Object adapter, accounts, spectators, reconnection, ship-ship collisions, replay-verified results, matchmaking. The notes below are the original design; where they say "will" they are now mostly done.
+
 
 Rooms of up to 8 on **WebSocket** via Cloudflare Durable Objects (one object per room; it is also where a server-side authoritative clock lives). WebRTC data channels are an alternative if a relay is undesirable.
 

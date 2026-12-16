@@ -57,3 +57,8 @@ Position, pints collected, song progress with a dot per ship, time, speed, boost
 | `audioState.js` | Game state to the shape `ReactiveMix` wants |
 | `cameraRig.js` | Chase and cockpit camera |
 | `hud.js`, `effects.js`, `rivals.js`, `moderationCues.js` | One concern each |
+
+
+## Newer controls
+
+`Shift` / `Z` on the ground while steering: **drift** (release for a boost; see [Drift and pump](drift-and-pump.md)). `Space` on a pump track: **pump** on the crests. `F`: fire the weapon. `Esc`: leave the race (to the menu, builder or room).

@@ -20,7 +20,7 @@ export function characterScreen(menu) {
     const c = CHARACTERS[id];
     const bars = Object.entries(statBars(id)).map(([label, v]) =>
       el('div', { class: 'stat' }, el('span', {}, label), el('i', {}, el('u', { style: `width:${Math.round(v * 100)}%` }))));
-    const card = el('button', { class: 'char-card', '--c': hex(c.color), '--a': hex(c.accent), onclick: () => select(id), ondblclick: () => menu.startPickedRace(id) },
+    const card = el('button', { class: 'char-card', '--c': hex(c.color), '--a': hex(c.accent), onclick: () => select(id), ondblclick: () => (menu.pick.online ? menu.connectOnline(id) : menu.startPickedRace(id)) },
       el('div', { class: 'swatch' }),
       el('b', {}, c.name), el('small', {}, c.title),
       el('p', {}, c.blurb),
@@ -30,14 +30,15 @@ export function characterScreen(menu) {
   }
   select(chosen);
 
-  const league = menu.pick.league;
-  const go = league ? `START LEAGUE (${league.courseIds.length} RACES) ▶` : 'RACE ▶';
+  const { league, online } = menu.pick;
+  const go = online === 'create' ? 'OPEN ROOM ▶' : online === 'join' ? `JOIN ROOM ${menu.pick.roomCode} ▶` : league ? `START LEAGUE (${league.courseIds.length} RACES) ▶` : 'RACE ▶';
+  const launch = () => (online ? menu.connectOnline(chosen) : menu.startPickedRace(chosen));
   return el('div', { class: 'menu-screen chars' },
-    el('h2', {}, `CHOOSE YOUR RACER · ${menu.pick.course.name}`),
+    el('h2', {}, `CHOOSE YOUR RACER · ${menu.pick.course ? menu.pick.course.name : `ROOM ${menu.pick.roomCode}`}`),
     el('div', { class: 'char-grid' }, ...cards.values()),
     orbLegend(),
     el('div', { class: 'menu-row' },
-      menu.button(go, () => menu.startPickedRace(chosen), 'go big'),
-      menu.button('COPY CHALLENGE LINK', () => copyChallengeLink(app, menu.pick.course, { character: chosen })),
-      menu.button('◀ BACK', () => menu.show('tracks'))));
+      menu.button(go, launch, 'go big'),
+      online ? null : menu.button('COPY CHALLENGE LINK', () => copyChallengeLink(app, menu.pick.course, { character: chosen })),
+      menu.button('◀ BACK', () => menu.show(online === 'join' ? 'join' : 'tracks', online === 'create' ? { online: true } : undefined))));
 }

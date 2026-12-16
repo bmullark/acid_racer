@@ -2,7 +2,7 @@
 // Piece lengths in beats: straight 4, short 2, 45s 4, 90s 6, hills 4, jump 8, booster 4, wallride 6, gauntlet 4,
 // steep 6, sweep 12, loop 8.
 // A trailing "+" on a straight adds an orb trail. Section comments are song beats.
-const L = { straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, hillup: 4, hilldown: 4, jump: 8, booster: 4, wallride: 6, gauntlet: 4, steepup: 6, steepdown: 6, sweepL: 12, sweepR: 12, loopR: 8, loopL: 8 };
+const L = { straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, hillup: 4, hilldown: 4, jump: 8, booster: 4, wallride: 6, gauntlet: 4, steepup: 6, steepdown: 6, sweepL: 12, sweepR: 12, loopR: 8, loopL: 8, pump: 6 };
 
 const out = [];
 let beat = 0;

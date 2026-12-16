@@ -9,9 +9,10 @@ import { findSections, BAR } from './sections.mjs';
  *   - in a drop the dominant instrument chooses the shape: bass -> long banked sweeps and
  *     wall rides, hats -> zig-zag corner pairs, percussion -> gauntlets, steeps and a loop;
  *   - the last stretch before the song winds down is a wormhole and a jump finish.
- * Every piece is a whole number of beats, so pieces start on bar lines the instruments hit.
+ * Pump tracks (rolling whoops, two beats a wave) turn up in calm stretches and flowing drops, where the bass
+ * is long and rolling. Every piece is a whole number of beats, so pieces start on bar lines the instruments hit.
  */
-export const LEN = { straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, hillup: 4, hilldown: 4, steepup: 6, steepdown: 6, jump: 8, booster: 4, wallride: 6, gauntlet: 4, sweepL: 12, sweepR: 12, loopR: 8, loopL: 8 };
+export const LEN = { straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, hillup: 4, hilldown: 4, steepup: 6, steepdown: 6, jump: 8, booster: 4, wallride: 6, gauntlet: 4, sweepL: 12, sweepR: 12, loopR: 8, loopL: 8, pump: 6 };
 const TURN = { left45: 45, right45: -45, left90: 90, right90: -90, sweepL: 90, sweepR: -90 };
 const MAX_HEADING = 90;
 const MIN_GAP = 45;
@@ -20,11 +21,11 @@ const JUMP_COOLDOWN = 24;
 const LOOP_COOLDOWN = 56;
 
 // Sequences are written turning left; `mirror` flips them. Each is an array of piece types.
-const CALM = [['straight'], ['short', 'short'], ['left45', 'right45'], ['hillup', 'hilldown'], ['straight', 'straight'], ['short', 'straight', 'short']];
+const CALM = [['pump', 'short'], ['straight'], ['short', 'short'], ['left45', 'right45'], ['hillup', 'hilldown'], ['straight', 'straight'], ['short', 'straight', 'short']];
 const BUILD = [['straight', 'straight'], ['booster', 'straight'], ['left45', 'right45']];
-const FLOW = [['sweepL'], ['wallride', 'short'], ['wallride', 'wallride'], ['booster', 'wallride', 'short']];
+const FLOW = [['pump', 'short'], ['pump', 'straight'], ['sweepL'], ['wallride', 'short'], ['wallride', 'wallride'], ['booster', 'wallride', 'short']];
 const ZIGZAG = [['left45', 'right45'], ['left45', 'right45', 'left45', 'right45'], ['left90', 'right90'], ['booster', 'left45', 'right45']];
-const PUNCH = [['gauntlet', 'straight'], ['steepup', 'steepdown'], ['hillup', 'hilldown', 'booster'], ['booster', 'straight']];
+const PUNCH = [['pump', 'straight'], ['gauntlet', 'straight'], ['steepup', 'steepdown'], ['hillup', 'hilldown', 'booster'], ['booster', 'straight']];
 
 const beatsOf = (seq) => seq.reduce((a, t) => a + LEN[t], 0);
 const flip = (t) => (t.includes('Left') ? t.replace('Left', 'Right') : t.includes('Right') ? t.replace('Right', 'Left') : /^left/.test(t) ? t.replace('left', 'right') : /^right/.test(t) ? t.replace('right', 'left') : t === 'sweepL' ? 'sweepR' : t === 'sweepR' ? 'sweepL' : t === 'loopR' ? 'loopL' : t === 'loopL' ? 'loopR' : t);

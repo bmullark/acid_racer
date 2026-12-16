@@ -15,6 +15,11 @@
   --orb-pint: #ffd23a;
   --orb-orb: #00f0ff;
 
+  /* ---- drift charge tiers (match HEX.driftTier in gfx/palette.js) */
+  --drift-1: #4fa8ff;
+  --drift-2: #ff8a00;
+  --drift-3: #ff2bd6;
+
   /* ---- surfaces */
   --bg: #0d0620;
   --ink: #14002b;            /* page background and text on bright buttons */

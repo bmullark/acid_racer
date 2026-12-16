@@ -32,3 +32,6 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [024](024-characters-as-data.md) | Racers are data: stats and per-orb affinities | Accepted |
 | [025](025-element-orbs.md) | Each instrument gets its own orb, hurdle or cone, spaced out and tied to the song | Accepted |
 | [026](026-challenge-links.md) | A challenge link carries a track and a time to beat; live rooms wait for a server | Accepted (live racing not built) |
+| [027](027-turning-drift-pump.md) | The craft's nose follows its motion; drift charges a boost; a pump track rewards timing | Accepted |
+| [028](028-live-rooms.md) | Live rooms: each client simulates its own ship, the room relays and keeps the clock | Accepted |
+| [029](029-transport-independent-rooms.md) | Room rules are pure; the WebSocket server is a thin adapter | Accepted |

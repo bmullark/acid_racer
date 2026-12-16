@@ -32,6 +32,7 @@ export const PIECES = {
   sweepR:    { name: 'Sweep Right', len: 120, kind: 'road', turn: -D90, bankGain: SWEEP_BANK_GAIN, glyph: '↷', color: '#00a0e0' },
   loopR:     { name: 'Loop',        len: 80,  kind: 'loop', loop: true, drift:  LOOP_DRIFT, glyph: '◯', color: '#ff2bd6' },
   loopL:     { name: 'Loop (L)',    len: 80,  kind: 'loop', loop: true, drift: -LOOP_DRIFT, glyph: '◯', color: '#d020b0' },
+  pump:      { name: 'Pump Track', len: 60,  kind: 'pump', glyph: '≈', color: '#00e5c0' },
 };
 
 export const PIECE_IDS = Object.keys(PIECES);

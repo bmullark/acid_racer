@@ -14,6 +14,7 @@ export const COLORS = {
   pad: [1.0, 0.85, 0.0],
   pipe: [1.0, 0.17, 0.85],
   rail: [0.5, 1.0, 0.1],
+  whoop: [0.0, 0.9, 0.75],            // the crest bands on a pump track
 };
 
 /** Hex colours for solid meshes. */
@@ -37,6 +38,7 @@ export const HEX = {
   note: 0x4fa8ff,                // melody: blue
   subOrb: 0xff8a00,              // bass: orange
   hurdle: 0xff3b6b,
+  driftTier: [0x4fa8ff, 0xff8a00, 0xff2bd6],     // the spark colour of each drift charge tier
   rhythmHat: 0xff4fd8,
   rhythmBass: 0x20e0ff,
   rhythmKick: 0xffffff,

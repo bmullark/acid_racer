@@ -24,7 +24,7 @@ a challenge link -> banner on the menu -> ACCEPT -> choose a racer -> race
 | **John B Keane, the Balladeer** | Heavy tank: slow to turn, brutal boost, strongest weapon | Melody notes (x1.8), pints (x1.2) |
 | **Performative Pat, the Professional Irishman** | A little extra from every orb; the best trick score | All rhythm orbs (x1.15), ordinary orbs (x1.3), spins |
 
-Stats (`src/sim/characters.js`): `speed`, `accel`, `handling`, `boost`, `weapon` (slow strength and duration of their weapon), `trick`, `startCharge`, and `orb`: a multiplier per pickup kind (`hat`, `tap`, `note`, `sub`, `orb`, `wallpad`, `pint`). The character cards show bars and coloured chips ("HATS x1.7"; dim chips are weaknesses). The data is plain, so adding a racer is a table entry (append; ids travel in challenge links).
+Stats (`src/sim/characters.js`): `speed`, `accel`, `handling`, `boost`, `weapon` (slow strength and duration of their weapon), `trick`, `drift` (charge rate), `pump` (worth of a good pump), `startCharge`, and `orb`: a multiplier per pickup kind (`hat`, `tap`, `note`, `sub`, `orb`, `wallpad`, `pint`). The character cards show bars and coloured chips ("HATS x1.7"; dim chips are weaknesses). The data is plain, so adding a racer is a table entry (append; ids travel in challenge links).
 
 ## Orbs follow the song
 
@@ -41,7 +41,7 @@ Plus two things to dodge, only for the player: a **hurdle** (a low bar across th
 
 **COPY CHALLENGE LINK** (on the racer screen) and **CHALLENGE A FRIEND** (on the results card) copy a link like `https://host/#join=<code>`. The code carries the track (a library song by id, or a builder track as a share code), who is challenging, their racer and, from the results card, their time. A friend who opens it lands on the menu with a banner ("BRIAN CHALLENGES YOU: beat 2:30.00"), accepts, picks a racer, and the results card says whether they beat the time. Old `#race=` links open as challenges too.
 
-**This is an asynchronous challenge, not a live room.** Two people racing each other at the same moment needs a server; it is designed (see [Online architecture](../architecture/online.md), stages 3 and 4) but not built. The race API in `server/` is the first piece.
+**A challenge link is asynchronous**: the friend races the same track on their own and tries to beat your time. To race each other at the same moment use **RACE A FRIEND (ONLINE)**: see [Online head-to-head](online-racing.md).
 
 ## Files
 

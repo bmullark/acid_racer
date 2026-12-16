@@ -56,3 +56,15 @@
 #results-extra .note { color: var(--cyan); margin: 8px 0 0; font-size: 20px; }
 #results-extra .note.win { color: var(--acid); }
 #results-actions { flex-wrap: wrap; margin-top: 10px; }
+
+/* online: name field, room code, lobby */
+.field { display: inline-flex; gap: 10px; align-items: center; margin: 8px 0 14px; color: var(--muted); letter-spacing: 3px; }
+.menu-input { font: inherit; font-size: 28px; padding: 4px 12px; color: var(--acid); background: var(--well); border: 3px solid var(--line); text-transform: uppercase; letter-spacing: 3px; min-width: 260px; text-align: center; }
+.menu-input.code { font-size: 48px; min-width: 320px; }
+.blurb { color: var(--muted); font-size: 22px; max-width: 640px; margin: 4px auto 12px; }
+.menu-btn.dim { opacity: 0.55; cursor: default; }
+.lobby table { margin: 10px auto; min-width: 640px; border-collapse: collapse; font-size: 26px; }
+.lobby th { color: var(--muted); font-weight: normal; letter-spacing: 3px; font-size: 18px; text-align: left; padding: 0 16px; }
+.lobby td { color: var(--white); padding: 2px 16px; text-align: left; }
+.lobby tr.me td { color: var(--acid); }
+.lobby-track { color: var(--cyan); letter-spacing: 3px; font-size: 24px; margin-bottom: 6px; }

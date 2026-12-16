@@ -57,3 +57,12 @@
     radial-gradient(ellipse at center, transparent 30%, rgba(4, 2, 8, 0.8) 100%);
   animation: smoke-drift 2.4s ease-in-out infinite alternate; }
 @keyframes smoke-drift { from { transform: scale(1) translateY(0); } to { transform: scale(1.08) translateY(-1.5%); } }
+
+/* drift meter: fills to the third tier, coloured by the tier you would release at */
+#hud-drift-box { min-width: 120px; opacity: 0.55; }
+#hud-drift-box.on { opacity: 1; border-color: var(--acid); }
+#hud-drift { height: 18px; background: var(--well); border: 2px solid var(--line); margin-top: 4px; }
+#hud-drift-fill { height: 100%; width: 0; background: var(--muted); }
+#hud-drift-fill[data-tier="1"] { background: var(--drift-1); }
+#hud-drift-fill[data-tier="2"] { background: var(--drift-2); }
+#hud-drift-fill[data-tier="3"] { background: var(--drift-3); }

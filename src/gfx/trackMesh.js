@@ -29,6 +29,7 @@ export function buildPieceGeometry(track, pi) {
       let c = stripe ? C.roadB : C.roadA;
       if (pa > 0 && ax > PIPE_FLAT) c = mix(c, C.pipe, clamp((ax - PIPE_FLAT) / 17, 0, 1) * 0.75 * pa);
       if (ax < (hwL + hwR) / J * 0.5 && Math.floor((i * STEP) / 4) & 1) c = mix(c, C.center, 0.85);
+      if (track.pump[i] === 1 && ax < hwL + hwR) c = mix(c, C.whoop, 0.55);          // bright bands where the crests are: pump here
       if (track.pad[i] && ax <= 4.01) c = stripe ? C.pad : mix(C.pad, [0.4, 0.3, 0], 0.5);
       if (hasZone) c = mix(c, zc, 0.22);
       if (j === 0 || j === J) c = hasZone ? mix(C.edge, zc, 0.65) : C.edge;

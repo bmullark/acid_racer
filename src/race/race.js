@@ -14,6 +14,7 @@ import { fireWeapon, hazardTripped } from './weaponEvents.js';
 import { WeaponSystem } from '../sim/weaponSystem.js';
 import { RhythmSpawner } from '../sim/rhythm.js';
 import { RhythmTracker } from './rhythmTracker.js';
+import { OnlineRace } from './onlineRace.js';
 import { HazardMeshes } from '../gfx/hazardMeshes.js';
 
 const SIM_STEP = 1 / 60;          // fixed sim step; scaled by tempo so tracks play the same at any BPM
@@ -33,6 +34,7 @@ export class Race {
     this.world = app.world;
     this.audio = app.audio;
     this.setup = null;
+    this.online = null;               // an OnlineRace while racing head-to-head (race/onlineRace.js)
     this.onResults = null;            // set by app/raceFlow.js: called with the finishing order when the results show
     this.hud = new Hud();
     this.camera = new CameraRig(this.world);
@@ -42,7 +44,7 @@ export class Race {
     this.weapons = new WeaponSystem(undefined);
     this.input = new PlayerInput({
       onExit,
-      onRestart: () => this.start(),
+      onRestart: () => { if (!this.online) this.start(); },
       isAirborne: () => !!this.player && !this.player.grounded,
     });
   }
@@ -58,6 +60,8 @@ export class Race {
   start(setup = this.setup) {
     this.setup = setup;
     const { course } = setup;
+    this.online?.dispose();
+    this.online = setup.online ? new OnlineRace(this, setup.online) : null;
     const { audio, world } = this;
     audio.ensure();
     audio.stop();
@@ -92,13 +96,18 @@ export class Race {
     const character = this.setup.character || DEFAULT_CHARACTER;
     this.player = spawnPlayer(world, character);
     world.collected = this.player.got;
-    this.rivals = spawnRivals(world, character, seededRandom(42));
+    if (this.online) {                                            // other humans, not AI
+      this.player.reset(...this.online.gridSlot);
+      this.player.name = this.online.session.playerName(this.online.session.you);
+      this.rivals = this.online.spawnRemotes(world).map((ship) => ({ ship }));
+    } else this.rivals = spawnRivals(world, character, seededRandom(42));
     this.ships = [this.player, ...this.rivals.map((d) => d.ship)];
     this.ships.forEach((s) => world.placeShip(s.mesh, s, track));
   }
 
   stop() {
     this.hud.setCockpitOpacity(0);
+    this.online?.dispose();
     this.camera.reset();
     this.hazardMeshes.clear();
     this.world.warpLevel = 0;
@@ -113,6 +122,7 @@ export class Race {
     if (this.state === 'racing' || this.state === 'finished') this.advanceSim(dt);
     else this.idleOnGrid();
 
+    this.online?.update(this.tempoScale);
     this.ships.forEach((s) => this.world.placeShip(s.mesh, s, this.track));
     this.effects.trails(this.ships, this.track, dt);
     this.hazardMeshes.sync(this.weapons.hazards, this.track, this.weapons.def.color);
@@ -137,8 +147,34 @@ export class Race {
     this.hud.setCockpitOpacity(Math.min(1, Math.max(0, (this.camera.cockpit - 0.5) * 2)));
   }
 
+  /** Online: 3-2-1 counts down to the server's shared start instant, so everyone leaves together. */
+  updateOnlineCountdown() {
+    const { audio, hud } = this;
+    const beats = this.online.msToGo() / (audio.beatDur * 1000);
+    const n = Math.ceil(beats);
+    if (n !== this.countdownBeat) {
+      this.countdownBeat = n;
+      if (n >= 1 && n <= 3) { audio.sfx.blip(660, 0.15, 0.3); hud.setCountdown(String(n)); }
+      else if (n > 3) hud.setCountdown('GET READY');
+    }
+    if (beats <= 0) this.beginRacing();
+  }
+
+  /** The lights go green: the song starts and everyone is released. */
+  beginRacing() {
+    const { audio, hud } = this;
+    this.state = 'racing';
+    audio.sfx.blip(1320, 0.4, 0.35);
+    audio.play(audio.song ? audio.song.offset : 0, { loop: true });
+    this.time = 0;
+    this.ships.forEach((s) => { if (!s.remote) s.vs = V0 * 0.55; });
+    hud.flash('GO!', 0.8);
+    hud.hideCountdown();
+  }
+
   /** 3-2-1 on the beat; the song kicks in exactly on GO. */
   updateCountdown() {
+    if (this.online) { this.updateOnlineCountdown(); return; }
     const { audio, hud } = this;
     const beatDur = audio.beatDur;
     const elapsed = audio.ctx.currentTime - this.countdownStart;
@@ -148,19 +184,13 @@ export class Race {
       if (beat < 3) { audio.sfx.blip(660, 0.15, 0.3); hud.setCountdown(String(3 - beat)); }
       else if (beat === 3) { audio.sfx.blip(1320, 0.4, 0.35); hud.setCountdown('GO'); }
     }
-    if (elapsed >= beatDur * COUNTDOWN_BEATS - 0.02) {
-      this.state = 'racing';
-      audio.play(audio.song ? audio.song.offset : 0, { loop: true });
-      this.time = 0;
-      this.ships.forEach((s) => { s.vs = V0 * 0.55; });
-      hud.flash('GO!', 0.8);
-      hud.hideCountdown();
-    }
+    if (elapsed >= beatDur * COUNTDOWN_BEATS - 0.02) this.beginRacing();
   }
 
   /** Ships sit on the grid with a gentle idle. */
   idleOnGrid() {
     for (const s of this.ships) {
+      if (s.remote) continue;
       s.step(0.0001, { steer: 0, speedMul: 0, trick: false }, this.track);
       s.vs = 0;
       s.events.length = 0;
@@ -179,12 +209,13 @@ export class Race {
     if (this.moderation.crossed(this.audio) && this.pints.active) this.endPintBoost();
     this.rhythm.update(this.audio.songBeat(), player, track);
 
-    for (const driver of this.rivals) driver.ship.step(dt, driver.control(track, player.s, dt, this.time), track);
+    for (const driver of this.rivals) if (driver.control) driver.ship.step(dt, driver.control(track, player.s, dt, this.time), track);
     const finished = this.state === 'finished';
     const input = finished ? { steer: 0, speedMul: 0.3, trick: false } : this.input.read();
     if (input.fire) fireWeapon(this);
     player.step(dt, input, track);
-    for (let i = 0; i < this.ships.length; i++) for (let j = i + 1; j < this.ships.length; j++) collideShips(this.ships[i], this.ships[j], dt);
+    this.online?.afterStep(player);
+    if (!this.online) for (let i = 0; i < this.ships.length; i++) for (let j = i + 1; j < this.ships.length; j++) collideShips(this.ships[i], this.ships[j], dt);
     for (const caught of this.weapons.update(dt, this.ships)) hazardTripped(caught, this);
 
     for (const ship of this.ships) {
@@ -199,6 +230,14 @@ export class Race {
     if (finished && !this.results && this.time - this.finishedAt > RESULTS_DELAY) this.showResults();
   }
 
+  /** Online: another racer finished after the results were up, so redraw them. */
+  refreshResults() {
+    if (!this.results) return;
+    this.results = this.ranking();
+    this.hud.showResults(this.results);
+    if (this.onResults) this.onResults(this.results, this.player);
+  }
+
   /** The song says "in moderation": the pint boost is over. */
   endPintBoost() {
     this.pints.active = false;
@@ -210,6 +249,7 @@ export class Race {
   onFinish(ship) {
     ship.finishTime = this.time;
     if (ship !== this.player) return;
+    this.online?.onLocalFinish(Math.round(this.time * 1000));
     this.state = 'finished';
     this.finishedAt = this.time;
     this.audio.sfx.finishFanfare();

@@ -4,6 +4,7 @@ import { ZONE_IDS } from './zones.js';
 import { wallHeight, wallSlope } from './crossSection.js';
 import { piecePickups, pintPickups } from './trackPickups.js';
 import { markLoop } from './loop.js';
+import { pumpSlope, pumpZone } from './pump.js';
 import { clamp, smoothstep01, boxBlur } from '../util/math.js';
 
 // Jump piece layout (units from the piece start): launch ramp, then the gap, then a long landing.
@@ -36,6 +37,7 @@ export class Track {
     this.ramp = new Uint8Array(n);
     this.zone = new Uint8Array(n);
     this.pieceOf = new Uint16Array(n);
+    this.pump = new Uint8Array(n);                         // 1 on a pump crest window, 2 elsewhere on a pump piece
     this.loop = new Uint8Array(n);                         // 1 inside a loop piece
     this.nF = new Float32Array(n);                         // road normal, forward part (see loop.js)
     this.nY = new Float32Array(n).fill(1);                 // road normal, upward part
@@ -74,12 +76,13 @@ export class Track {
       for (let k = 0; k < count; k++) {
         const i = first + k;
         const u = k * STEP;
-        const slope = d.kind === 'jump' ? this.jumpSlope(i, u) : rise ? (rise / d.len) * 6 * ((k + 0.5) / count) * (1 - (k + 0.5) / count) : 0;
+        const slope = d.kind === 'pump' ? pumpSlope(u + STEP / 2) : d.kind === 'jump' ? this.jumpSlope(i, u) : rise ? (rise / d.len) * 6 * ((k + 0.5) / count) * (1 - (k + 0.5) / count) : 0;
         raw.slope[i] = slope;
         sum += slope * STEP;
         raw.curv[i] = (d.turn || 0) / d.len;
         raw.bankCurv[i] = raw.curv[i] * (d.bankGain ?? BANK_GAIN);
         if (d.loop) markLoop(this, i, k, count, d);
+        if (d.kind === 'pump') this.pump[i] = pumpZone(u);
         this.zone[i] = zoneId;
         this.pieceOf[i] = pi;
         if (d.kind === 'pad' && ((u >= 8 && u <= 16) || (u >= 24 && u <= 32))) this.pad[i] = 1;
@@ -166,7 +169,7 @@ export class Track {
 
   // ------------------------------------------------------------------ queries
   makeSample() {
-    return { i: 0, s: 0, x: 0, y: 0, z: 0, yaw: 0, curv: 0, bank: 0, pipe: 0, pipeL: 0, pipeR: 0, halfW: 8, halfWL: 8, halfWR: 8, slope: 0, solid: 1, rails: 1, pad: 0, ramp: 0, zone: 0, piece: 0, loop: 0, nF: 0, nY: 1 };
+    return { i: 0, s: 0, x: 0, y: 0, z: 0, yaw: 0, curv: 0, bank: 0, pipe: 0, pipeL: 0, pipeR: 0, halfW: 8, halfWL: 8, halfWR: 8, slope: 0, solid: 1, rails: 1, pad: 0, ramp: 0, zone: 0, piece: 0, loop: 0, nF: 0, nY: 1, pump: 0 };
   }
 
   /**
@@ -192,6 +195,7 @@ export class Track {
     o.ramp = this.ramp[i] & this.ramp[j];
     o.nF = L(this.nF); o.nY = L(this.nY);
     o.loop = this.loop[i] | this.loop[j];
+    o.pump = this.pump[i] && this.pump[j] ? this.pump[i] : 0;
     o.zone = this.zone[f < 0.5 ? i : j];
     o.piece = this.pieceOf[i];
     return o;

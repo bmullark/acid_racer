@@ -92,6 +92,27 @@ export class SoundEffects {
     this.noiseBurst(this.ctx.currentTime, 0.06, 'bandpass', 3500, 5200, 0.07);
   }
 
+  /** A soft scrape of tyres as a drift begins. */
+  driftStart() {
+    if (!this.ctx) return;
+    this.noiseBurst(this.ctx.currentTime, 0.18, 'bandpass', 1800, 900, 0.05);
+  }
+
+  /** A drift reaches a charge tier: a small rising chirp, higher each tier. */
+  driftTier(tier) {
+    if (!this.ctx) return;
+    const f = 520 * 2 ** ((tier - 1) / 3);
+    this.tone(this.ctx.currentTime, 'triangle', f, f * 1.5, 0.12, 0.07);
+  }
+
+  /** A pump on the whoops: a soft thud that climbs with the streak; a dull scrub when it misses. */
+  pump(good, streak) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (good) this.tone(t, 'sine', 120 + 25 * streak, 80, 0.16, 0.12);
+    else this.noiseBurst(t, 0.12, 'lowpass', 600, 200, 0.06);
+  }
+
   /** A very small bright tick for a hat orb. */
   hat() {
     if (!this.ctx) return;

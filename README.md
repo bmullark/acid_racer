@@ -8,7 +8,7 @@ Vanilla JavaScript + Three.js + Web Audio, built with Vite. A 90s look (240-480 
 npm install
 npm run dev            # http://localhost:5173
 npm run check          # lint + tests + production build
-npm run server         # local race-sharing API on :8787 (see docs/architecture/online.md)
+npm run server         # race API and live rooms on :8787 (see docs/architecture/online.md)
 ```
 
 ## What it does
@@ -17,6 +17,8 @@ npm run server         # local race-sharing API on :8787 (see docs/architecture/
 - **Music that races with you.** Air time muffles the mix, boosts thin it into a riser, crashes dive the filter, wall rides sweep a resonant filter in time with the tempo, rivals add Doppler'd engines and a rising tension tone.
 - **Music zones** per piece: tunnel (muffled), echo canyon (beat-synced delay), hype riser, and **wormhole**, a closed light tube you drive in cockpit view while the filter sweeps open toward the exit.
 - **Your own songs.** Import an Ableton project: tempo and cue positions come out of the `.als`. In the John B Keane track, every time the song says "drink" a **pint of Guinness** floats on the track; grab it for a boost and the song's own sample, until the song says "in moderation".
+- **Race a friend live.** RACE A FRIEND opens a room; send the invite link; head to head on the same track and song with a shared countdown (`npm run server` runs the room server).
+- **Drift and pump.** Hold Shift while steering to slide and charge a three-tier boost; on pump tracks, press Space on each crest.
 - **A menu, five racers and leagues.** Start at RACE / BUILD TRACK; race any of the six tracks or a whole league as Paddy Lotsy, Viper Higgins, Gerry Hannon, John B Keane or Performative Pat, each with their own stats and favourite orbs; send a friend a challenge link with your time.
 - **The road plays the song.** For songs imported with their instrument tracks, green orbs follow the hats (a shuffle that makes you weave around cones), magenta pads the snare (with a hurdle to hop now and then), blue gems the melody, big orange orbs the bass, and the road flares on the kick: all timed to land as you drive over them. Tracks for six songs are built from their arrangements, and boosts use a slice of the song's own sample.
 - **Worlds.** Five looks (acid, ice, inferno, toxic, mono) plus four colour pickers, saved with the track.
@@ -27,7 +29,7 @@ npm run server         # local race-sharing API on :8787 (see docs/architecture/
 
 ## Controls
 
-`←→` steer · `↑↓` throttle / brake · `Space` hop · `Space` again or `Shift` in the air to spin · `F` fire weapon · `R` restart · `Esc` builder.
+`←→` steer · `↑↓` throttle / brake · `Space` hop · `Space` again or `Shift` in the air to spin · `Shift` drift · `F` fire weapon · `R` restart · `Esc` builder.
 Builder: `1-0` add piece · `←→` select · `[ ]` move · `Del` remove · `⌘Z` undo · `F` fit view · `Space` preview · `Enter` race.
 
 ## Your own music
