@@ -144,6 +144,14 @@ while (units < targetUnits) {
 }
 console.log(`layout: ${layout.length} pieces, ${units / 10} beats (song ${totalBeats.toFixed(1)} beats)`);
 
+// a hand-built layout (tools/layouts/<id>.mjs, default export = piece list) beats the generated one
+const handmade = path.join(ROOT, 'tools', 'layouts', args.id + '.mjs');
+if (fs.existsSync(handmade)) {
+  const custom = (await import(handmade)).default;
+  layout.length = 0; layout.push(...custom);
+  console.log(`using hand-built layout tools/layouts/${args.id}.mjs (${layout.length} pieces)`);
+}
+
 const song = {
   id: args.id,
   name: args.name || args.id,

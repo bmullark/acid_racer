@@ -141,7 +141,72 @@
  ],
  "layout": [
   {
-   "type": "wallride",
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "left45",
+   "zone": "echo"
+  },
+  {
+   "type": "right45",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "none",
+   "items": "orbs"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
    "zone": "none"
   },
   {
@@ -154,63 +219,15 @@
    "zone": "none"
   },
   {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
    "type": "hilldown",
    "zone": "none"
   },
   {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "short",
+   "type": "wallride",
    "zone": "none"
   },
   {
    "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
    "zone": "none"
   },
   {
@@ -218,23 +235,15 @@
    "zone": "none"
   },
   {
-   "type": "left45",
+   "type": "left90",
    "zone": "none"
   },
   {
-   "type": "right45",
+   "type": "straight",
    "zone": "none"
   },
   {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
+   "type": "short",
    "zone": "none"
   },
   {
@@ -244,109 +253,53 @@
   {
    "type": "right45",
    "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "hype"
+  },
+  {
+   "type": "left45",
+   "zone": "hype"
+  },
+  {
+   "type": "right45",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "hype"
   },
   {
    "type": "right90",
    "zone": "none"
   },
   {
-   "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
+   "type": "left90",
    "zone": "none"
   },
   {
    "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "jump",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
    "zone": "none"
   },
   {
@@ -366,19 +319,7 @@
    "zone": "none"
   },
   {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
+   "type": "straight",
    "zone": "none"
   },
   {
@@ -390,39 +331,7 @@
    "zone": "none"
   },
   {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
+   "type": "hillup",
    "zone": "none"
   },
   {
@@ -434,11 +343,7 @@
    "zone": "none"
   },
   {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
+   "type": "booster",
    "zone": "none"
   },
   {
@@ -446,11 +351,19 @@
    "zone": "none"
   },
   {
-   "type": "straight",
+   "type": "left90",
    "zone": "none"
   },
   {
-   "type": "right45",
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {
@@ -458,59 +371,7 @@
    "zone": "none"
   },
   {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
+   "type": "short",
    "zone": "none"
   },
   {
@@ -518,11 +379,19 @@
    "zone": "none"
   },
   {
-   "type": "left90",
+   "type": "left45",
    "zone": "none"
   },
   {
-   "type": "straight",
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
    "zone": "none"
   },
   {
@@ -531,6 +400,90 @@
   },
   {
    "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "tunnel"
+  },
+  {
+   "type": "left45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "straight",
+   "zone": "tunnel"
+  },
+  {
+   "type": "right45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "straight",
+   "zone": "tunnel"
+  },
+  {
+   "type": "left90",
+   "zone": "tunnel"
+  },
+  {
+   "type": "left90",
+   "zone": "tunnel"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "hillup",
+   "zone": "echo"
+  },
+  {
+   "type": "hilldown",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "left45",
+   "zone": "hype"
+  },
+  {
+   "type": "right45",
+   "zone": "hype"
+  },
+  {
+   "type": "straight",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "hype"
+  },
+  {
+   "type": "jump",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
    "zone": "none"
   },
   {
@@ -539,43 +492,18 @@
   },
   {
    "type": "straight",
-   "zone": "none",
-   "items": "orbs"
-  },
-  {
-   "type": "hilldown",
    "zone": "none"
   },
   {
-   "type": "straight",
+   "type": "jump",
    "zone": "none"
   },
   {
-   "type": "booster",
+   "type": "left45",
    "zone": "none"
   },
   {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
+   "type": "right45",
    "zone": "none"
   },
   {
@@ -583,7 +511,83 @@
    "zone": "none"
   },
   {
+   "type": "hilldown",
+   "zone": "none"
+  },
+  {
    "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "jump",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
    "zone": "none"
   },
   {
@@ -599,51 +603,11 @@
    "zone": "none"
   },
   {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "gauntlet",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
+   "type": "left45",
    "zone": "none"
   },
   {
    "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
-   "zone": "none"
-  },
-  {
-   "type": "short",
    "zone": "none"
   },
   {
@@ -652,6 +616,118 @@
   },
   {
    "type": "jump",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "tunnel"
+  },
+  {
+   "type": "left45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "hillup",
+   "zone": "tunnel"
+  },
+  {
+   "type": "right45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "straight",
+   "zone": "hype"
+  },
+  {
+   "type": "hilldown",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "hype"
+  },
+  {
+   "type": "straight",
+   "zone": "hype"
+  },
+  {
+   "type": "jump",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "jump",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
    "zone": "none"
   },
   {
@@ -663,107 +739,10 @@
    "zone": "none"
   },
   {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "jump",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "jump",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
    "type": "gauntlet",
    "zone": "none"
   },
   {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none",
-   "items": "orbs"
-  },
-  {
    "type": "right45",
    "zone": "none"
   },
@@ -772,17 +751,52 @@
    "zone": "none"
   },
   {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "jump",
+   "zone": "none"
+  },
+  {
    "type": "straight",
-   "zone": "none",
-   "items": "orbs"
+   "zone": "echo"
+  },
+  {
+   "type": "left45",
+   "zone": "echo"
+  },
+  {
+   "type": "right45",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "hillup",
+   "zone": "echo"
   },
   {
    "type": "hilldown",
-   "zone": "none"
+   "zone": "echo"
   },
   {
-   "type": "right45",
-   "zone": "none"
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
   }
  ]
 }
