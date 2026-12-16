@@ -1,14 +1,15 @@
 import { beatToTrackS } from './constants.js';
-import { PIECES } from './pieces.js';
+import { PIECES, ITEMS } from './pieces.js';
 
 /**
  * Collectables the track is built with. A pickup is
- *   { id, kind: 'orb' | 'wallpad' | 'pint', s, x, h, piece, cue? }
+ *   { id, kind: 'orb' | 'wallpad' | 'pint' | 'portal', s, x, h, piece, cue?, style? }
  * where `h` is its height above the road surface. Ids are assigned by Track once
  * everything is sorted along the track.
  */
 
 const PINT_LANES = [-3.6, 0, 3.6, 0];
+const PORTAL_LANES = [-4.6, 3.4, -1.8, 4.6, 0.8, -3.6];      // portals sit off-centre, a different lane per piece
 
 /** Orb trails and wall boost pads that belong to a piece. */
 export function piecePickups(pieceIndex, piece, startS) {
@@ -19,6 +20,8 @@ export function piecePickups(pieceIndex, piece, startS) {
       out.push({ kind: 'orb', s: startS + def.len * (0.1 + 0.16 * k), x: 3.2 * Math.sin(k * 1.3 + pieceIndex), h: 1.2, piece: pieceIndex });
     }
   }
+  const portal = ITEMS[piece.items]?.portal;
+  if (portal) out.push({ kind: 'portal', style: portal, s: startS + def.len * 0.5, x: PORTAL_LANES[pieceIndex % PORTAL_LANES.length], h: 2.2, piece: pieceIndex });
   if (def.kind === 'pipe') {
     for (const f of [0.3, 0.7]) for (const side of [-1, 1]) {
       out.push({ kind: 'wallpad', s: startS + def.len * f, x: side * 10.5, h: 1.2, piece: pieceIndex });

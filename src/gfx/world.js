@@ -1,6 +1,9 @@
 import * as THREE from 'three';
-import { HEX } from './palette.js';
+import { HEX, applyTheme } from './palette.js';
+import { resolveTheme, DEFAULT_THEME } from './themes.js';
 import { Particles } from './particles.js';
+import { Smoke } from './smoke.js';
+import { WarpTunnel } from './warpTunnel.js';
 import { Sky } from './sky.js';
 import { buildPieceGeometry } from './trackMesh.js';
 import { buildDecoration } from './decoration.js';
@@ -34,8 +37,13 @@ export class World {
     sun.position.set(0.4, 1, 0.6);
     this.scene.add(sun);
 
-    this.sky = new Sky(this.scene);
+    this.theme = resolveTheme(DEFAULT_THEME);
+    this.themeKey = JSON.stringify(DEFAULT_THEME);
+    this.sky = new Sky(this.scene, this.theme);
     this.particles = new Particles(this.scene);
+    this.smoke = new Smoke(this.scene);
+    this.warpTunnel = new WarpTunnel(this.camera, this.scene);
+    this.warpLevel = 0;                 // 0..1, set by the race while a portal warp is on
     this.trackGroup = new THREE.Group();
     this.scene.add(this.trackGroup);
 
@@ -61,6 +69,21 @@ export class World {
   }
 
   // ------------------------------------------------------------------ view settings
+  /**
+   * Switch the world's look ({ preset, custom } from the project). Cheap when nothing
+   * changed. Track meshes bake colours at build time, so callers follow it with setTrack().
+   */
+  setTheme(spec) {
+    const key = JSON.stringify(spec);
+    if (key === this.themeKey) return;
+    this.themeKey = key;
+    this.theme = resolveTheme(spec);
+    applyTheme(this.theme);
+    this.scene.fog.color.setHex(HEX.fog);
+    this.scene.background.setHex(HEX.fog);
+    this.sky.setTheme(this.theme);
+  }
+
   /** The race wants atmospheric fog and solid tube roofs; the builder wants to see everything. */
   setFog(on) {
     this.scene.fog.near = on ? 90 : 1e6;
@@ -157,6 +180,8 @@ export class World {
     animatePickupMeshes(this.pickupMeshes, this.collected, dt, seconds);
     animateWormhole(this.wormholeMaterial, seconds, pulse);
     this.particles.update(dt);
+    this.smoke.update(dt);
+    this.warpTunnel.update(this.warpLevel, seconds, pulse);
     this.sky.follow(cameraPosition || this.camera.position);
   }
 

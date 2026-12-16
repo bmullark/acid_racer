@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { HEX } from './palette.js';
+import { buildPortal, animatePortal } from './portalMeshes.js';
 
 /**
  * Meshes for the track's collectables: spinning orbs, flashing wall pads and
- * the pint of Guinness. `buildPickupMeshes` returns [{ group, pickup, baseY }];
+ * the pint of Guinness and the portals (see portalMeshes.js). `buildPickupMeshes` returns [{ group, pickup, baseY }];
  * `animatePickupMeshes` hides collected ones and animates the rest.
  */
 
@@ -39,7 +40,7 @@ function buildPint() {
 export function buildPickupMeshes(track, parent) {
   return track.pickups.map((q) => {
     const S = track.sample(q.s);
-    const group = q.kind === 'orb' ? buildOrb() : q.kind === 'wallpad' ? buildWallPad() : buildPint();
+    const group = q.kind === 'orb' ? buildOrb() : q.kind === 'wallpad' ? buildWallPad() : q.kind === 'portal' ? buildPortal(q.style) : buildPint();
     const p = track.worldPos(q.s, q.x, 0);
     p.y = track.height(S, q.x) + (q.kind === 'wallpad' ? 0.25 : q.h);
     group.position.set(p.x, p.y, p.z);
@@ -57,6 +58,7 @@ export function animatePickupMeshes(meshes, collected, dt, seconds) {
     group.visible = !got;
     if (got) continue;
     if (q.kind === 'orb') { group.rotation.y += dt * 3; group.position.y = baseY + Math.sin(seconds * 3 + q.id) * 0.3; }
+    else if (q.kind === 'portal') animatePortal(group, baseY, seconds, q.id);
     else if (q.kind === 'pint') { group.rotation.y += dt * 2.2; group.position.y = baseY + Math.sin(seconds * 2.5 + q.id) * 0.35; }
     else group.children[0].material.color.setHex(Math.floor(seconds * 6) & 1 ? HEX.wallPad : HEX.wallPadAlt);
   }

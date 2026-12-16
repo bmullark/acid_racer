@@ -44,3 +44,13 @@
 #tl { width: 100%; height: 100%; display: block; cursor: crosshair; }
 
 #song-lib { background: var(--well); color: var(--cyan); border: 2px solid var(--line); padding: 2px 4px; max-width: 170px; }
+
+/* WORLD panel: theme preset, colour overrides, weapon */
+#world-panel { flex: none; padding: 4px 10px 8px; border-bottom: 2px solid var(--line); }
+#world-panel summary { cursor: pointer; color: var(--cyan); letter-spacing: 3px; padding: 2px 0; }
+#world-panel select, #world-panel input[type=number] { font: inherit; background: var(--well); color: var(--white); border: 2px solid var(--line); padding: 1px 4px; }
+#world-panel input[type=number] { width: 3.2em; }
+.swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0; }
+.swatch { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 16px; letter-spacing: 2px; }
+.swatch input { width: 28px; height: 22px; padding: 0; border: 2px solid var(--line); background: none; }
+.cost { margin-left: auto; color: var(--yellow); white-space: nowrap; }

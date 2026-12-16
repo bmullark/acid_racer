@@ -7,3 +7,5 @@ public/songs/*/*.mp3
 public/songs/*/*.wav
 public/songs/*/*.ogg
 public/songs/*/*.aif*
+
+server/dev-data.json

@@ -29,6 +29,7 @@
         <span id="song-name"></span><span id="song-info"></span>
         <button id="btn-rez" title="Cycle render resolution">240p</button>
         <button id="btn-export">EXPORT</button>
+        <button id="btn-share" title="Copy a link that contains this whole race">SHARE</button>
         <button id="btn-import">IMPORT</button>
         <input id="file-import" type="file" accept=".json,application/json" hidden />
         <button id="btn-reset" title="Replace with the starter track">RESET</button>
@@ -50,6 +51,7 @@
 
     <aside id="inspector" class="panel">
       <div class="panel-title">INSPECTOR</div>
+      <details id="world-panel"></details>
       <div id="inspector-body"></div>
     </aside>
 
@@ -63,6 +65,7 @@
     <div id="hud-top">
       <div class="hud-box"><small>POS</small><b id="hud-pos">1/4</b></div>
       <div class="hud-box hidden" id="hud-pints-box"><small>PINTS</small><b id="hud-pints">0/0</b></div>
+      <div class="hud-box" id="hud-weapon-box"><small id="hud-weapon-name"></small><b id="hud-weapon">○○○</b></div>
       <div class="hud-box wide"><small id="hud-song"></small>
         <div id="hud-prog"><div id="hud-prog-fill"></div><div id="hud-dots"></div></div>
       </div>
@@ -71,12 +74,14 @@
     <div id="cockpit"><i class="l"></i><i class="r"></i><i class="dash"></i></div>
     <div id="hud-next"></div>
     <div id="hud-msg"></div>
+    <div id="warp"></div>
+    <div id="smoke-overlay"></div>
     <div id="countdown" class="hidden"></div>
     <div id="hud-bottom">
       <div class="hud-box"><small>KPH</small><b id="hud-speed">000</b></div>
       <div class="hud-box wide"><small>BOOST</small><div id="hud-boost"><div id="hud-boost-fill"></div></div></div>
     </div>
-    <div id="hud-hint">← → STEER · ↑ THROTTLE · ↓ BRAKE · SPACE HOP · SPACE/SHIFT IN AIR SPIN · R RESTART · ESC BUILDER</div>
+    <div id="hud-hint">← → STEER · ↑ THROTTLE · ↓ BRAKE · SPACE HOP · SPACE/SHIFT IN AIR SPIN · F FIRE (3 🍺) · R RESTART · ESC BUILDER</div>
     <div id="results" class="hidden">
       <div class="results-card">
         <h2>RACE OVER</h2>

@@ -38,3 +38,16 @@ Everything three.js lives in `src/gfx/`. `World` (`world.js`) is the only class 
 ## Builder vs race view
 
 `World.setFog(on)` switches both: in the race the fog is on and wormhole roofs are opaque; in the builder the fog is off (so you can see the whole track) and wormhole roofs are ghosted to 22% so the track inside stays visible.
+
+
+## Worlds (themes)
+
+`gfx/themes.js` holds the presets (ACID, ICE, INFERNO, TOXIC, MONO) and `resolveTheme({ preset, custom })`, which merges the four colour overrides (sky, road, edge, neon). `World.setTheme` is cheap when nothing changed; otherwise it writes the result into the live palette (`applyTheme` in `palette.js`), recolours the sky/sun and the fog. Track meshes bake colours when built, so callers (`Editor.refresh`, `Race.start`) follow `setTheme` with `setTrack`. Add a preset by adding an entry to `THEMES` (append only - see Share code). Gameplay colours (pints, pads, obstacles, portals) are deliberately not themed so they stay readable in every world.
+
+## Smoke and the warp tunnel
+
+`smoke.js` is a pool of 160 sprites with a soft black radial texture; `emit(x, y, z, vx, vy, vz, size, life, grow)` places one, `update` drifts it, applies drag, swells and fades it. `warpTunnel.js` wraps the wormhole shader around the camera as a cylinder, drawn over the scene (no depth test) at up to 60% opacity while `Ship.warpLevel` is above zero.
+
+## Portals and hazards
+
+`portalMeshes.js` builds the two portal shapes (a blue ghost; a pill with three red diamonds) plus a spinning halo, and animates them from `pickupMeshes.js`. `hazardMeshes.js` draws dropped oil slicks as discs on the road, synced each frame from `WeaponSystem.hazards`.

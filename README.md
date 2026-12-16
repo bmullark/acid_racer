@@ -8,19 +8,24 @@ Vanilla JavaScript + Three.js + Web Audio, built with Vite. A 90s look (240-480 
 npm install
 npm run dev            # http://localhost:5173
 npm run check          # lint + tests + production build
+npm run server         # local race-sharing API on :8787 (see docs/architecture/online.md)
 ```
 
 ## What it does
 
-- **Track builder.** Twelve pieces (straights, 45/90 corners, hills, jumps, boosters, wall rides, gauntlets) laid end to end. Every piece is a whole number of beats, so the timeline shows exactly which part of the song each covers. Undo/redo, autosave, JSON export/import.
+- **Track builder.** Eighteen pieces (straights, 45/90 corners, hills, steep climbs, long banked sweeps, vertical loops, jumps, boosters, wall rides, gauntlets) laid end to end. Every piece is a whole number of beats, so the timeline shows exactly which part of the song each covers. Undo/redo, autosave, JSON export/import.
 - **Music that races with you.** Air time muffles the mix, boosts thin it into a riser, crashes dive the filter, wall rides sweep a resonant filter in time with the tempo, rivals add Doppler'd engines and a rising tension tone.
 - **Music zones** per piece: tunnel (muffled), echo canyon (beat-synced delay), hype riser, and **wormhole**, a closed light tube you drive in cockpit view while the filter sweeps open toward the exit.
 - **Your own songs.** Import an Ableton project: tempo and cue positions come out of the `.als`. In the John B Keane track, every time the song says "drink" a **pint of Guinness** floats on the track; grab it for a boost and the song's own sample, until the song says "in moderation".
+- **Worlds.** Five looks (acid, ice, inferno, toxic, mono) plus four colour pickers, saved with the track.
+- **Weapons.** Pints charge a weapon (the black-smoke pint exhaust, an oil slick or a shockwave; type and cost are per race). `F` fires it; whoever's hit is smoked out.
+- **Portals.** Place a ghost or a pill-shaped tablet; hit it for a 2.5 s invincible warp burst through a wormhole tunnel (Crash Team Racing mask style). They're small and off-centre, so you have to aim.
+- **Share.** The SHARE button copies a link that contains the whole race. Hosting and multiplayer plans are in [docs/architecture/online.md](docs/architecture/online.md).
 - **Racing.** Banked corners with an outside wall (bobsleigh), wall boost pads, orb trails, a **hop**, trick spins, three AI rivals that rubber-band.
 
 ## Controls
 
-`←→` steer · `↑↓` throttle / brake · `Space` hop · `Space` again or `Shift` in the air to spin · `R` restart · `Esc` builder.
+`←→` steer · `↑↓` throttle / brake · `Space` hop · `Space` again or `Shift` in the air to spin · `F` fire weapon · `R` restart · `Esc` builder.
 Builder: `1-0` add piece · `←→` select · `[ ]` move · `Del` remove · `⌘Z` undo · `F` fit view · `Space` preview · `Enter` race.
 
 ## Your own music

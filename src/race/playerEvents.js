@@ -2,6 +2,7 @@ import { clamp } from '../util/math.js';
 
 const PINT_COLOR = [0.96, 0.9, 0.8];
 const CRASH_COLOR = [1, 0.3, 0.2];
+const PORTAL_COLOR = [0.5, 0.9, 1];
 
 /**
  * Turn the player's sim events (boost, crash, pickup ...) into sound, HUD
@@ -22,6 +23,8 @@ export function handlePlayerEvent(e, race) {
     case 'respawn': sfx.crash(1); camera.kick(1); hud.flash('OFF TRACK!', 1.2); break;
     case 'land': sfx.land(clamp(e.impact / 12, 0.2, 1)); camera.kick(clamp(e.impact / 20, 0, 0.6)); break;
     case 'scrape': sfx.bump(); break;
+    case 'warp': handleWarp(e, race); break;
+    case 'slowed': sfx.slowed(); hud.flash('SMOKED!', 1); break;
     case 'bump': sfx.bump(); camera.kick(0.4); break;
     case 'trick': sfx.trick(e.spins); hud.flash(`TRICK x${e.spins}  +BOOST`, 1.5); break;
     default: break;
@@ -34,11 +37,20 @@ function handlePickup(e, race) {
     pints.count++;
     pints.active = true;
     audio.playSample('drink', 1);               // the song's own "drink" vocal
-    hud.flash('🍺 DRINK!  +BOOST', 1.2);
+    hud.flash(player.charge === race.weapons.def.cost ? `${race.weapons.def.name} READY - PRESS F` : '🍺 DRINK!  +BOOST', 1.2);
     effects.burst(player, track, PINT_COLOR, 18);
+  } else if (e.kind === 'portal') {
+    effects.burst(player, track, PORTAL_COLOR, 24);
   } else if (e.kind === 'wallpad') {
     audio.sfx.boost(); hud.flash('WALL BOOST!', 0.7);
   } else {
     audio.sfx.blip(1175, 0.07, 0.18);
   }
+}
+
+function handleWarp(e, race) {
+  race.audio.sfx.warp();
+  race.camera.kick(0.8);
+  race.hud.warpFlash();
+  race.hud.flash('WARP!', 1.3);
 }

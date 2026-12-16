@@ -11,6 +11,8 @@ Autosaved to `localStorage` under `acid_racer.project.v1`; **EXPORT** downloads 
   "bpmOverride": null,
   "songName": "John B Keane",
   "songId": "john-b-keane",
+  "theme": { "preset": "inferno", "custom": { "sky": "#102030" } },
+  "weapon": { "id": "exhaust", "cost": 3 },
   "pieces": [
     { "type": "straight", "zone": "none", "items": "orbs" },
     { "type": "jump", "zone": "none" }
@@ -22,7 +24,9 @@ Autosaved to `localStorage` under `acid_racer.project.v1`; **EXPORT** downloads 
 |---|---|
 | `pieces[].type` | A key of `PIECES` in `src/sim/pieces.js` |
 | `pieces[].zone` | A key of `ZONES` in `src/sim/zones.js` (`none`, `tunnel`, `echo`, `worm`, `hype`) |
-| `pieces[].items` | `none` or `orbs` (`ITEMS` in `pieces.js`) |
+| `pieces[].items` | `none`, `orbs`, `ghost` or `tablet` (`ITEMS` in `pieces.js`; the last two are portals) |
+| `theme` | `preset` is a key of `THEMES` (`src/gfx/themes.js`); `custom` optionally overrides `sky`, `road`, `edge`, `neon` as `#rrggbb`. Optional: old files load as `acid` |
+| `weapon` | `id` is a key of `WEAPONS` (`src/sim/weapons.js`), `cost` the pints needed (1-6). Optional: old files get the exhaust, 3 pints |
 | `songId` | Entry in the song library, so the song is restored on reload. Files you load by hand have `songId: null` and need reloading |
 
 Unknown piece types are dropped when a `Track` is built. Songs themselves are never stored in the project.
@@ -60,3 +64,8 @@ Unknown piece types are dropped when a `Track` is built. Songs themselves are ne
 | `layout` | Applied to the project the **first** time the song is chosen; your later edits are kept |
 
 Cue `beat` is the clip's start position in the Ableton arrangement (beats from the start of the bounce). It is relative to the song, not the track; `beatToTrackS(beat)` maps it onto the track.
+
+
+## Share code
+
+`#race=<code>` in a URL carries a whole race: pieces, world, weapon, name and song id, packed into a few hundred bytes of URL-safe base64 (`src/share/trackCodec.js`, 170 pieces is under 600 characters). The byte layout is documented at the top of that file. **The order of `PIECES`, `ZONES`, `ITEMS`, `THEMES` and `WEAPONS` is part of the format**, so only ever append to those tables (`test/share.test.mjs` pins them). The code names a song by id but never contains audio. See [Online architecture](online.md).

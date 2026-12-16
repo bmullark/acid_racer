@@ -1,6 +1,10 @@
 /**
  * Every colour the three.js layer uses, in one place (linear RGB triples 0..1
  * unless noted). The CSS side has its own tokens in src/styles/tokens.css.
+ *
+ * `COLORS` and the world colours in `HEX` (fog, groundGrid) are *live*: applyTheme()
+ * rewrites them in place when a project picks a world (see themes.js), so mesh
+ * builders just read them at build time.
  */
 export const COLORS = {
   roadA: [0.09, 0.06, 0.2],
@@ -28,6 +32,9 @@ export const HEX = {
   pintRing: 0xffd23a,
   gateStart: 0x7cff00,
   gateFinish: 0xffffff,
+  portalGhost: 0x4a6cff,
+  portalTablet: 0xe8202a,
+  portalHalo: 0x7cf6ff,
   flame: 0x66ffff,
   flameBoost: 0xffe600,
   cursor: 0xffe600,
@@ -35,3 +42,10 @@ export const HEX = {
 
 /** Blend two colour triples. */
 export const mixColor = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+/** Copy a resolved theme (themes.js) into the live palette. */
+export function applyTheme(theme) {
+  for (const key of ['roadA', 'roadB', 'edge', 'center', 'pipe', 'rail']) COLORS[key] = theme[key];
+  HEX.fog = theme.fog;
+  HEX.groundGrid = theme.grid;
+}

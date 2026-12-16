@@ -47,3 +47,16 @@ Every change autosaves to `localStorage`. **EXPORT** downloads JSON, **IMPORT** 
 * `Editor.refresh()` rebuilds the `Track`, re-sends it to the `World` and re-renders the inspector and timeline. Panels never render themselves in response to each other; they all go through `refresh`.
 * `Timeline` and `Inspector` receive the editor (or a `view()` function) rather than long argument lists.
 * Layout helpers (`layoutTools.js`) are pure functions of pieces, song and BPM.
+
+
+## Terrain pieces
+
+Beyond the original twelve: **Steep Up / Down** (30 units over 60), **Sweep Left / Right** (long, strongly banked 90s, 12 beats) and **Loop / Loop (L)** (a full vertical circle that drifts to the right / left). See [Terrain](terrain.md).
+
+## World & weapon panel
+
+At the top of the inspector, **WORLD & WEAPON** picks the race's look (five presets and four colour overrides: sky, road, edge, neon) and its weapon (type and how many pints it costs). They are stored in the project, undo with it, export with it and travel in share links. See [Worlds](worlds.md) and [Weapons](weapons.md).
+
+## Portals and sharing
+
+The inspector's ITEMS row has **GHOST PORTAL** and **TABLET PORTAL**: drive through one and you're thrown into the next wormhole. See [Portals](portals.md). **SHARE** copies a link that contains the whole race.

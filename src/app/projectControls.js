@@ -1,6 +1,8 @@
 import { $ } from '../util/dom.js';
 import { STARTER } from '../starterTrack.js';
 import { importTrack } from './songControls.js';
+import { encodeRace } from '../share/trackCodec.js';
+import { toast } from '../ui/toast.js';
 
 const RESOLUTIONS = [240, 360, 480];
 
@@ -17,6 +19,11 @@ export function bindProjectControls(app) {
     a.download = `${(project.name || 'track').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.acidtrack.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('btn-share').onclick = async () => {
+    const url = `${location.origin}${location.pathname}#race=${encodeRace(project.toJSON())}`;
+    try { await navigator.clipboard.writeText(url); toast('Share link copied'); }
+    catch (e) { prompt('Copy this link:', url); }
   };
   $('btn-import').onclick = () => $('file-import').click();
   $('file-import').onchange = async (e) => {

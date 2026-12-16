@@ -56,7 +56,9 @@ export function buildPieceGeometry(track, pi) {
       const x = side * hw, y = track.heightAt(i, x);
       const zid = track.zone[Math.min(i, Math.max(a, b - 1))];
       const rc = zid > 0 ? mix(C.rail, ZONES[ZONE_IDS[zid]].color, 0.6) : C.rail;
-      pos.push(cx + rx * x, y, cz + rz * x, cx + rx * (x - side * 0.3), y + 1.5, cz + rz * (x - side * 0.3));
+      const lift = 1.5, ahead = lift * track.nF[i];             // rails stand along the road normal (upside down in a loop)
+      pos.push(cx + rx * x, y, cz + rz * x,
+        cx + rx * (x - side * 0.3) - Math.sin(yaw) * ahead, y + lift * track.nY[i], cz + rz * (x - side * 0.3) - Math.cos(yaw) * ahead);
       const k = (Math.floor((i * STEP) / 10) & 1) ? 1 : 0.7;
       col.push(rc[0] * 0.5, rc[1] * 0.5, rc[2] * 0.5, rc[0] * k, rc[1] * k, rc[2] * k);
     }

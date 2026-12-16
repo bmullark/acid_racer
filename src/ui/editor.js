@@ -135,6 +135,7 @@ export class Editor {
     const project = this.project;
     if (this.selected >= project.pieces.length) this.selected = project.pieces.length - 1;
     this.track = project.track();
+    this.world.setTheme(project.theme);
     this.world.setTrack(this.track);
     this.world.setSelected(this.selected);
     this.world.setCursor(this.track, this.selected);

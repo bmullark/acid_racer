@@ -58,3 +58,7 @@ Headless Chrome with `puppeteer-core` works well: launch with `--use-angle=swift
 ## Lint
 
 `eslint.config.js` (flat config): `eslint:recommended`, a `max-lines` warning at 300 for `src/`, and `no-console` (except `warn`/`error`). Warnings are not ignored: fix or justify them in review.
+
+## Newer suites
+
+`terrain.test.mjs` (loops, steeps, sweeps), `gameplay.test.mjs` (weapons, portals/warp, themes), `share.test.mjs` (share codes and the append-only id tables), `server.test.mjs` (the race API against `MemoryStore`).

@@ -13,7 +13,10 @@ export class CameraRig {
     this.reset();
   }
 
-  reset() { this.position = null; this.pov = 0; this.shake = 0; }
+  reset() {
+    this.position = null; this.pov = 0; this.shake = 0;
+    this.world.camera.up.set(0, 1, 0);
+  }
 
   /** Add camera shake (0..1). */
   kick(amount) { this.shake = Math.max(this.shake, amount); }
@@ -24,35 +27,39 @@ export class CameraRig {
   update(dt, player, track, racing) {
     const cam = this.world.camera;
     const S = track.sample(player.s);
-    const forward = new THREE.Vector3(-Math.sin(S.yaw), 0, -Math.cos(S.yaw));
+    const flat = new THREE.Vector3(-Math.sin(S.yaw), 0, -Math.cos(S.yaw));
+    // in a loop the camera rides the road's own frame: along the tangent, "up" = the road normal
+    const normal = new THREE.Vector3(flat.x * S.nF, S.nY, flat.z * S.nF);
+    const forward = S.loop ? flat.clone().multiplyScalar(S.nY).setY(-S.nF) : flat;
     const p = track.worldPos(player.s, player.x * 0.7, player.y);
     const base = new THREE.Vector3(p.x, p.y, p.z);
     const speed01 = clamp(player.vs / (V0 * 1.6), 0, 1);
 
     const chase = base.clone().addScaledVector(forward, -(11 + 3 * player.boostEnv - 2 * speed01));
-    chase.y += 4.4 + (player.grounded ? 0 : 1.5);
+    chase.addScaledVector(normal, 4.4 + (player.grounded ? 0 : 1.5));
 
     // ease into the cockpit inside wormholes
     const inWormhole = ZONE_IDS[S.zone] === 'worm' && racing;
     this.pov += ((inWormhole ? 1 : 0) - this.pov) * (1 - Math.exp(-dt * (inWormhole ? 4 : 7)));
-    const cockpit = base.clone().addScaledVector(forward, 0.5);
-    cockpit.y += 0.55;
+    const cockpit = base.clone().addScaledVector(forward, 0.5).addScaledVector(normal, 0.55);
     const blend = this.cockpit;
     const want = chase.lerp(cockpit, blend);
 
     if (!this.position) this.position = want.clone();
-    this.position.lerp(want, 1 - Math.exp(-dt * (9 + 14 * blend)));
+    this.position.lerp(want, 1 - Math.exp(-dt * (S.loop ? 16 : 9 + 14 * blend)));
     cam.position.copy(this.position);
 
     this.shake = Math.max(0, this.shake - dt * 2.2);
+    if (player.warpLevel > 0.1) this.shake = Math.max(this.shake, 0.12 * player.warpLevel);        // rumble while warping
     if (this.shake > 0) {
       cam.position.add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(this.shake * 1.4));
     }
     const look = base.clone().addScaledVector(forward, 18);
-    look.y += 1 + clamp(player.vy * 0.25, -3, 3) * 0.3;
+    look.addScaledVector(normal, 1 + clamp(player.vy * 0.25, -3, 3) * 0.3);
+    cam.up.lerp(normal, 1 - Math.exp(-dt * 10)).normalize();
     cam.lookAt(look);
     cam.rotateZ(-player.roll * 0.35 + -player.vx * 0.004);
-    cam.fov = 66 + 16 * speed01 + 14 * player.boostEnv + 22 * blend;
+    cam.fov = 66 + 16 * speed01 + 14 * player.boostEnv + 22 * blend + 26 * player.warpLevel;
     cam.updateProjectionMatrix();
   }
 }

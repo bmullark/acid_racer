@@ -1,8 +1,9 @@
-import { STEP, RUNOFF_LEN, BASE_HALF_WIDTH, WALL_EXTRA_WIDTH, CORNER_WALL } from './constants.js';
+import { STEP, RUNOFF_LEN, BASE_HALF_WIDTH, WALL_EXTRA_WIDTH, CORNER_WALL, BANK_GAIN, BANK_MAX, HOVER } from './constants.js';
 import { PIECES } from './pieces.js';
 import { ZONE_IDS } from './zones.js';
 import { wallHeight, wallSlope } from './crossSection.js';
 import { piecePickups, pintPickups } from './trackPickups.js';
+import { markLoop } from './loop.js';
 import { clamp, smoothstep01, boxBlur } from '../util/math.js';
 
 // Jump piece layout (units from the piece start): launch ramp, then the gap, then a long landing.
@@ -35,11 +36,16 @@ export class Track {
     this.ramp = new Uint8Array(n);
     this.zone = new Uint8Array(n);
     this.pieceOf = new Uint16Array(n);
+    this.loop = new Uint8Array(n);                         // 1 inside a loop piece
+    this.nF = new Float32Array(n);                         // road normal, forward part (see loop.js)
+    this.nY = new Float32Array(n).fill(1);                 // road normal, upward part
+    this.loopMid = new Float32Array(n);
+    this.loopDrift = new Float32Array(n);
     this.pieceStart = [];             // s where each piece begins; last entry = runoff start
     this.obstacles = [];
     this.pickups = [];
 
-    const raw = { slope: new Float32Array(n), curv: new Float32Array(n), wallL: new Float32Array(n), wallR: new Float32Array(n) };
+    const raw = { slope: new Float32Array(n), curv: new Float32Array(n), bankCurv: new Float32Array(n), wallL: new Float32Array(n), wallR: new Float32Array(n) };
     this.layoutPieces(defs, raw);
     this.deriveCrossSection(raw);
     this.integrateCentreLine();
@@ -71,6 +77,8 @@ export class Track {
         raw.slope[i] = slope;
         sum += slope * STEP;
         raw.curv[i] = (d.turn || 0) / d.len;
+        raw.bankCurv[i] = raw.curv[i] * (d.bankGain ?? BANK_GAIN);
+        if (d.loop) markLoop(this, i, k, count, d);
         this.zone[i] = zoneId;
         this.pieceOf[i] = pi;
         if (d.kind === 'pad' && ((u >= 8 && u <= 16) || (u >= 24 && u <= 32))) this.pad[i] = 1;
@@ -115,7 +123,7 @@ export class Track {
   deriveCrossSection(raw) {
     const n = this.n;
     const curvSmooth = boxBlur(raw.curv, 4);
-    const bankRaw = boxBlur(curvSmooth, 6);
+    const bankRaw = boxBlur(boxBlur(raw.bankCurv, 4), 6);
     this.curv = curvSmooth;
     this.slope = raw.slope;
     this.pipeL = boxBlur(raw.wallL, 2);
@@ -127,7 +135,7 @@ export class Track {
     this.halfWR = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       this.pipe[i] = Math.max(this.pipeL[i], this.pipeR[i]);
-      this.bank[i] = clamp(bankRaw[i] * 12.5, -0.3, 0.3);
+      this.bank[i] = clamp(bankRaw[i], -BANK_MAX, BANK_MAX);
       this.halfWL[i] = BASE_HALF_WIDTH + WALL_EXTRA_WIDTH * this.pipeL[i];
       this.halfWR[i] = BASE_HALF_WIDTH + WALL_EXTRA_WIDTH * this.pipeR[i];
       this.halfW[i] = Math.max(this.halfWL[i], this.halfWR[i]);
@@ -142,6 +150,13 @@ export class Track {
     for (let i = 0; i < n - 1; i++) {
       const yawMid = this.yaw[i] + this.curv[i] * STEP * 0.5;
       this.yaw[i + 1] = this.yaw[i] + this.curv[i] * STEP;
+      if (this.loop[i]) {                                       // circle in the vertical plane, plus a sideways drift
+        const ahead = Math.cos(this.loopMid[i]) * STEP, drift = this.loopDrift[i];
+        this.px[i + 1] = this.px[i] - Math.sin(yawMid) * ahead + Math.cos(this.yaw[i]) * drift;
+        this.pz[i + 1] = this.pz[i] - Math.cos(yawMid) * ahead - Math.sin(this.yaw[i]) * drift;
+        this.py[i + 1] = this.py[i] + Math.sin(this.loopMid[i]) * STEP;
+        continue;
+      }
       this.px[i + 1] = this.px[i] - Math.sin(yawMid) * STEP;
       this.pz[i + 1] = this.pz[i] - Math.cos(yawMid) * STEP;
       this.py[i + 1] = this.py[i] + this.slope[i] * STEP;
@@ -150,7 +165,7 @@ export class Track {
 
   // ------------------------------------------------------------------ queries
   makeSample() {
-    return { i: 0, s: 0, x: 0, y: 0, z: 0, yaw: 0, curv: 0, bank: 0, pipe: 0, pipeL: 0, pipeR: 0, halfW: 8, halfWL: 8, halfWR: 8, slope: 0, solid: 1, rails: 1, pad: 0, ramp: 0, zone: 0, piece: 0 };
+    return { i: 0, s: 0, x: 0, y: 0, z: 0, yaw: 0, curv: 0, bank: 0, pipe: 0, pipeL: 0, pipeR: 0, halfW: 8, halfWL: 8, halfWR: 8, slope: 0, solid: 1, rails: 1, pad: 0, ramp: 0, zone: 0, piece: 0, loop: 0, nF: 0, nY: 1 };
   }
 
   /**
@@ -174,6 +189,8 @@ export class Track {
     o.rails = this.rails[i] & this.rails[j];
     o.pad = this.pad[i] & this.pad[j];
     o.ramp = this.ramp[i] & this.ramp[j];
+    o.nF = L(this.nF); o.nY = L(this.nY);
+    o.loop = this.loop[i] | this.loop[j];
     o.zone = this.zone[f < 0.5 ? i : j];
     o.piece = this.pieceOf[i];
     return o;
@@ -192,6 +209,10 @@ export class Track {
     out.x = o.x + Math.cos(o.yaw) * x;
     out.z = o.z - Math.sin(o.yaw) * x;
     out.y = y;
+    if (o.loop) {                                                // inside a loop "above the road" leans forward/back
+      out.x -= Math.sin(o.yaw) * HOVER * o.nF;
+      out.z -= Math.cos(o.yaw) * HOVER * o.nF;
+    }
     return out;
   }
 

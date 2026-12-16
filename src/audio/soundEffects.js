@@ -85,6 +85,32 @@ export class SoundEffects {
     if (this.ctx) this.tone(this.ctx.currentTime, 'square', freq, freq, dur, peak);
   }
 
+  /** The pint exhaust: a wet, rolling rumble that sweeps down. */
+  exhaust() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.noiseBurst(t, 0.9, 'lowpass', 3200, 140, 0.7);
+    this.tone(t, 'sawtooth', 90, 38, 0.6, 0.45);
+    this.tone(t + 0.05, 'square', 60, 28, 0.5, 0.25);
+  }
+
+  /** Entering a portal: a rising whoosh. */
+  warp() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.noiseBurst(t, 0.8, 'bandpass', 300, 9000, 0.5);
+    this.tone(t, 'sine', 180, 1600, 0.6, 0.35);
+    this.tone(t + 0.1, 'triangle', 90, 800, 0.5, 0.25);
+  }
+
+  /** Something slowed you down. */
+  slowed() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.tone(t, 'sawtooth', 400, 70, 0.5, 0.35);
+    this.params.cut = Math.min(this.params.cut, 600);
+  }
+
   finishFanfare() {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;

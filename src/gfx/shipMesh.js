@@ -38,6 +38,7 @@ export function placeShipMesh(mesh, ship, track) {
   mesh.group.rotation.set(ship.pitch, ship.heading, ship.roll + ship.spin, 'YXZ');
 
   const S = track.sample(ship.s);
+  mesh.shadow.visible = !S.loop;
   const sp = track.worldPos(ship.s, ship.x, S.solid ? track.height(S, ship.x) + 0.1 : -1e4);
   mesh.shadow.position.set(sp.x, sp.y, sp.z);
   mesh.shadow.rotation.set(Math.atan(S.slope), S.yaw, Math.atan(track.dhdx(S, ship.x)), 'YXZ');

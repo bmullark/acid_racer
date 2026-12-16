@@ -14,7 +14,7 @@ export default [
     },
   },
   {
-    files: ['tools/**/*.mjs', 'test/**/*.mjs', 'vite.config.js', 'eslint.config.js'],
+    files: ['tools/**/*.mjs', 'test/**/*.mjs', 'server/**/*.{js,mjs}', 'vite.config.js', 'eslint.config.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } },
     rules: { 'no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrors: 'none' }] },
   },

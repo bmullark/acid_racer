@@ -39,6 +39,22 @@ The surface height at lateral offset `x` is `y + x * bank + wallHeight(x, wallAm
 | `pad` | booster | Boost strips in the middle of the lane |
 | `pipe` | wall ride | Both walls rise; riding the wall gives a passive boost |
 | `obst` | gauntlet | Three boxes (3.5 high) to dodge or hop |
+| `road` (steep) | steep up / down | 30 units of rise over 60 (peak slope ~0.75, a hill is ~0.45). Uphill slows, downhill speeds you up |
+| `road` (sweep) | sweep left / right | 90 degrees over 120 units with `bankGain: 30`: a long, strongly banked bend that keeps the outside wall |
+| `loop` | loop / loop (L) | A full vertical circle, see below |
+
+### Loops (`loop.js`)
+
+A loop is a circle in the plane of travel (80 units long, ~25 high) that **drifts 26 units sideways** (`LOOP_DRIFT`) while it goes round, so the exit lands beside the entry instead of on it. `integrateCentreLine` walks it from a per-sample angle (`loopMid`) instead of from `slope`.
+
+Ships still live in `(s, x, y)`; the loop is made to fit that:
+
+* Each sample stores the road's *normal* as `nF` (forward part) and `nY` (up part): `(0, 1)` on flat road, `(0, -1)` at the top. `loopAngle(S)` recovers the angle, and `sample()` also reports `loop` (0/1).
+* Inside a loop `Ship.rideLoop` glues the ship to the road (no gravity, no hop, so it cannot fall off) and holds speed at `LOOP_MIN_SPEED` of cruise, like the jump ramp. Pitch is the loop angle, so the craft goes upside down.
+* `track.worldPos` leans the ship forward/back by `HOVER * nF` inside a loop, so it sits on the road's surface.
+* The renderer stands rails along the normal; the camera rig rides the road's own frame (`cam.up` follows the normal). The shadow is hidden and no pillars are drawn through the loop.
+
+Banking: `deriveCrossSection` blurs `raw.bankCurv` (curvature times the piece's `bankGain`, default `BANK_GAIN = 12.5`) and clamps to `BANK_MAX`.
 
 ### Bobsleigh corners
 
@@ -75,7 +91,8 @@ Falling out of the world respawns at the start of the last piece you drove on, *
 |---|---|---|
 | `orb` | A piece with `items: 'orbs'` | Small boost (0.6) |
 | `wallpad` | Added to every wall ride and banked corner | Full boost |
-| `pint` | One per `drink` cue in the song | Player only. Full boost for 1 s (`pintHold`), then decay; the race cuts it at the next `moderation` cue |
+| `pint` | One per `drink` cue in the song | Player only. Full boost for 1 s (`pintHold`), then decay; the race cuts it at the next `moderation` cue. Also +1 `charge` for the weapon |
+| `portal` | A piece with `items: 'ghost'` or `'tablet'` | Small and off-centre (`PORTAL_REACH_X`). Starts the warp: 2.5 s of full boost, +55% speed and invincibility (`Ship.warp`). Emits `warp` / `warpEnd` events |
 
 A pickup has a height `h` above the surface, so pints can float in a jump gap. Each ship has its own `got` set of collected ids; the renderer hides what the player has collected.
 
@@ -86,3 +103,8 @@ Produces the same inputs as a player: picks the free lane furthest from obstacle
 ## Collisions (`collisions.js`)
 
 Ship-vs-ship is a capsule test in track space: a lateral shove, a small speed transfer, and a `bump` event.
+
+
+## Weapons (`weapons.js`, `weaponSystem.js`)
+
+`WEAPONS` is a table of plain data (`effect: 'blast' | 'drop' | 'pulse'`, `cost`, `range` / `radius`, `slow`, `seconds`, `color`). `WeaponSystem` applies one: `canFire(ship)` (enough `charge`, not cooling down), `fire(shooter, ships)` (spend the charge, slow the victims, or drop a hazard) and `update(dt, ships)` (age hazards, trip ships). Slowing goes through `Ship.applySlow(mul, seconds)`, which multiplies the target speed and eases back to full. See [Weapons](../features/weapons.md).

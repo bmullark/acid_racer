@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test": "node --test test/*.test.mjs",
     "check": "npm run lint && npm test && npm run build",
-    "import-song": "node tools/import-song.mjs"
+    "import-song": "node tools/import-song.mjs",
+    "server": "node server/dev.mjs"
   },
   "dependencies": {
     "three": "^0.170.0"

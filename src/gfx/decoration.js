@@ -15,7 +15,7 @@ export function buildDecoration(track) {
   const groundY = track.minY - 45;
 
   for (let i = 0; i < track.n - 1; i += 5) {
-    if (!track.solid[i]) continue;
+    if (!track.solid[i] || track.loop[i]) continue;                                // no pillars through a loop
     const cx = track.px[i], cy = track.py[i], cz = track.pz[i], yaw = track.yaw[i];
     const rx = Math.cos(yaw), rz = -Math.sin(yaw);
     const halfW = Math.min(track.halfWL[i], track.halfWR[i]);

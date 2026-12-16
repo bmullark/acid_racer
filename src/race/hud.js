@@ -28,7 +28,7 @@ export class Hud {
   setCockpitOpacity(v) { $('cockpit').style.opacity = String(v); }
 
   /** Called every frame while a race is showing. */
-  update({ player, ships, ranking, track, time, finished, tempoScale, pints, songName }) {
+  update({ player, ships, ranking, track, time, finished, tempoScale, pints, songName, weapon }) {
     const position = ranking.indexOf(player) + 1;
     $('hud-speed').textContent = String(Math.round(player.vs * tempoScale * 7)).padStart(3, '0');
     $('hud-pos').textContent = `${position}/${ships.length}`;
@@ -37,12 +37,31 @@ export class Hud {
     setHidden($('hud-pints-box'), !pints.total);
     $('hud-pints').textContent = `${pints.count}/${pints.total}`;
     this.updateProgress(ships, track, player);
+    this.updateWeapon(weapon, player);
+    $('smoke-overlay').style.opacity = String(Math.min(1, player.slowT / 0.9) * 0.92);
 
     this.message.seconds = Math.max(0, this.message.seconds - 1 / 60);
     $('hud-msg').textContent = this.message.seconds > 0 ? this.message.text : '';
     $('hud-next').textContent = this.nextFeature(track, player.s);
     $('hud-song').textContent = songName;
     $('hud-hint').classList.toggle('dim', time > 8);
+  }
+
+  /** Pint pips toward the weapon: ● held, ○ still needed. */
+  updateWeapon(def, player) {
+    const held = Math.min(player.charge, def.cost);
+    const ready = player.charge >= def.cost;
+    $('hud-weapon-name').textContent = ready ? `${def.name}  [F]` : def.name;
+    $('hud-weapon').textContent = '●'.repeat(held) + '○'.repeat(def.cost - held);
+    $('hud-weapon-box').classList.toggle('ready', ready);
+  }
+
+  /** Full-screen warp streak when a portal is entered. */
+  warpFlash() {
+    const node = $('warp');
+    node.classList.remove('go');
+    void node.offsetWidth;                         // restart the CSS animation
+    node.classList.add('go');
   }
 
   updateProgress(ships, track, player) {
