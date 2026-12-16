@@ -1,5 +1,5 @@
 /**
- * Keyboard -> ship input.
+ * Keyboard (or on-screen touch buttons) -> ship input.
  *
  *   arrows / WASD  steer, throttle, brake
  *   SPACE          hop (on the ground). Press again in the air to spin.
@@ -28,16 +28,25 @@ export class PlayerInput {
   reset() { this.keys = {}; this.hopQueued = false; this.fireQueued = false; this.spaceFresh = false; }
 
   handleKey(e) {
-    const down = e.type === 'keydown';
-    this.keys[e.code] = down;
-    if (down && e.code === 'Escape') this.handlers.onExit();
-    if (down && e.code === 'KeyR') this.handlers.onRestart();
-    if (down && !e.repeat && e.code === 'KeyF') this.fireQueued = true;
-    if (down && !e.repeat && e.code === 'Space') {
+    this.setKey(e.code, e.type === 'keydown', e.repeat);
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+  }
+
+  /**
+   * Press or release one control by key code. The keyboard calls this from `handleKey`, and the on-screen
+   * touch buttons (ui/touchControls.js) call it directly, so both drive the ship the same way.
+   */
+  setKey(code, down, repeat = false) {
+    this.keys[code] = down;
+    if (!down) return;
+    if (code === 'Escape') this.handlers.onExit();
+    if (code === 'KeyR') this.handlers.onRestart();
+    if (repeat) return;
+    if (code === 'KeyF') this.fireQueued = true;
+    if (code === 'Space') {
       this.hopQueued = true;
       this.spaceFresh = this.handlers.isAirborne();
     }
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
   }
 
   /** The ship input for this sim step. Consumes a queued hop. */
