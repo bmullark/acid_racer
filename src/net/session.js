@@ -1,13 +1,13 @@
 import { NetClient } from './netClient.js';
 import { SnapshotBuffer, INTERP_DELAY_MS } from './snapshotBuffer.js';
-import { STATE_MIN_INTERVAL_MS } from './protocol.js';
+import { STATE_MIN_INTERVAL_MS, CHAT_HISTORY } from './protocol.js';
 
 /**
  * One player's connection to a live room: the room's state as the server last described it, a snapshot
  * buffer for every other racer, and the few things the game sends (my state, my shot, my finish).
  * The UI and the race subscribe with `on`; the network details stay in NetClient.
  *
- * Events: room, start, finish, fire, results, error, closed.
+ * Events: room, start, finish, fire, results, chat, error, closed.
  */
 export class OnlineSession {
   constructor(net = new NetClient()) {
@@ -17,7 +17,8 @@ export class OnlineSession {
     this.slots = {};               // player id -> [s, x] grid slot
     this.buffers = new Map();      // other players' recent states
     this.lastSent = 0;
-    for (const type of ['room', 'start', 'finish', 'fire', 'results', 'error', 'closed']) this.net.on(type, (m) => this.receive(type, m));
+    this.chatLog = [];             // chat lines so far: [{ id, name, text, at }]
+    for (const type of ['room', 'start', 'finish', 'fire', 'results', 'chat', 'error', 'closed']) this.net.on(type, (m) => this.receive(type, m));
     this.net.on('snap', (m) => this.receiveSnapshot(m));
     this.listeners = new Map();
   }
@@ -36,6 +37,7 @@ export class OnlineSession {
 
   receive(type, message) {
     if (type === 'room') this.room = message;
+    else if (type === 'chat') this.chatLog = this.chatLog.concat(message.messages).slice(-CHAT_HISTORY);
     else if (type === 'start') { this.startAt = message.startAt; this.slots = message.slots; this.buffers.clear(); }
     this.emit(type, message);
   }
@@ -60,6 +62,7 @@ export class OnlineSession {
   setReady(ready) { this.net.send({ t: 'ready', ready }); }
   setCourse(course) { this.net.send({ t: 'course', course }); }
   startRace() { this.net.send({ t: 'start' }); }
+  sendChat(text) { if (String(text).trim()) this.net.send({ t: 'chat', text }); }
   rematch() { this.net.send({ t: 'rematch' }); }
   leave() { this.net.send({ t: 'leave' }); this.net.close(); }
 

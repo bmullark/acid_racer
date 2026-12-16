@@ -62,5 +62,6 @@ export function lobbyScreen(menu) {
     el('h2', {}, `ROOM ${room.code}`),
     el('div', { class: 'lobby-track' }, course ? `TRACK · ${course.name}` : 'LOADING TRACK…'),
     el('table', {}, el('thead', {}, el('tr', {}, ...['RACER', 'CHARACTER', 'STATUS'].map((h) => el('th', {}, h)))), el('tbody', {}, ...rows)),
-    el('div', { class: 'menu-row' }, ...actions));
+    el('div', { class: 'menu-row' }, ...actions),
+    menu.chat ? menu.chat.mount() : null);
 }

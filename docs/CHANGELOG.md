@@ -2,6 +2,10 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Lobby chat  (branch `feature/lobby-chat`)
+
+* **Chat in the room lobby**: text box and log under the racer list. The server cleans each line (200 characters, no control characters), rate-limits it (one per 0.6 s per player), relays it to everyone, and keeps the last 40 lines to replay to people who join later. See [online-racing](features/online-racing.md).
+
 ## Phones and tablets  (branch `feature/mobile-controls`)
 
 * **On-screen controls** during a race on touch devices: touching the left or right half of the screen steers, BOOST/BRAKE, and round HOP, DRIFT and FIRE buttons. Each holds a key code on `PlayerInput.setKey`, so the ship cannot tell touch from keyboard; buttons are multi-touch ([features/touch-controls.md](features/touch-controls.md)).

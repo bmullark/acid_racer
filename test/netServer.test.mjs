@@ -91,3 +91,19 @@ test('a room disappears when its last player leaves, and the host passes on when
     await net.until(() => net.rooms.rooms.size === 0);
   } finally { net.close(); }
 });
+
+test('chat travels over the real socket to both players', async () => {
+  const net = await setup();
+  try {
+    const a = await net.connect(), b = await net.connect();
+    a.send({ t: 'create', name: 'Brian', character: 'viper', course: { songId: 'mumbro-top' } });
+    const code = (await net.until(() => a.find('room')[0])).code;
+    b.send({ t: 'join', room: code, name: 'Sam', character: 'paddy' });
+    await net.until(() => b.find('room')[0]);
+    a.send({ t: 'chat', text: 'hello Sam' });
+    const heard = await net.until(() => b.find('chat')[0]);
+    assert.equal(heard.messages[0].text, 'hello Sam');
+    assert.equal(heard.messages[0].name, 'Brian');
+    await net.until(() => a.find('chat')[0]);
+  } finally { net.close(); }
+});

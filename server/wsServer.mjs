@@ -77,6 +77,7 @@ export function attachRooms(server, { path = '/ws', now = () => Date.now() } = {
       case 'fire': room.fire(id, msg.weapon, t); break;
       case 'finish': room.finish(id, msg.ms, t); break;
       case 'rematch': room.rematch(id); break;
+      case 'chat': room.chat(id, msg.text, t); break;
       default: break;
     }
   }

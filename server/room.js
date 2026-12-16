@@ -1,6 +1,6 @@
 import {
   MAX_PLAYERS, COUNTDOWN_MS, FINISH_GRACE_MS, STATE_MIN_INTERVAL_MS, MAX_SPEED, MIN_RACE_MS, FIRE_COOLDOWN_MS,
-  GRID_SLOTS, cleanState, cleanPlayerName,
+  GRID_SLOTS, cleanState, cleanPlayerName, cleanChatText, CHAT_MIN_INTERVAL_MS, CHAT_HISTORY,
 } from '../src/net/protocol.js';
 import { CHARACTER_IDS } from '../src/sim/characters.js';
 import { WEAPON_IDS } from '../src/sim/weapons.js';
@@ -26,6 +26,7 @@ export class Room {
     this.phase = 'lobby';
     this.startAt = 0;
     this.firstFinishAt = 0;
+    this.chatLog = [];                  // the last CHAT_HISTORY lines, for people who join later
   }
 
   get size() { return this.players.size; }
@@ -50,8 +51,9 @@ export class Room {
     if (this.players.size >= MAX_PLAYERS) return { ok: false, error: 'room is full' };
     if (this.phase !== 'lobby') return { ok: false, error: 'the race has already started' };
     if (!this.hostId) { this.hostId = id; if (course) this.course = course; }
-    this.players.set(id, { id, name: cleanPlayerName(name), character: CHARACTER_IDS.includes(character) ? character : CHARACTER_IDS[0], ready: false, state: null, stateAt: 0, lastFire: 0, finished: false, ms: null });
+    this.players.set(id, { id, name: cleanPlayerName(name), character: CHARACTER_IDS.includes(character) ? character : CHARACTER_IDS[0], ready: false, state: null, stateAt: 0, lastFire: 0, lastChat: 0, finished: false, ms: null });
     this.announce();
+    if (this.chatLog.length) this.send(id, { t: 'chat', messages: this.chatLog });
     return { ok: true };
   }
 
@@ -90,6 +92,20 @@ export class Room {
     this.announce();
     this.broadcast({ t: 'start', startAt: this.startAt, slots });
     return { ok: true };
+  }
+
+  // ------------------------------------------------------------------ chat
+  /** A chat line from a player: cleaned, rate-limited, then sent to everyone (the sender too). */
+  chat(id, text, now) {
+    const p = this.players.get(id);
+    const clean = cleanChatText(text);
+    if (!p || !clean || now - p.lastChat < CHAT_MIN_INTERVAL_MS) return false;
+    p.lastChat = now;
+    const line = { id, name: p.name, text: clean, at: now };
+    this.chatLog.push(line);
+    if (this.chatLog.length > CHAT_HISTORY) this.chatLog.shift();
+    this.broadcast({ t: 'chat', messages: [line] });
+    return true;
   }
 
   // ------------------------------------------------------------------ racing
