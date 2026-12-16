@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ACID RACER</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <!-- ===================== BUILDER ===================== -->
+  <div id="build-ui">
+    <header id="topbar" class="panel">
+      <div class="logo">ACID<span>RACER</span></div>
+      <input id="proj-name" maxlength="24" spellcheck="false" title="Track name" />
+      <div class="grp">
+        <button id="btn-demo" title="Use the built-in 128 BPM acid track">DEMO SONG</button>
+        <button id="btn-song" title="Load an mp3 / wav / ogg from your computer">LOAD SONG…</button>
+        <input id="file-song" type="file" accept="audio/*" hidden />
+        <label class="bpm-box" title="Detected automatically - fix it here if it is wrong (halve / double is common)">BPM <input id="bpm" type="number" min="60" max="200" step="0.1" /></label>
+        <button id="btn-half" title="Halve BPM">½</button><button id="btn-double" title="Double BPM">×2</button>
+        <button id="btn-preview">▶ PREVIEW</button>
+      </div>
+      <div class="grp right">
+        <span id="song-name"></span><span id="song-info"></span>
+        <button id="btn-rez" title="Cycle render resolution">240p</button>
+        <button id="btn-export">EXPORT</button>
+        <button id="btn-import">IMPORT</button>
+        <input id="file-import" type="file" accept=".json,application/json" hidden />
+        <button id="btn-reset" title="Replace with the starter track">RESET</button>
+        <button id="btn-race" class="go">RACE ▶</button>
+      </div>
+    </header>
+
+    <aside id="palette" class="panel">
+      <div class="panel-title">PIECES</div>
+      <div id="palette-list"></div>
+      <div class="help">
+        <b>CLICK</b> a piece to add it after the selected one<br />
+        <b>1-0</b> quick-add · <b>◀ ▶</b> select<br />
+        <b>DEL</b> remove · <b>[ ]</b> move<br />
+        <b>⌘Z</b> undo · <b>SPACE</b> preview<br /><b>F</b> view whole track<br />
+        <b>DRAG</b> orbit · <b>SHIFT-DRAG</b> pan · <b>WHEEL</b> zoom
+      </div>
+    </aside>
+
+    <aside id="inspector" class="panel">
+      <div class="panel-title">INSPECTOR</div>
+      <div id="inspector-body"></div>
+    </aside>
+
+    <section id="timeline" class="panel">
+      <canvas id="tl"></canvas>
+    </section>
+  </div>
+
+  <!-- ===================== RACE HUD ===================== -->
+  <div id="race-ui" class="hidden">
+    <div id="hud-top">
+      <div class="hud-box"><small>POS</small><b id="hud-pos">1/4</b></div>
+      <div class="hud-box wide"><small id="hud-song"></small>
+        <div id="hud-prog"><div id="hud-prog-fill"></div><div id="hud-dots"></div></div>
+      </div>
+      <div class="hud-box"><small>TIME</small><b id="hud-time">0:00.00</b></div>
+    </div>
+    <div id="hud-next"></div>
+    <div id="hud-msg"></div>
+    <div id="countdown" class="hidden"></div>
+    <div id="hud-bottom">
+      <div class="hud-box"><small>KPH</small><b id="hud-speed">000</b></div>
+      <div class="hud-box wide"><small>BOOST</small><div id="hud-boost"><div id="hud-boost-fill"></div></div></div>
+    </div>
+    <div id="hud-hint">← → STEER · ↑ THROTTLE · ↓ BRAKE · SPACE (IN AIR) TRICK · R RESTART · ESC BUILDER</div>
+    <div id="results" class="hidden">
+      <div class="results-card">
+        <h2>RACE OVER</h2>
+        <div id="results-body"></div>
+        <div class="row"><button id="btn-retry" class="go">RETRY (R)</button><button id="btn-back">BUILDER (ESC)</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading"><div>RENDERING DEMO TRACK…</div></div>
+  <div id="toast" class="hidden"></div>
+  <div id="crt"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
