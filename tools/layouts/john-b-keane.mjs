@@ -1,7 +1,8 @@
 // Hand-built track for "John B Keane" (130 BPM, 724 beats). One beat = 10 track units.
-// Piece lengths in beats: straight 4, short 2, 45s 4, 90s 6, hills 4, jump 8, booster 4, wallride 6, gauntlet 4.
+// Piece lengths in beats: straight 4, short 2, 45s 4, 90s 6, hills 4, jump 8, booster 4, wallride 6, gauntlet 4,
+// steep 6, sweep 12, loop 8.
 // A trailing "+" on a straight adds an orb trail. Section comments are song beats.
-const L = { straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, hillup: 4, hilldown: 4, jump: 8, booster: 4, wallride: 6, gauntlet: 4 };
+const L = { straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, hillup: 4, hilldown: 4, jump: 8, booster: 4, wallride: 6, gauntlet: 4, steepup: 6, steepdown: 6, sweepL: 12, sweepR: 12, loopR: 8, loopL: 8 };
 
 const out = [];
 let beat = 0;
@@ -25,7 +26,7 @@ sec('kick in',         48, 'none', 'booster straight left45 right45 straight+ hi
 sec('build',          112, 'none', 'short short straight right45 left45');
 sec('riser',          128, 'hype', 'straight left45 right45 booster');
 // ---- drop 1 (144): pints every 8-16 beats, no gauntlets
-sec('drop 1a',        144, 'none', 'left90 right90 straight wallride wallride booster jump straight left45 right45 hillup hilldown straight');
+sec('drop 1a',        144, 'none', 'left90 right90 straight wallride wallride booster jump straight left45 right45 steepup steepdown');
 sec('drop 1b (hats)', 208, 'none', 'booster straight left90 short right90 short wallride short jump left45 right45 hillup hilldown booster straight');
 // ---- breakdown: drums out, "take it and drink it" vocal at 324
 sec('tunnel',         272, 'tunnel', 'straight left45 straight right45 straight left90 right90');
@@ -34,30 +35,27 @@ sec('riser 2',        320, 'hype', 'left45 right45 straight booster');
 // ---- drop 2 (336): wavetable enters
 sec('drop 2a',        336, 'none', 'jump booster wallride wallride right90 right90 gauntlet straight jump left45 right45 hillup hilldown wallride booster gauntlet straight right45 left45 short');
 // ---- drop 2b (432): crash cymbal at 464 lands on a jump
-sec('drop 2b',        432, 'none', 'booster wallride wallride left90 right90 short short jump left45 right45 hillup hilldown gauntlet wallride booster left45 right45 straight jump short short short');
+sec('drop 2b',        432, 'none', 'booster wallride wallride sweepL short short jump left45 right45 hillup hilldown gauntlet wallride booster left45 right45 straight jump short short short');
 // ---- lush break at 528
 sec('lush',           528, 'tunnel', 'straight left45 hillup right45');
 sec('riser 3',        544, 'hype', 'straight hilldown booster straight');
 // ---- final drop (560): everything on
-sec('final drop',     560, 'none', 'jump booster wallride wallride right90 right90 gauntlet booster wallride left45 right45 jump hillup hilldown left90 right90 wallride wallride booster gauntlet right45 left45 wallride jump');
+sec('final drop',     560, 'none', 'jump booster wallride wallride right90 right90 short wallride left45 right45 jump loopR left90 right90');
+// ---- wormhole (640-680): closed light tube, cockpit view; the filter sweeps open towards the exit
+sec('wormhole',       640, 'worm', 'booster straight+ left45 right45 straight hillup hilldown booster straight+ straight');
+// ---- the tube opens and the track finishes with a jump into the outro
+sec('jump finish',    680, 'none', 'jump');
 // ---- outro: the closing phrase at 692
-const rest = 688 - beat;
-if (rest < 0) throw new Error('final drop overran by ' + -rest + ' beats');
-out.push(...Array.from({ length: Math.floor(rest / 4) }, () => ({ type: 'straight', zone: 'none' })));
-beat += Math.floor(rest / 4) * 4;
-if (688 - beat === 2) { out.push({ type: 'short', zone: 'none' }); beat += 2; }
 sec('outro',          688, 'echo', 'straight left45 right45 straight hillup hilldown straight straight short short');
 if (beat !== 724) throw new Error('layout is ' + beat + ' beats, song is 724');
-// Corner pairs picked by a search so the circuit sweeps around but never crosses itself.
-const CORNER_PAIRS = {
-  22: ['right90', 'left90'],
-  37: ['right90', 'left90'],
-  70: ['left90', 'left90'],
-  84: ['right90', 'left90'],
-  103: ['right90', 'left90'],
-  134: ['right90', 'right90'],
-  144: ['left90', 'left90'],
-};
-for (const [i, [a, b]] of Object.entries(CORNER_PAIRS)) { out[+i].type = a; out[+i + 1].type = b; }
+// Corner pairs (consecutive 90s) picked by a search so the circuit sweeps around but never crosses itself.
+const PAIR_OPS = [3, 2, 3, 2, 3, 1];
+{
+  const O = [['left90', 'left90'], ['right90', 'right90'], ['left90', 'right90'], ['right90', 'left90']];
+  let k = 0;
+  for (let i = 0; i + 1 < out.length; i++) {
+    if (/90$/.test(out[i].type) && /90$/.test(out[i + 1].type)) { const o = O[PAIR_OPS[k++] ?? 2]; out[i].type = o[0]; out[i + 1].type = o[1]; i++; }
+  }
+}
 
 export default out;

@@ -1,0 +1,59 @@
+/* Race HUD: top / bottom boxes, messages, countdown, results, wormhole cockpit frame. */
+#race-ui { position: fixed; inset: 0; pointer-events: none; z-index: 20; text-shadow: 2px 2px 0 var(--black); }
+#race-ui button { pointer-events: auto; }
+#hud-top { position: absolute; top: 14px; left: 18px; right: 18px; display: flex; gap: 14px; align-items: flex-start; }
+.hud-box { background: var(--hud-box); border: 2px solid var(--line); padding: 2px 12px 4px; }
+.hud-box.wide { flex: 1; }
+.hud-box small { display: block; color: var(--muted); letter-spacing: 3px; font-size: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hud-box b { font-weight: normal; font-size: 40px; color: var(--yellow); line-height: 1; }
+#hud-prog { position: relative; height: 14px; background: var(--well); border: 2px solid var(--line); margin: 6px 0 2px; }
+#hud-prog-fill { height: 100%; background: var(--line); }
+#hud-dots i { position: absolute; top: -3px; width: 8px; height: 16px; margin-left: -4px; border: 1px solid var(--black); }
+#hud-dots i.me { top: -6px; height: 22px; border-color: var(--white); }
+#hud-bottom { position: absolute; left: 18px; bottom: 18px; right: 18px; display: flex; gap: 14px; align-items: flex-end; }
+#hud-bottom .hud-box:first-child b { font-size: 64px; color: var(--cyan); }
+#hud-boost { height: 18px; background: var(--well); border: 2px solid var(--line); margin-top: 4px; }
+#hud-boost-fill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--yellow) 0 8px, var(--boost-edge) 8px 10px); }
+#hud-msg { position: absolute; top: 24%; width: 100%; text-align: center; font-size: 64px; color: var(--mag); letter-spacing: 6px; text-shadow: 3px 3px 0 var(--black), 0 0 12px var(--mag); }
+#hud-next { position: absolute; top: 90px; width: 100%; text-align: center; font-size: 28px; color: var(--yellow); letter-spacing: 4px; }
+#countdown { position: absolute; top: 28%; width: 100%; text-align: center; font-size: 220px; line-height: 1; color: var(--acid); text-shadow: 6px 6px 0 var(--mag); }
+#hud-hint { position: absolute; bottom: 118px; width: 100%; text-align: center; color: var(--white); opacity: 0.85; transition: opacity 1s; }
+#hud-hint.dim { opacity: 0; }
+#results { position: absolute; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+.results-card { background: var(--panel); border: 3px solid var(--acid); box-shadow: 8px 8px 0 var(--black); padding: 16px 28px; min-width: 460px; }
+.results-card h2 { margin: 0 0 10px; font-size: 48px; color: var(--mag); letter-spacing: 6px; font-weight: normal; }
+.results-card table { width: 100%; border-collapse: collapse; font-size: 26px; }
+.results-card th { text-align: left; color: var(--muted); font-weight: normal; letter-spacing: 3px; font-size: 18px; }
+.results-card td { padding: 2px 0; color: var(--white); }
+.results-card tr.me td { color: var(--acid); }
+
+.hud-box.hidden { display: none; }
+
+/* driver POV frame shown inside wormholes */
+#cockpit { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.1s; }
+#cockpit::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 48%, var(--vignette) 100%); }
+#cockpit i { position: absolute; background: var(--cockpit); border: 2px solid var(--line); }
+#cockpit .l { left: -6%; top: -10%; bottom: 0; width: 16%; transform: skewX(14deg); }
+#cockpit .r { right: -6%; top: -10%; bottom: 0; width: 16%; transform: skewX(-14deg); }
+#cockpit .dash { left: 18%; right: 18%; bottom: -2px; height: 15%; clip-path: polygon(0 100%, 6% 0, 94% 0, 100% 100%); border-top: 3px solid var(--cyan); box-shadow: 0 -2px 12px var(--cyan); }
+
+/* weapon pips and the warp streak */
+#hud-weapon-box b { color: var(--muted); letter-spacing: 6px; font-size: 32px; }
+#hud-weapon-box.ready { border-color: var(--acid); }
+#hud-weapon-box.ready b { color: var(--acid); }
+#warp { position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--cyan) 0 4deg, transparent 4deg 12deg); mix-blend-mode: screen; }
+#warp.go { animation: warp-burst 0.9s ease-out; }
+@keyframes warp-burst { 0% { opacity: 0.95; transform: scale(0.4); } 100% { opacity: 0; transform: scale(2.6); } }
+
+/* black smoke over the screen of a ship that has been hit by the exhaust or a slick */
+#smoke-overlay { position: absolute; inset: -4%; opacity: 0; pointer-events: none; filter: blur(10px);
+  background:
+    radial-gradient(ellipse 52% 46% at 10% 82%, rgba(6, 4, 10, 0.96) 0 40%, transparent 72%),
+    radial-gradient(ellipse 48% 52% at 90% 74%, rgba(6, 4, 10, 0.96) 0 40%, transparent 72%),
+    radial-gradient(ellipse 70% 40% at 50% 104%, rgba(6, 4, 10, 0.98) 0 40%, transparent 75%),
+    radial-gradient(ellipse 42% 34% at 24% 6%, rgba(6, 4, 10, 0.85) 0 35%, transparent 70%),
+    radial-gradient(ellipse 42% 34% at 78% 4%, rgba(6, 4, 10, 0.85) 0 35%, transparent 70%),
+    radial-gradient(ellipse at center, transparent 30%, rgba(4, 2, 8, 0.8) 100%);
+  animation: smoke-drift 2.4s ease-in-out infinite alternate; }
+@keyframes smoke-drift { from { transform: scale(1) translateY(0); } to { transform: scale(1.08) translateY(-1.5%); } }

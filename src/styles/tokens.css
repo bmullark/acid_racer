@@ -1,0 +1,34 @@
+:root {
+  /* ---- brand */
+  --acid: #b6ff00;
+  --mag: #ff2bd6;
+  --cyan: #00f0ff;
+  --yellow: #ffe600;
+  --line: #5b2ad0;
+  --boost-edge: #ff9a00;
+
+  /* ---- surfaces */
+  --bg: #0d0620;
+  --ink: #14002b;            /* page background and text on bright buttons */
+  --well: #070212;           /* recessed inputs and bars */
+  --button: #1a0b3a;
+  --cockpit: #0b0420;
+  --panel: rgba(13, 6, 32, 0.88);
+  --hud-box: rgba(13, 6, 32, 0.7);
+  --scrim: rgba(5, 0, 15, 0.6);
+  --vignette: rgba(10, 0, 30, 0.75);
+
+  /* ---- text and lines */
+  --muted: #8a7ab8;
+  --rule: #3a2a70;
+  --white: #fff;
+  --black: #000;
+  --danger: #ff6b6b;
+  --danger-line: #8a2a3a;
+
+  /* ---- CRT overlay */
+  --scanline: rgba(0, 0, 0, 0.16);
+  --crt-vignette: rgba(0, 0, 0, 0.5);
+
+  --font: 'VT323', 'Courier New', monospace;
+}

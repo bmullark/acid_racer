@@ -7,12 +7,19 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test/sim.test.mjs"
+    "lint": "eslint .",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run lint && npm test && npm run build",
+    "import-song": "node tools/import-song.mjs",
+    "server": "node server/dev.mjs"
   },
   "dependencies": {
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
     "vite": "^5.4.0"
   }
 }

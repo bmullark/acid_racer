@@ -1,0 +1,37 @@
+# Changelog
+
+What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
+
+## Terrain, worlds, weapons, portals, sharing and a race API  (branch `feature/slopes-themes-weapons-portals`)
+
+* **Terrain:** Steep Up/Down, Sweep Left/Right (long, strongly banked), Loop and Loop (L) with a per-sample road normal and a sideways drift ([009](decisions/009-loops-via-road-normal.md)).
+* **Worlds:** five theme presets and four colour overrides, stored in the project ([011](decisions/011-live-theme-palette.md)).
+* **Weapons:** pints charge a data-driven weapon; the black-smoke pint exhaust, oil slick and shockwave; smoke sprites, a smoky victim overlay, per-race type and cost ([012](decisions/012-weapons.md)).
+* **Portals:** ghost and tablet pickups; first a teleport to the next wormhole, then (after review) a small off-centre target that starts a 2.5 s invincible warp burst with a wormhole tunnel effect ([013](decisions/013-portal-warp.md)).
+* **Sharing:** `#race=<code>` links and the SHARE button ([014](decisions/014-share-codes.md)).
+* **Server:** race API with memory and file stores, validation by rebuilding the track, `npm run server` ([015](decisions/015-hosting-and-race-api.md)).
+* **John B Keane layout** gains a steep section, a sweep and a loop; corner pairs re-searched.
+* Docs: terrain, worlds, weapons, portals, online architecture, decision records, roadmap, guides.
+* Tests grew from 27 to 59.
+
+## Modular restructure and documentation  (branch `feature/wormhole-and-restructure`)
+
+* Split the single-file prototype into `sim/`, `audio/`, `gfx/`, `race/`, `ui/`, `app/`, `util/`, `styles/` with a shared `app` context, a soft 300-line cap and ESLint ([004](decisions/004-pure-sim-layering.md), [017](decisions/017-workflow.md)).
+* Wrote `CLAUDE.md`, the `docs/` tree, standards and guides, adopting the rules from the author's `indy-kitty` project.
+* Fixed the demo-load hang: the offline render of one 4000-node graph took 76 s; chunked rendering (8-bar chunks plus a 5 s tail) brings it to about 5 s.
+* **Wormhole:** closed light tube, cockpit camera blend, filter sweep, ghosted in the builder ([010](decisions/010-wormhole.md)); placed in the final drop of the John B Keane track before the jump finish.
+* Repo created (private) at `bmullark/acid_racer`, baseline `main` plus the feature branch pushed.
+
+## Songs, pints and a track that fits  (on `main`)
+
+* Importer for Ableton projects: tempo and cue positions from the `.als`, samples copied by clip name, song length measured from the bounce ([005](decisions/005-songs-from-ableton.md)).
+* **Pints** from `drink` cues, the song's own sample on collection, a one-second boost, and the `moderation` cut-off ([007](decisions/007-pints-and-cues.md)).
+* Hand-built John B Keane layout against the song's sections ([006](decisions/006-layout-generation.md)).
+* Gameplay: bobsleigh corners with an outside wall, wall boost pads, orb trails, a hop that clears obstacles, jump ramp assist and a respawn that backs up a piece so you never respawn on a jump (the earlier respawn loop is gone).
+
+## First playable  (on `main`)
+
+* Track builder in the style of the Tony Hawk park editors: palette, inspector, waveform timeline with the track laid over the song, undo, autosave.
+* Race with floaty physics, boosts, wall rides, jumps, three AI rivals, HUD and results.
+* Reactive music: air muffle, boost thinning, crash dive, wall-ride resonant sweep, rival Doppler engines and a tension tone, zones (tunnel, echo, hype) ([008](decisions/008-reactive-audio.md)).
+* The stack and the track-space and beat-time models ([001](decisions/001-vanilla-stack.md), [002](decisions/002-track-space-simulation.md), [003](decisions/003-beat-time.md)).

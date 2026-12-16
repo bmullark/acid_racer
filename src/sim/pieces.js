@@ -1,37 +1,45 @@
-// Piece catalogue for the track builder.
-// Lengths are multiples of BEAT_UNITS so a piece always spans a whole number of
-// beats at cruise speed - that is what lets the builder lay a track over a song.
-
-export const STEP = 2;          // metres between track samples
-export const V0 = 20;           // cruise speed (units / sim-second) at 120 BPM
-export const BEAT_UNITS = 10;   // track units per beat at cruise speed
+/**
+ * The piece catalogue the builder lays end to end.
+ *
+ * Every `len` is a multiple of BEAT_UNITS, so a piece always spans a whole
+ * number of beats at cruise speed. That is what lets a track be laid over a song.
+ * `kind` selects the surface profile in track.js; `turn` (radians, + = left) bends it;
+ * `rise` is the net height change; `bankGain` overrides how hard a turn banks;
+ * `loop` makes a full vertical circle that drifts `drift` units sideways so it never meets itself.
+ */
+import { LOOP_DRIFT, SWEEP_BANK_GAIN } from './constants.js';
 
 const D45 = Math.PI / 4;
 const D90 = Math.PI / 2;
 
-// kind drives the slope / surface profile in track.js
 export const PIECES = {
-  straight: { name: 'Straight',   len: 40, kind: 'road', glyph: '║', color: '#7a5cff' },
-  short:    { name: 'Short',      len: 20, kind: 'road', glyph: '│', color: '#6a4cef' },
-  left45:   { name: 'Left 45',    len: 40, kind: 'road', turn:  D45, glyph: '↰', color: '#00c8ff' },
-  right45:  { name: 'Right 45',   len: 40, kind: 'road', turn: -D45, glyph: '↱', color: '#00c8ff' },
-  left90:   { name: 'Left 90',    len: 60, kind: 'road', turn:  D90, glyph: '⮢', color: '#00a0e0' },
-  right90:  { name: 'Right 90',   len: 60, kind: 'road', turn: -D90, glyph: '⮣', color: '#00a0e0' },
-  hillup:   { name: 'Hill Up',    len: 40, kind: 'road', rise:  12, glyph: '◢', color: '#ffb000' },
-  hilldown: { name: 'Hill Down',  len: 40, kind: 'road', rise: -12, glyph: '◣', color: '#ff8000' },
-  jump:     { name: 'Jump',       len: 80, kind: 'jump', glyph: '⤴', color: '#ff2bd6' },
-  booster:  { name: 'Booster',    len: 40, kind: 'pad',  glyph: '»', color: '#ffe600' },
-  wallride: { name: 'Wall Ride',  len: 60, kind: 'pipe', glyph: '∪', color: '#b6ff00' },
-  gauntlet: { name: 'Gauntlet',   len: 40, kind: 'obst', glyph: '▓', color: '#ff3b3b' },
+  straight: { name: 'Straight',  len: 40, kind: 'road', glyph: '║', color: '#7a5cff' },
+  short:    { name: 'Short',     len: 20, kind: 'road', glyph: '│', color: '#6a4cef' },
+  left45:   { name: 'Left 45',   len: 40, kind: 'road', turn:  D45, glyph: '↰', color: '#00c8ff' },
+  right45:  { name: 'Right 45',  len: 40, kind: 'road', turn: -D45, glyph: '↱', color: '#00c8ff' },
+  left90:   { name: 'Left 90',   len: 60, kind: 'road', turn:  D90, glyph: '↲', color: '#00a0e0' },
+  right90:  { name: 'Right 90',  len: 60, kind: 'road', turn: -D90, glyph: '↳', color: '#00a0e0' },
+  hillup:   { name: 'Hill Up',   len: 40, kind: 'road', rise:  12, glyph: '◢', color: '#ffb000' },
+  hilldown: { name: 'Hill Down', len: 40, kind: 'road', rise: -12, glyph: '◣', color: '#ff8000' },
+  jump:     { name: 'Jump',      len: 80, kind: 'jump', glyph: '⤴', color: '#ff2bd6' },
+  booster:  { name: 'Booster',   len: 40, kind: 'pad',  glyph: '»', color: '#ffe600' },
+  wallride: { name: 'Wall Ride', len: 60, kind: 'pipe', glyph: '∪', color: '#b6ff00' },
+  gauntlet: { name: 'Gauntlet',  len: 40, kind: 'obst', glyph: '▓', color: '#ff3b3b' },
+  // ---- appended later: the order of this table is part of the share-code format (see share/trackCodec.js)
+  steepup:   { name: 'Steep Up',   len: 60, kind: 'road', rise:  30, glyph: '⇗', color: '#ffb000' },
+  steepdown: { name: 'Steep Down', len: 60, kind: 'road', rise: -30, glyph: '⇘', color: '#ff8000' },
+  sweepL:    { name: 'Sweep Left',  len: 120, kind: 'road', turn:  D90, bankGain: SWEEP_BANK_GAIN, glyph: '↶', color: '#00a0e0' },
+  sweepR:    { name: 'Sweep Right', len: 120, kind: 'road', turn: -D90, bankGain: SWEEP_BANK_GAIN, glyph: '↷', color: '#00a0e0' },
+  loopR:     { name: 'Loop',        len: 80,  kind: 'loop', loop: true, drift:  LOOP_DRIFT, glyph: '◯', color: '#ff2bd6' },
+  loopL:     { name: 'Loop (L)',    len: 80,  kind: 'loop', loop: true, drift: -LOOP_DRIFT, glyph: '◯', color: '#d020b0' },
 };
+
 export const PIECE_IDS = Object.keys(PIECES);
 
-export const ZONES = {
-  none:   { name: 'No effect',        short: '—',      color: [0, 0, 0],       note: 'Music plays untouched.' },
-  tunnel: { name: 'Tunnel',           short: 'TUNNEL', color: [0.35, 0.25, 1], note: 'Music is muffled under a low-pass filter. Exit opens it up.' },
-  echo:   { name: 'Echo Canyon',      short: 'ECHO',   color: [0.1, 0.85, 1],  note: 'Music is fed into a beat-synced delay.' },
-  hype:   { name: 'Hype Riser',       short: 'RISER',  color: [1, 0.2, 0.75],  note: 'High-pass sweep builds across the piece, then drops open.' },
+/** Optional per-piece collectables. */
+export const ITEMS = {
+  none:   { label: 'NONE' },
+  orbs:   { label: 'ORB TRAIL' },
+  ghost:  { label: 'GHOST PORTAL',  portal: 'ghost' },
+  tablet: { label: 'TABLET PORTAL', portal: 'tablet' },
 };
-export const ZONE_IDS = Object.keys(ZONES);
-
-export const RUNOFF_LEN = 60;

@@ -1,0 +1,223 @@
+import { V0 } from '../sim/constants.js';
+import { Ship } from '../sim/ship.js';
+import { collideShips } from '../sim/collisions.js';
+import { seededRandom } from '../util/math.js';
+import { PlayerInput } from './playerInput.js';
+import { CameraRig } from './cameraRig.js';
+import { Hud } from './hud.js';
+import { RaceEffects } from './effects.js';
+import { ModerationCues } from './moderationCues.js';
+import { handlePlayerEvent } from './playerEvents.js';
+import { buildAudioState } from './audioState.js';
+import { spawnRivals, PLAYER_LOOK, PLAYER_GRID } from './rivals.js';
+import { fireWeapon, hazardTripped } from './weaponEvents.js';
+import { WeaponSystem } from '../sim/weaponSystem.js';
+import { HazardMeshes } from '../gfx/hazardMeshes.js';
+
+const SIM_STEP = 1 / 60;          // fixed sim step; scaled by tempo so tracks play the same at any BPM
+const COUNTDOWN_BEATS = 4;        // 3 - 2 - 1 - GO, one number per beat; the music starts on GO
+const RESULTS_DELAY = 1.6;        // seconds after crossing the line
+
+/**
+ * One race: countdown on the beat, a fixed-step simulation of the player and
+ * three AI rivals, and the glue that feeds the result to sound, camera, HUD.
+ *
+ * state: 'countdown' -> 'racing' -> 'finished'
+ * `app` is the shared context ({ world, audio, project }) - see app/context.js.
+ */
+export class Race {
+  constructor(app, { onExit }) {
+    this.world = app.world;
+    this.audio = app.audio;
+    this.project = app.project;
+    this.hud = new Hud();
+    this.camera = new CameraRig(this.world);
+    this.effects = new RaceEffects(this.world);
+    this.moderation = new ModerationCues();
+    this.hazardMeshes = new HazardMeshes(this.world.scene);
+    this.weapons = new WeaponSystem(this.project.weapon);
+    this.input = new PlayerInput({
+      onExit,
+      onRestart: () => this.start(),
+      isAirborne: () => !!this.player && !this.player.grounded,
+    });
+  }
+
+  attach() { this.input.attach(); }
+  detach() { this.input.detach(); }
+
+  /** Real seconds -> sim seconds. */
+  get tempoScale() { return this.audio.bpm / 120; }
+
+  // ------------------------------------------------------------------ lifecycle
+  start() {
+    const { audio, world } = this;
+    audio.ensure();
+    audio.stop();
+    this.track = this.project.track();
+    world.setTheme(this.project.theme);
+    world.setTrack(this.track);
+    this.weapons = new WeaponSystem(this.project.weapon);
+    this.hazardMeshes.clear();
+    world.setSelected(-1);
+    world.setCursor(null);
+    world.clearShips();
+
+    this.spawnShips();
+    this.input.reset();
+    this.camera.reset();
+    this.hud.reset();
+    this.moderation.reset(audio.song);
+    this.pints = { count: 0, active: false, total: this.track.pickups.filter((q) => q.kind === 'pint').length };
+
+    this.state = 'countdown';
+    this.countdownStart = audio.ctx.currentTime;
+    this.countdownBeat = -1;
+    this.time = 0;
+    this.finishedAt = null;
+    this.results = null;
+    this.accumulator = 0;
+  }
+
+  spawnShips() {
+    const { world, track } = this;
+    this.player = new Ship('YOU', { isPlayer: true, color: PLAYER_LOOK.color });
+    this.player.reset(...PLAYER_GRID);
+    this.player.mesh = world.makeShip(PLAYER_LOOK.color, PLAYER_LOOK.accent);
+    world.collected = this.player.got;
+    this.rivals = spawnRivals(world, seededRandom(42));
+    this.ships = [this.player, ...this.rivals.map((d) => d.ship)];
+    this.ships.forEach((s) => world.placeShip(s.mesh, s, track));
+  }
+
+  stop() {
+    this.hud.setCockpitOpacity(0);
+    this.camera.reset();
+    this.hazardMeshes.clear();
+    this.world.warpLevel = 0;
+    this.audio.stop();
+    this.world.clearShips();
+  }
+
+  // ------------------------------------------------------------------ frame
+  update(dt) {
+    dt = Math.min(dt, 0.05);
+    if (this.state === 'countdown') this.updateCountdown();
+    if (this.state === 'racing' || this.state === 'finished') this.advanceSim(dt);
+    else this.idleOnGrid();
+
+    this.ships.forEach((s) => this.world.placeShip(s.mesh, s, this.track));
+    this.effects.trails(this.ships, this.track, dt);
+    this.hazardMeshes.sync(this.weapons.hazards, this.track, this.weapons.def.color);
+    this.updateCamera(dt);
+    this.world.warpLevel = this.player.warpLevel;
+    this.audio.update(dt, this.state === 'countdown' ? null : buildAudioState(this.player, this.rivals, this.track, this.state === 'finished'));
+    this.hud.update({
+      player: this.player, ships: this.ships, ranking: this.ranking(), track: this.track, time: this.time,
+      finished: this.state === 'finished', tempoScale: this.tempoScale, pints: this.pints, songName: this.audio.song?.name ?? '',
+      weapon: this.weapons.def,
+    });
+    this.world.update(dt, this.audio.playing ? this.audio.beatPhase() : 0.5, this.world.camera.position);
+    this.world.render();
+  }
+
+  updateCamera(dt) {
+    this.camera.update(dt, this.player, this.track, this.state !== 'countdown');
+    const hidden = this.camera.cockpit >= 0.8;                    // you are the ship in cockpit view
+    this.player.mesh.group.visible = !hidden;
+    this.player.mesh.shadow.visible = !hidden;
+    this.hud.setCockpitOpacity(Math.min(1, Math.max(0, (this.camera.cockpit - 0.5) * 2)));
+  }
+
+  /** 3-2-1 on the beat; the song kicks in exactly on GO. */
+  updateCountdown() {
+    const { audio, hud } = this;
+    const beatDur = audio.beatDur;
+    const elapsed = audio.ctx.currentTime - this.countdownStart;
+    const beat = Math.floor(elapsed / beatDur);
+    if (beat !== this.countdownBeat) {
+      this.countdownBeat = beat;
+      if (beat < 3) { audio.sfx.blip(660, 0.15, 0.3); hud.setCountdown(String(3 - beat)); }
+      else if (beat === 3) { audio.sfx.blip(1320, 0.4, 0.35); hud.setCountdown('GO'); }
+    }
+    if (elapsed >= beatDur * COUNTDOWN_BEATS - 0.02) {
+      this.state = 'racing';
+      audio.play(audio.song ? audio.song.offset : 0, { loop: true });
+      this.time = 0;
+      this.ships.forEach((s) => { s.vs = V0 * 0.55; });
+      hud.flash('GO!', 0.8);
+      hud.hideCountdown();
+    }
+  }
+
+  /** Ships sit on the grid with a gentle idle. */
+  idleOnGrid() {
+    for (const s of this.ships) {
+      s.step(0.0001, { steer: 0, speedMul: 0, trick: false }, this.track);
+      s.vs = 0;
+      s.events.length = 0;
+    }
+  }
+
+  advanceSim(dt) {
+    this.time += dt;
+    this.accumulator += dt * this.tempoScale;
+    let guard = 0;
+    while (this.accumulator >= SIM_STEP && guard++ < 8) { this.accumulator -= SIM_STEP; this.simStep(SIM_STEP); }
+  }
+
+  simStep(dt) {
+    const { track, player } = this;
+    if (this.moderation.crossed(this.audio) && this.pints.active) this.endPintBoost();
+
+    for (const driver of this.rivals) driver.ship.step(dt, driver.control(track, player.s, dt, this.time), track);
+    const finished = this.state === 'finished';
+    const input = finished ? { steer: 0, speedMul: 0.3, trick: false } : this.input.read();
+    if (input.fire) fireWeapon(this);
+    player.step(dt, input, track);
+    for (let i = 0; i < this.ships.length; i++) for (let j = i + 1; j < this.ships.length; j++) collideShips(this.ships[i], this.ships[j], dt);
+    for (const caught of this.weapons.update(dt, this.ships)) hazardTripped(caught, this);
+
+    for (const ship of this.ships) {
+      for (const e of ship.events) {
+        if (ship === player) handlePlayerEvent(e, this);
+        else if (e.type === 'slowed') this.effects.puff(ship, track, 8);
+        if (e.type === 'finish') this.onFinish(ship);
+      }
+      ship.events.length = 0;
+    }
+    if (finished && !this.results && this.time - this.finishedAt > RESULTS_DELAY) this.showResults();
+  }
+
+  /** The song says "in moderation": the pint boost is over. */
+  endPintBoost() {
+    this.pints.active = false;
+    this.player.pintHold = 0;
+    this.player.boostEnv = Math.min(this.player.boostEnv, 0.1);
+    this.hud.flash('…IN MODERATION', 1.4);
+  }
+
+  onFinish(ship) {
+    ship.finishTime = this.time;
+    if (ship !== this.player) return;
+    this.state = 'finished';
+    this.finishedAt = this.time;
+    this.audio.sfx.finishFanfare();
+    this.audio.fadeOut(4);
+    this.hud.flash('FINISH!', 3);
+  }
+
+  ranking() {
+    return this.ships.slice().sort((a, b) => {
+      if (a.finished && b.finished) return a.finishTime - b.finishTime;
+      if (a.finished) return -1;
+      if (b.finished) return 1;
+      return b.s - a.s;
+    });
+  }
+
+  showResults() {
+    this.results = this.ranking();
+    this.hud.showResults(this.results);
+  }
+}
