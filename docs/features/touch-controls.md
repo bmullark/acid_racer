@@ -8,12 +8,12 @@ In a race on a touch device (a coarse pointer, or `?touch` on the address for te
 
 | Where | Button | Same as key |
 |---|---|---|
-| bottom left | ◀ ▶ | arrows: steer |
+| left / right half of the screen | touch and hold | arrows: steer (slide across the middle to switch) |
 | right, upper | BOOST, BRAKE | Up, Down |
 | bottom right | HOP, DRIFT, FIRE | Space, Shift, F |
 | top right | ✕ EXIT, ⛶ FULLSCREEN | Esc |
 
-HOP in the air spins, as with Space. DRIFT while steering is the drift boost. The keyboard hint is hidden and the HUD shrinks to leave room for thumbs. In portrait a "turn your phone sideways" screen covers the game.
+HOP in the air spins, as with Space. DRIFT while steering is the drift boost. The keyboard hint is hidden. Speed, drift and boost are compact in the bottom left, out of the road's way. In portrait a "turn your phone sideways" screen covers the game.
 
 ## How it works
 
