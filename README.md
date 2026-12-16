@@ -1,70 +1,62 @@
-# ACID RACER
+# Acid Racer
 
-A browser-based, 90s-style (WipEout / SSX Tricky) anti-grav racer with a **track builder** where the
-track is laid out against a song - and the song reacts to the race.
+A browser track builder and anti-gravity racer in the spirit of **Wipeout** and **SSX Tricky**, where the soundtrack is part of the race. Lay track against a song the way you'd build a Tony Hawk park, then race it while the music reacts to everything you do.
 
-```
+Vanilla JavaScript + Three.js + Web Audio, built with Vite. A 90s look (240-480 px render, flat colours, scanlines), floaty physics, and no framework.
+
+```bash
 npm install
-npm run dev       # http://localhost:5173
-npm test          # headless sim checks (jumps clear at 90/120/160 BPM, pads, tricks...)
+npm run dev            # http://localhost:5173
+npm run check          # lint + tests + production build
 ```
 
-Stack: Vite + Three.js (rendered at 240p and upscaled with nearest-neighbour for the PS1 look) +
-Web Audio API. No assets: the demo song is synthesised offline at startup.
+## What it does
 
-## Builder
-* Pick pieces from the palette - each is added **after the selected piece** (like a THPS park editor).
-  `1-0` quick-add, `←/→` select, `Del` remove, `[ ]` reorder, `⌘Z` undo, `F` frame the whole track.
-* Load your own song (mp3/wav/ogg, or drag it onto the window). Tempo and beat phase are detected; fix
-  with the BPM box / ½ / ×2 if the detector picked the wrong octave.
-* Every piece is a whole number of **beats long at cruise speed**, so the timeline at the bottom shows
-  exactly where each piece lands against the waveform, beat grid and detected drops. Use *Fill/Trim to
-  song* to match the track to the song length. Space previews the music.
-* **Music zones** (per piece): *Tunnel* (low-pass), *Echo Canyon* (beat-synced delay), *Hype Riser*
-  (high-pass sweep that builds across consecutive riser pieces, then opens on exit).
-* Tracks autosave to localStorage and can be exported/imported as JSON (the song itself is not stored).
+- **Track builder.** Twelve pieces (straights, 45/90 corners, hills, jumps, boosters, wall rides, gauntlets) laid end to end. Every piece is a whole number of beats, so the timeline shows exactly which part of the song each covers. Undo/redo, autosave, JSON export/import.
+- **Music that races with you.** Air time muffles the mix, boosts thin it into a riser, crashes dive the filter, wall rides sweep a resonant filter in time with the tempo, rivals add Doppler'd engines and a rising tension tone.
+- **Music zones** per piece: tunnel (muffled), echo canyon (beat-synced delay), hype riser, and **wormhole**, a closed light tube you drive in cockpit view while the filter sweeps open toward the exit.
+- **Your own songs.** Import an Ableton project: tempo and cue positions come out of the `.als`. In the John B Keane track, every time the song says "drink" a **pint of Guinness** floats on the track; grab it for a boost and the song's own sample, until the song says "in moderation".
+- **Racing.** Banked corners with an outside wall (bobsleigh), wall boost pads, orb trails, a **hop**, trick spins, three AI rivals that rubber-band.
 
-## Pieces
-Straights, 45/90 degree turns, hills, **Jump** (gap + landing ramp), **Booster** pads,
-**Wall Ride** half-pipe (riding the wall builds boost), **Gauntlet** (obstacles).
+## Controls
 
-## Racing
-`← →` steer · `↑` throttle · `↓` brake · `Space` in the air = trick (hold to spin, release to finish
-the rotation; land aligned for a boost, botch it and you crash) · `R` restart · `Esc` back to builder.
+`←→` steer · `↑↓` throttle / brake · `Space` hop · `Space` again or `Shift` in the air to spin · `R` restart · `Esc` builder.
+Builder: `1-0` add piece · `←→` select · `[ ]` move · `Del` remove · `⌘Z` undo · `F` fit view · `Space` preview · `Enter` race.
 
-## How the music reacts
-Signal chain: `song → high-pass → low-pass → master (+ beat-synced echo send)`; synthesized FX sit beside it.
-* **Air time** closes the low-pass (SSX-style muffle); landing snaps it open with a thump.
-* **Boost pads / trick landings** flick a high-pass riser, whoosh and echo throw.
-* **Crashes** dive the low-pass, duck the mix and add noise + sub hit.
-* **Wall riding** sweeps a resonant low-pass in time with the tempo.
-* **Rivals** each get a Doppler/stereo-panned engine voice; being chased adds a rising tension tone and
-  thins the low end.
-* Wind scales with speed; rail scrapes add a filtered-noise scrape.
-* Track and ship physics run in "beat time" (`dt × bpm/120`) so every track plays identically at any tempo.
+## Your own music
 
-## Layout
-```
-src/sim      pure simulation (pieces, track sampling, ship physics, AI) - no DOM, unit-tested in Node
-src/audio    analysis (BPM/beat/drops), offline demo synth, reactive audio engine
-src/gfx      Three.js world: track meshes, sky, ships, particles
-src/ui       builder (palette, inspector, timeline, orbit camera)
-src/race.js  race loop, HUD, camera, audio state hookup
-```
-
-## Your own songs (Ableton import)
-
-```
-node tools/import-song.mjs \
+```bash
+npm run import-song -- \
   --als "~/Documents/tunes/John_B_Keane Project/Acid_1.als" \
   --audio "~/Documents/tunes/ah sure another john b keane.mp3" \
   --id john-b-keane --name "John B Keane" \
   --cue drink=johnbkeandrink --cue moderation=johnbkeaninmoderation
 ```
 
-Reads tempo and clip positions from the `.als`, copies the bounce and cue samples into `public/songs/<id>/`
-(audio is gitignored), and generates a track layout exactly as long as the song. Pick it from the LIBRARY menu.
+Pick it from **LIBRARY**. Audio is gitignored; `song.json` (cues and track) is not. See [Adding a song](docs/guides/adding-a-song.md). You can also drop any mp3/wav on the page: tempo and drops are detected automatically.
 
-- `drink` cues become collectable **pints** placed where the song plays the sample. Collecting one retriggers the sample and gives a full boost for 1 s; the boost is cut when the next `moderation` cue plays.
-- Banked corners have a raised outer wall (bobsleigh); wall rides and corners carry **wall boost pads**; any piece can get an **orb trail**.
-- **SPACE** hops (clears obstacles, bridges gaps); SPACE again / SHIFT in the air spins for a trick boost. Ramps now launch slow ships at a safe speed.
+## How it's organised
+
+```
+src/
+  sim/     pure logic: Track, Ship, AI, constants (no DOM, runs in Node)
+  gfx/     three.js: world composes track meshes, wormhole shader, pickups, sky, ships
+  audio/   engine facade, Web Audio graph, reactive mix, sound effects, analysis, demo
+  race/    race loop and its collaborators: input, camera, HUD, events, rivals
+  ui/      builder: editor composes orbit camera, palette, inspector, timeline, hotkeys
+  app/     the shared context, mode switch, toolbar wiring, song library
+  util/    math, formatting, DOM helpers
+  styles/  tokens.css (every colour) + base / builder / hud
+tools/     song importer (+ lib/) and hand-built track layouts
+public/songs/   the song library
+test/      Node test runner suites for the sim, layouts and utilities
+docs/      full documentation
+```
+
+Dependencies point downward and the sim never touches the DOM. Files stay under ~300 lines; each one does one thing. Start with the [architecture overview](docs/architecture/overview.md).
+
+## Documentation
+
+Everything is indexed in [`docs/README.md`](docs/README.md): architecture (simulation, audio, rendering, data formats), features (builder, racing, music zones, pints and cues, wormhole), development standards and testing, and step-by-step guides (adding a song, hand-building a layout, adding a piece, adding a music zone).
+
+Contributing rules and the conventions this project follows are in [`CLAUDE.md`](CLAUDE.md) and [`docs/development/standards.md`](docs/development/standards.md).
