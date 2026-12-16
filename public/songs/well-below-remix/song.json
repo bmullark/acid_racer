@@ -1,0 +1,415 @@
+{
+ "id": "well-below-remix",
+ "name": "Well Below Remix",
+ "audio": "mix.mp3",
+ "bpm": 130.0061,
+ "offset": 0.097,
+ "beats": 424.05682211725,
+ "samples": {
+  "boost": "boost.wav"
+ },
+ "events": "events.json",
+ "cues": [],
+ "layout": [
+  {
+   "type": "left45",
+   "zone": "echo"
+  },
+  {
+   "type": "right45",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "left45",
+   "zone": "echo"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "hype"
+  },
+  {
+   "type": "hilldown",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "left45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "right45",
+   "zone": "hype"
+  },
+  {
+   "type": "jump",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "hype"
+  },
+  {
+   "type": "right45",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right90",
+   "zone": "none"
+  },
+  {
+   "type": "left90",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "tunnel"
+  },
+  {
+   "type": "straight",
+   "zone": "worm"
+  },
+  {
+   "type": "jump",
+   "zone": "worm"
+  },
+  {
+   "type": "straight",
+   "zone": "worm"
+  },
+  {
+   "type": "straight",
+   "zone": "worm"
+  },
+  {
+   "type": "straight",
+   "zone": "worm"
+  },
+  {
+   "type": "right45",
+   "zone": "worm"
+  },
+  {
+   "type": "left45",
+   "zone": "worm"
+  },
+  {
+   "type": "straight",
+   "zone": "worm"
+  },
+  {
+   "type": "straight",
+   "zone": "worm"
+  },
+  {
+   "type": "jump",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "echo"
+  },
+  {
+   "type": "right45",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "hillup",
+   "zone": "echo"
+  },
+  {
+   "type": "hilldown",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  }
+ ]
+}

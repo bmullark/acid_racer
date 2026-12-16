@@ -2,13 +2,15 @@
  "id": "john-b-keane",
  "name": "John B Keane",
  "audio": "mix.mp3",
- "bpm": 130,
- "offset": 0,
- "beats": 724.0097041666667,
+ "bpm": 129.998,
+ "offset": 0.122,
+ "beats": 723.9985655558334,
  "samples": {
   "drink": "drink.wav",
-  "moderation": "moderation.wav"
+  "moderation": "moderation.wav",
+  "boost": "boost.wav"
  },
+ "events": "events.json",
  "cues": [
   {
    "beat": 144,

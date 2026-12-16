@@ -35,6 +35,8 @@ export async function loadLibrarySong(app, id, { applyLayout = true } = {}) {
     const bytes = await fetchBytes(base + meta.audio);
     const firstTime = project.songId !== entry.id;
     project.cues = meta.cues || [];
+    project.events = meta.events ? await fetchJson(base + meta.events) : null;
+    audio.clearSamples();
     project.bpmOverride = null;
     await audio.loadArrayBuffer(bytes, meta.name || entry.name, { bpm: meta.bpm, offset: meta.offset || 0, cues: meta.cues || [], id: entry.id });
     for (const [kind, file] of Object.entries(meta.samples || {})) await audio.addSample(kind, await fetchBytes(base + file));

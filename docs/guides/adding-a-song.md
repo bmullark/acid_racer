@@ -25,27 +25,52 @@ npm run import-song -- \
 | `--name` | Display name |
 | `--cue kind=clipName` | Every **audio clip named `clipName`** becomes a cue `{ beat, kind }`. Repeatable |
 | `--samples-dir` | Where to find the cue samples (default: the folder above the project) |
+| `--role "Track name=role"` | Fix a track whose role the rules misread (`kick`, `snare`, `hat`, `perc`, `bass`, `synth`, `vocal`). `"Kit name:13=hat"` fixes one drum pad. Repeatable |
+| `--boost-sample file` | Slice the race's **boost sound** from one of your samples. `--boost-start s` (or `auto` for the loudest stretch) and `--boost-len s` (default 1.5) |
 | `--bpm`, `--beats` | Override the tempo or length if the project or bounce misleads |
+| `--offset s`, `--keep-bpm` | Force the beat-grid offset, or stop the importer correcting the tempo |
 
-It prints the tempo, the number of cues per kind, the song length in beats (measured from the bounce, because an arrangement can run past it), and which layout it used.
+It prints the tempo, the number of cues per kind, which role each instrument track got, how many events each role has, the measured beat-grid offset and tempo (with a lock confidence), the song length in beats (measured from the bounce, because an arrangement can run past it), and which layout it used.
 
 ## What you get
 
 ```
 public/songs/john-b-keane/
-  song.json        cues, tempo, length, layout   (commit this)
-  mix.mp3          the bounce                    (gitignored)
-  drink.wav        cue samples                   (gitignored)
+  song.json        tempo, offset, length, cues, layout   (commit this)
+  events.json      when each instrument plays            (commit this)
+  mix.mp3          the bounce                            (gitignored)
+  drink.wav        cue samples                           (gitignored)
   moderation.wav
+  boost.wav        the sliced boost sound                (gitignored)
 public/songs/index.json   the library list        (commit this)
 ```
 
 Reload the page and pick the song from **LIBRARY**. The first time you choose it the layout replaces your current track.
 
+## Instrument roles
+
+The importer reads *every audible track* of the set (`tools/lib/tracks.mjs`) and decides what each is (`tools/lib/roles.mjs`):
+
+1. by **name**: `kick`, `snare|clap|rim`, `hat|shaker|tamb`, `crash|ride|bodhran|perc|tom`, `vocal|yu-ming|chop|recording|voice`;
+2. a **drum rack** (DrumGroupDevice): standard General MIDI pads map directly (36 kick, 38 snare, 42/46 hat); a custom rack is read from how each pad is played (backbeat -> snare, busy -> hat, sparse downbeat -> kick, else perc);
+3. otherwise a **MIDI** track is `bass` if its median pitch is under 48, else `synth`; a lone middle-C trigger is `perc`;
+4. muted tracks and unrecognised audio tracks are ignored.
+
+Check the printed list; anything wrong is fixed with `--role`. The result is `events.json`: ticks of a 16th note per role, melodic roles with their pitch. Hits of the same role on one tick collapse; chords keep the top note.
+
+## Timing: offset and tempo
+
+An MP3 starts a little late (encoder padding) and a bounce can run a hair fast or slow against the set's tempo. Over six minutes that is enough to make a tap feel off. The importer slides the set's kick positions over the low-passed mix in 120-beat windows and fits a line: the intercept becomes `offset`, the slope a corrected `bpm` (limited to 0.2%). The **lock confidence** says how sharp the match is: under 1.5 it warns that this probably isn't the right bounce for this `.als`. See [decision 019](../decisions/019-timing-alignment.md).
+
+## The boost sound
+
+`--boost-sample` slices a short piece of one of your own samples (reversed chops make natural swells; pads and vocals work too), fades the ends, trims the top end, normalises the loudness and writes `boost.wav`. The game plays it softly on the next 16th. Without one it falls back to a gentle synth swell. See [Rhythm layer](../features/rhythm.md).
+
 ## Layouts
 
 * If `tools/layouts/<id>.mjs` exists, it is used. See [Hand-building a layout](hand-building-a-layout.md).
-* Otherwise `tools/lib/generateLayout.mjs` makes one: as long as the song, calmer where the arrangement is sparse and busier where it is dense, no gauntlets near the pints, circuit balanced so it doesn't spiral.
+* Otherwise, if the song has instrument events, `tools/lib/generateFromEvents.mjs` builds the track from the arrangement: see [Generating a track from a song](../features/generated-tracks.md).
+* With no events, `tools/lib/generateLayout.mjs` makes one: as long as the song, calmer where the arrangement is sparse and busier where it is dense, no gauntlets near the pints, circuit balanced so it doesn't spiral.
 
 ## New machine, no audio
 
@@ -65,3 +90,8 @@ See [Pints & song cues](../features/pints-and-cues.md). To add a kind, see its "
 * *"no clips matched your --cue names"*: the error lists clip names it did see. Clip names are matched case-insensitively against the **clip name** in the arrangement, not the file name.
 * *Track and song lengths differ*: re-run with `--beats` to force the length, or use the inspector's FILL/TRIM.
 * *Tempo looks half or double*: library songs use the project tempo, so this only affects songs you load by hand; use the BPM box and the half/double buttons.
+
+
+## The whole catalogue
+
+`sh tools/import-catalogue.sh` re-imports every song with the options used so far (paths are this machine's: edit them on another).

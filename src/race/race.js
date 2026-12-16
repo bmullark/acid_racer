@@ -12,6 +12,8 @@ import { buildAudioState } from './audioState.js';
 import { spawnRivals, PLAYER_LOOK, PLAYER_GRID } from './rivals.js';
 import { fireWeapon, hazardTripped } from './weaponEvents.js';
 import { WeaponSystem } from '../sim/weaponSystem.js';
+import { RhythmSpawner } from '../sim/rhythm.js';
+import { RhythmTracker } from './rhythmTracker.js';
 import { HazardMeshes } from '../gfx/hazardMeshes.js';
 
 const SIM_STEP = 1 / 60;          // fixed sim step; scaled by tempo so tracks play the same at any BPM
@@ -59,6 +61,7 @@ export class Race {
     world.setTrack(this.track);
     this.weapons = new WeaponSystem(this.project.weapon);
     this.hazardMeshes.clear();
+    this.rhythm = new RhythmTracker(new RhythmSpawner(this.project.events), world);
     world.setSelected(-1);
     world.setCursor(null);
     world.clearShips();
@@ -111,11 +114,12 @@ export class Race {
     this.hazardMeshes.sync(this.weapons.hazards, this.track, this.weapons.def.color);
     this.updateCamera(dt);
     this.world.warpLevel = this.player.warpLevel;
+    this.world.songBeat = this.audio.playing ? this.audio.songBeat() : -99;
     this.audio.update(dt, this.state === 'countdown' ? null : buildAudioState(this.player, this.rivals, this.track, this.state === 'finished'));
     this.hud.update({
       player: this.player, ships: this.ships, ranking: this.ranking(), track: this.track, time: this.time,
       finished: this.state === 'finished', tempoScale: this.tempoScale, pints: this.pints, songName: this.audio.song?.name ?? '',
-      weapon: this.weapons.def,
+      weapon: this.weapons.def, rhythm: this.rhythm.stats,
     });
     this.world.update(dt, this.audio.playing ? this.audio.beatPhase() : 0.5, this.world.camera.position);
     this.world.render();
@@ -169,6 +173,7 @@ export class Race {
   simStep(dt) {
     const { track, player } = this;
     if (this.moderation.crossed(this.audio) && this.pints.active) this.endPintBoost();
+    this.rhythm.update(this.audio.songBeat(), player, track);
 
     for (const driver of this.rivals) driver.ship.step(dt, driver.control(track, player.s, dt, this.time), track);
     const finished = this.state === 'finished';
@@ -180,6 +185,7 @@ export class Race {
 
     for (const ship of this.ships) {
       for (const e of ship.events) {
+        if (ship === player && e.type === 'pickup') this.rhythm.collected(e.pickup);
         if (ship === player) handlePlayerEvent(e, this);
         else if (e.type === 'slowed') this.effects.puff(ship, track, 8);
         if (e.type === 'finish') this.onFinish(ship);

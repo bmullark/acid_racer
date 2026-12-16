@@ -8,7 +8,8 @@ import { Sky } from './sky.js';
 import { buildPieceGeometry } from './trackMesh.js';
 import { buildDecoration } from './decoration.js';
 import { buildObstacleMeshes, updateObstacleMeshes } from './obstacleMeshes.js';
-import { buildPickupMeshes, animatePickupMeshes } from './pickupMeshes.js';
+import { buildPickupMeshes, buildPickupMesh, animatePickupMeshes } from './pickupMeshes.js';
+import { RhythmScenery } from './rhythmScenery.js';
 import { buildGates } from './gates.js';
 import { buildGround } from './ground.js';
 import { createWormholeMaterial, setWormholeOpacity, animateWormhole, buildWormholes } from './wormhole.js';
@@ -43,6 +44,8 @@ export class World {
     this.particles = new Particles(this.scene);
     this.smoke = new Smoke(this.scene);
     this.warpTunnel = new WarpTunnel(this.camera, this.scene);
+    this.scenery = new RhythmScenery(this.scene);
+    this.songBeat = 0;                  // set by the race each frame; scenery and pickups glow to it
     this.warpLevel = 0;                 // 0..1, set by the race while a portal warp is on
     this.trackGroup = new THREE.Group();
     this.scene.add(this.trackGroup);
@@ -114,6 +117,7 @@ export class World {
     this.pieceMeshes = [];
     this.obstacleMeshes = [];
     this.pickupMeshes = [];
+    this.scenery.clear();
   }
 
   /** Rebuild every mesh for a Track. */
@@ -133,6 +137,19 @@ export class World {
     this.pickupMeshes = buildPickupMeshes(track, this.trackGroup);
     buildWormholes(track, this.wormholeMaterial, this.trackGroup);
     buildGates(track, this.trackGroup);
+  }
+
+  /** Add a pickup that appeared mid-race (rhythm taps and notes). */
+  addPickupMesh(pickup) { this.pickupMeshes.push(buildPickupMesh(this.track, pickup, this.trackGroup)); }
+
+  /** Drop the meshes of spawned pickups the player has left behind. */
+  prunePickups(playerS) {
+    this.pickupMeshes = this.pickupMeshes.filter((m) => {
+      if (!m.pickup.dynamic || m.pickup.s > playerS - 14) return true;
+      this.trackGroup.remove(m.group);
+      m.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
+      return false;
+    });
   }
 
   setSelected(pieceIndex) { this.selected = pieceIndex; }
@@ -177,7 +194,7 @@ export class World {
     const pulse = Math.exp(-beatPhase * 5);
     this.pulsePieces(pulse, seconds);
     updateObstacleMeshes(this.track, this.obstacleMeshes, dt);
-    animatePickupMeshes(this.pickupMeshes, this.collected, dt, seconds);
+    animatePickupMeshes(this.pickupMeshes, this.collected, dt, seconds, this.songBeat);
     animateWormhole(this.wormholeMaterial, seconds, pulse);
     this.particles.update(dt);
     this.smoke.update(dt);

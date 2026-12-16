@@ -9,7 +9,8 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 | Builder | 18 pieces, zones, items, undo, autosave, JSON export/import, share links, world and weapon panel |
 | Racing | Hop, tricks, boosts, wall rides, bobsleigh corners, loops, steep climbs, jumps, three rubber-banding rivals, weapons, portals/warp |
 | Music | Reactive mix, zones, wormhole sweep, song cues, one-shot samples |
-| Songs | John B Keane imported with a hand-built track |
+| Songs | Six: John B Keane (hand-built), Oro Mo Bhadin, Yu Ming Lush, Well Below Remix, Mumbro Top, Drowsie Maggie (generated from their arrangements) |
+| Rhythm | Taps, notes and scenery timed to the song's instruments; soft sample-based boost |
 | Online | Share codes (done); race API (publish, fetch, browse, run submission, leaderboard) with memory and file stores (done); everything else planned |
 | Quality | Lint clean, 59 tests, production build; browser checks by script, not by hand |
 
@@ -17,7 +18,10 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 
 * **Pints drift against the song.** They are placed at the nominal cruise position for their beat; boosts and crashes move you relative to that.
 * **The AI ignores pickups and weapons.** Rivals do not steer for pints, orbs or portals (they can hit them by chance) and never fire.
-* **Only John B Keane has a hand-built layout.** The generator exists but has not been run on other songs, and the importer has not been run on them either.
+* **Generated tracks have not been driven end to end.** The importer, generator and rhythm layer run and load for every song, and the layouts are length- and crossing-tested, but nobody has played them through, so pacing (where the loops, jumps and wormhole fall) is unjudged.
+* **Instrument roles are heuristic.** Drowsie Maggie's custom drum rack was classified by how its pads are played; the boost slices were picked by loudness. Neither has been checked by ear.
+* **Drowsie Maggie is unfinished** and the current `.als` (11 Nov) has no bounce; the import uses the 6 Nov one.
+* **Taps are collected by driving through them**, not by a button press. A hit button (with timing grades) would make "tapping along" literal.
 * **The track is long and thin** (about 564 x 4000 units for John B Keane), so the builder's fit-view cannot frame it all.
 * **The "in moderation" cut-off and the new sounds have not been heard.** Audio was checked through parameter values, and the game has not been played with a real keyboard.
 * **The player's own exhaust cloud** sits around the chase camera; the amount of smoke is a taste call.
@@ -31,10 +35,16 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 2. **In-game publish and browse**: a PUBLISH button posting the share code to the API, a browse list, opening a race by id, a leaderboard panel after a race.
 3. **AI that plays the game**: steer toward pints when the lane is cheap, fire the weapon at a rival ahead/behind, aim for portals on easy lines.
 4. **A hearing pass**: play John B Keane end to end with a keyboard and an ear; tune the moderation cut-off, the smoke, the warp sound and the zone sweeps.
-5. **Import the other songs** (oro_mo_bhadin, Yu Ming Lush) and decide each one's cue names and layout; finish drowsie_maggie in Ableton first.
+5. **Play and tune the five new songs**: pacing, tap density, which sections get loops and jumps; swap boost slices that don't sound right; add cue samples (like the pints) from the vocal samples in Yu Ming and Mumbro.
+5b. **Re-bounce Drowsie Maggie** from the current set and re-run `tools/import-catalogue.sh`.
 6. **Layout tools**: a "fit whole track" that frames long tracks (tilt and zoom to the bounding box), and a loop/steep/sweep-aware self-crossing warning in the builder.
 
 ## Later (needs design)
+
+* **Tap grades**: a hit button with Perfect / Good timing against the beat, scored per song.
+* **Key-aware boost**: pitch the boost sample to the song's key from the melody events.
+* **Generated-track tuning from data**: use the events' density to size pieces (more hats -> tighter corners), place pints and cues for any song, detect chorus vs verse by repetition.
+* **Audio rights for sharing**: songs travel by id and content hash only; the events file is safe to share.
 
 * **Replays and ghosts** (online stage 3): record inputs per sim step, store with the run, re-simulate in Node to verify, draw ghost ships.
 * **A real database adapter** (D1 or KV) and deploy on Cloudflare Pages and Workers; accounts (anonymous handle first), rate limiting, moderation of names.

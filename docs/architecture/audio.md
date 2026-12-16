@@ -40,6 +40,8 @@ Gameplay never touches nodes directly. It calls `engine.update(dt, state)` (reac
 
 All values pass through `smooth(cur, target, dt, tau)`, with a quick time constant when *opening* a filter (the "snap") and a slower one when closing. **Never set an `AudioParam` directly from gameplay code**; it clicks and it fights the smoothing.
 
+The **boost** is a soft sound, not a sweep: the song's own `boost` sample (a slice of the artist's sound, low-passed and faded) or, without one, a quiet sine swell. It is quantised to the song's next 16th note by `AudioEngine.secondsToGrid` (no delay within 40 ms after a grid line). `SoundEffects` takes `hooks = { samples, grid }` from the engine for this. `tap()` and `pluck(pitch)` are the tiny sounds of the rhythm layer; the pluck is tuned to the melody note collected. Samples are cleared (`clearSamples`) when a new song loads, so one song's boost never plays in another.
+
 Sound effects nudge the same `params` object (a boost briefly raises the high-pass; a crash drops the low-pass), so a hit always feels part of the song.
 
 ## Song loading and cues

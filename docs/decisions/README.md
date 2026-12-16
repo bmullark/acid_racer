@@ -23,3 +23,8 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [015](015-hosting-and-race-api.md) | Static hosting for the game; a web-standard race API; audio never hosted | Accepted (API started) |
 | [016](016-multiplayer-model.md) | Live multiplayer: client-authoritative own ship, interpolated others, replay-verified results | Proposed |
 | [017](017-workflow.md) | Feature branches, `npm run check`, tests and docs with every change | Accepted |
+| [018](018-rhythm-spawner.md) | The rhythm layer spawns objects ahead of the player, timed to the song | Accepted |
+| [019](019-timing-alignment.md) | Measure the beat-grid offset and tempo drift from the mix | Accepted |
+| [020](020-events-from-ableton.md) | Instrument events come from every track of the .als, classified by role | Accepted |
+| [021](021-generated-layouts.md) | Tracks for the catalogue are generated from the arrangement, hand-built only where it matters | Accepted |
+| [022](022-soft-boost-sample.md) | The boost is a soft slice of the artist's own sample, on the beat grid | Accepted |

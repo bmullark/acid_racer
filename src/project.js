@@ -19,6 +19,7 @@ export class Project {
     this.songName = null;
     this.songId = null;               // entry in public/songs/index.json, if any
     this.cues = [];                   // song cues (drink / moderation ...) set by main.js
+    this.events = null;               // the song's instrument events (rhythm layer), set by the song library
     this.theme = { ...DEFAULT_THEME, custom: {} };      // the world's look (gfx/themes.js)
     this.weapon = { ...DEFAULT_WEAPON };                // what pints unlock (sim/weapons.js)
     this.undoStack = [];

@@ -40,3 +40,7 @@ export const beatToTrackS = (beat) => PLAYER_START_S + beat * BEAT_UNITS;
 export const WARP_SECONDS = 2.5;      // how long a portal's warp lasts
 export const WARP_BOOST = 0.55;       // extra speed multiplier while warping, on top of full boost
 export const PORTAL_REACH_X = 1.7;    // portals are small: you have to aim at them
+
+// ---- rhythm layer (taps on the snare, notes on the melody)
+export const TAP_BOOST = 0.4;         // boost a tap gives (full boost is 1)
+export const NOTE_BOOST = 0.5;

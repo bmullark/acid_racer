@@ -37,6 +37,8 @@ Full documentation: [`docs/README.md`](docs/README.md) · why it is built this w
 | Weapons | `src/sim/weapons.js` (data) · `weaponSystem.js` (rules) · `src/race/weaponEvents.js` (presentation) |
 | Themes / worlds | `src/gfx/themes.js` (+ `palette.js` `applyTheme`) · `src/ui/worldPanel.js` |
 | Share codes | `src/share/trackCodec.js` |
+| Rhythm layer | `src/sim/rhythm.js` (spawner) · `src/race/rhythmTracker.js` · `src/gfx/rhythmScenery.js` |
+| Song import (tracks, roles, events, sections, generator, timing, boost sample) | `tools/import-song.mjs` + `tools/lib/{tracks,roles,events,sections,generateFromEvents,align,sample}.mjs` · whole catalogue: `tools/import-catalogue.sh` |
 | Race API | `server/api.js` · `validate.js` · `store.js` · `dev.mjs` (`npm run server`) |
 | AI drivers / ship collisions | `src/sim/aiDriver.js` · `src/sim/collisions.js` |
 | App context, mode switch | `src/app/context.js` |

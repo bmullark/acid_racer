@@ -1,13 +1,19 @@
 import { clamp } from '../util/math.js';
 
+const BOOST_SAMPLE_GAIN = 0.5;     // the sample is loudness-normalised at import; this sits it under the music
+
 /**
  * Synthesised one-shot sound effects. Each one also gives the music mix a quick
  * nudge (a filter snap) through `mix.params`, so hits feel part of the song.
  */
 export class SoundEffects {
-  /** @param {() => AudioContext|null} getCtx  @param {() => object|null} getGraph  @param {object} params reactive mix params */
-  constructor(getCtx, getGraph, params) {
+  /**
+   * @param {() => AudioContext|null} getCtx  @param {() => object|null} getGraph  @param {object} params reactive mix params
+   * @param {{samples: () => object, grid: () => number}} [hooks] the song's samples (boost, drink ...) and seconds to the next 16th line
+   */
+  constructor(getCtx, getGraph, params, hooks = {}) {
     this.getCtx = getCtx; this.getGraph = getGraph; this.params = params;
+    this.hooks = { samples: () => ({}), grid: () => 0, ...hooks };
   }
 
   get ctx() { return this.getCtx(); }
@@ -41,13 +47,53 @@ export class SoundEffects {
   }
 
   // ---------------------------------------------------------------- the effects
+  /**
+   * The boost. If the song provided a `boost` sample (a slice of the artist's own sound, see the importer's
+   * --boost-sample) it plays that, softened and landed on the next 16th of the song so it sits in the groove.
+   * Without one it is a gentle sine swell with a breath of filtered noise - never the harsh sweep it once was.
+   */
   boost() {
     if (!this.ctx) return;
-    const t = this.ctx.currentTime;
-    this.noiseBurst(t, 0.7, 'bandpass', 400, 7000, 0.5);
-    this.tone(t, 'sawtooth', 110, 440, 0.35, 0.25);
-    this.tone(t, 'sine', 70, 35, 0.4, 0.5);
-    this.params.hp = Math.max(this.params.hp, 380);          // thin the mix for an instant, then open back up
+    const t = this.ctx.currentTime + this.hooks.grid();
+    const sample = this.hooks.samples().boost;
+    if (sample) this.sampleSwell(sample, t, BOOST_SAMPLE_GAIN);
+    else this.softSwell(t);
+    this.params.hp = Math.max(this.params.hp, 160);          // a slight lift in the mix, then open back up
+  }
+
+  /** Play a decoded sample through a gentle low-pass with a soft attack, into the effects bus (so it shares the echo). */
+  sampleSwell(buffer, t, peak) {
+    const { ctx, graph } = this;
+    const src = ctx.createBufferSource(); src.buffer = buffer;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5500;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.05);
+    g.gain.setTargetAtTime(0.0001, t + Math.max(0.1, buffer.duration - 0.45), 0.12);
+    src.connect(lp); lp.connect(g); g.connect(graph.fx);
+    src.start(t);
+  }
+
+  softSwell(t) {
+    this.tone(t, 'sine', 110, 165, 0.6, 0.16);
+    this.noiseBurst(t, 0.5, 'lowpass', 1500, 400, 0.05);
+  }
+
+  /** A tiny closed-hat style tick for hitting a snare tap. */
+  tap() {
+    if (!this.ctx) return;
+    this.noiseBurst(this.ctx.currentTime, 0.06, 'bandpass', 3500, 5200, 0.07);
+  }
+
+  /** A soft pluck at the pitch of the melody note just collected (folded into a comfortable octave). */
+  pluck(pitch = 69) {
+    if (!this.ctx) return;
+    let note = pitch;
+    while (note > 81) note -= 12;
+    while (note < 57) note += 12;
+    const f = 440 * 2 ** ((note - 69) / 12), t = this.ctx.currentTime;
+    this.tone(t, 'triangle', f, f * 0.995, 0.28, 0.08);
+    this.tone(t, 'sine', f * 2, f * 2, 0.18, 0.025);
   }
 
   crash(strength = 1) {

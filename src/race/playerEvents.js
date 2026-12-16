@@ -39,6 +39,10 @@ function handlePickup(e, race) {
     audio.playSample('drink', 1);               // the song's own "drink" vocal
     hud.flash(player.charge === race.weapons.def.cost ? `${race.weapons.def.name} READY - PRESS F` : '🍺 DRINK!  +BOOST', 1.2);
     effects.burst(player, track, PINT_COLOR, 18);
+  } else if (e.kind === 'tap') {
+    audio.sfx.tap();
+  } else if (e.kind === 'note') {
+    audio.sfx.pluck(e.pickup.pitch);
   } else if (e.kind === 'portal') {
     effects.burst(player, track, PORTAL_COLOR, 24);
   } else if (e.kind === 'wallpad') {

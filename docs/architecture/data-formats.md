@@ -46,10 +46,11 @@ Unknown piece types are dropped when a `Track` is built. Songs themselves are ne
   "id": "john-b-keane",
   "name": "John B Keane",
   "audio": "mix.mp3",
-  "bpm": 130,
-  "offset": 0,
-  "beats": 724.0097,
-  "samples": { "drink": "drink.wav", "moderation": "moderation.wav" },
+  "bpm": 129.998,
+  "offset": 0.122,
+  "beats": 724.0,
+  "samples": { "drink": "drink.wav", "moderation": "moderation.wav", "boost": "boost.wav" },
+  "events": "events.json",
   "cues": [ { "beat": 144, "kind": "drink" }, { "beat": 150.5, "kind": "moderation" } ],
   "layout": [ { "type": "straight", "zone": "echo" } ]
 }
@@ -58,13 +59,25 @@ Unknown piece types are dropped when a `Track` is built. Songs themselves are ne
 | Field | Notes |
 |---|---|
 | `audio`, `samples` | Files in the same folder. **Gitignored** (`*.mp3`, `*.wav`, ...). Re-run the importer on a new machine |
-| `bpm`, `offset` | Authoritative; tempo detection is skipped for library songs |
+| `bpm`, `offset` | Authoritative; tempo detection is skipped for library songs. Measured by the importer against the mix (`offset` = seconds before beat 0; `bpm` slightly corrected for drift) |
+| `samples.boost` | Optional. The race's boost sound; without it a soft synth swell plays |
+| `events` | Optional. File of instrument events (below); without it there is no rhythm layer |
 | `beats` | Length of the exported mix in beats; the track layout sums to `round(beats)` |
 | `cues[].kind` | `drink` places a pint; `moderation` ends the pint boost. Other kinds are stored and ignored |
 | `layout` | Applied to the project the **first** time the song is chosen; your later edits are kept |
 
 Cue `beat` is the clip's start position in the Ableton arrangement (beats from the start of the bounce). It is relative to the song, not the track; `beatToTrackS(beat)` maps it onto the track.
 
+
+## Instrument events
+
+`public/songs/<id>/events.json` (compact, no whitespace; written by the importer):
+
+```json
+{ "tick": 0.25, "kick": [0, 4, 8], "snare": [4, 12], "hat": [2, 6], "perc": [], "bass": [[0, 36], [8, 38]], "synth": [[16, 74]], "vocal": [] }
+```
+
+Times are integers in units of `tick` beats (a 16th note). `bass` and `synth` entries are `[tick, midiPitch]` (pitch may be null for audio tracks). One entry per tick per role; chords keep the top note. Beats are song-relative like cues. Read by `src/sim/rhythm.js`; see [Rhythm layer](../features/rhythm.md).
 
 ## Share code
 

@@ -1,4 +1,4 @@
-import { OBSTACLE_HEIGHT, PORTAL_REACH_X } from './constants.js';
+import { OBSTACLE_HEIGHT, PORTAL_REACH_X, TAP_BOOST, NOTE_BOOST } from './constants.js';
 
 /** Things a ship can touch on the track: obstacles (crash) and pickups (boost). */
 
@@ -25,7 +25,7 @@ export function hitObstacles(ship, S, track, events) {
 export function collectPickups(ship, S, track, events) {
   for (const q of track.pickupsNear(ship.s - 3, ship.s + 3)) {
     if (ship.got.has(q.id)) continue;
-    if (q.kind === 'pint' && !ship.collectsPints) continue;
+    if ((q.kind === 'pint' || q.playerOnly) && !ship.collectsPints) continue;
     if (Math.abs(q.s - ship.s) > 2.6 || Math.abs(q.x - ship.x) > (q.kind === 'portal' ? PORTAL_REACH_X : 2.7)) continue;
     if (Math.abs(ship.y - (track.height(S, q.x) + q.h)) > 3) continue;
     ship.got.add(q.id);
@@ -33,6 +33,8 @@ export function collectPickups(ship, S, track, events) {
     else if (q.kind === 'wallpad') ship.boostEnv = 1;
     else if (q.kind === 'pint') { ship.pintHold = 1; ship.boostEnv = 1; ship.pintCue = q.cue; ship.charge++; }
     else if (q.kind === 'portal') ship.enterPortal();
+    else if (q.kind === 'tap') ship.boostEnv = Math.max(ship.boostEnv, TAP_BOOST);
+    else if (q.kind === 'note') ship.boostEnv = Math.max(ship.boostEnv, NOTE_BOOST);
     events.push({ type: 'pickup', kind: q.kind, pickup: q });
   }
 }

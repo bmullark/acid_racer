@@ -28,7 +28,7 @@ export class Hud {
   setCockpitOpacity(v) { $('cockpit').style.opacity = String(v); }
 
   /** Called every frame while a race is showing. */
-  update({ player, ships, ranking, track, time, finished, tempoScale, pints, songName, weapon }) {
+  update({ player, ships, ranking, track, time, finished, tempoScale, pints, songName, weapon, rhythm }) {
     const position = ranking.indexOf(player) + 1;
     $('hud-speed').textContent = String(Math.round(player.vs * tempoScale * 7)).padStart(3, '0');
     $('hud-pos').textContent = `${position}/${ships.length}`;
@@ -38,6 +38,7 @@ export class Hud {
     $('hud-pints').textContent = `${pints.count}/${pints.total}`;
     this.updateProgress(ships, track, player);
     this.updateWeapon(weapon, player);
+    this.updateRhythm(rhythm);
     $('smoke-overlay').style.opacity = String(Math.min(1, player.slowT / 0.9) * 0.92);
 
     this.message.seconds = Math.max(0, this.message.seconds - 1 / 60);
@@ -54,6 +55,13 @@ export class Hud {
     $('hud-weapon-name').textContent = ready ? `${def.name}  [F]` : def.name;
     $('hud-weapon').textContent = '●'.repeat(held) + '○'.repeat(def.cost - held);
     $('hud-weapon-box').classList.toggle('ready', ready);
+  }
+
+  /** The BEAT box: your streak of snare taps, and how many you have hit. Hidden for songs without instrument data. */
+  updateRhythm(rhythm) {
+    setHidden($('hud-beat-box'), !rhythm.enabled);
+    $('hud-beat').textContent = rhythm.streak > 1 ? `x${rhythm.streak}` : '-';
+    $('hud-beat-sub').textContent = `${rhythm.hits}/${rhythm.total}`;
   }
 
   /** Full-screen warp streak when a portal is entered. */

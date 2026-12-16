@@ -92,6 +92,7 @@ Falling out of the world respawns at the start of the last piece you drove on, *
 | `orb` | A piece with `items: 'orbs'` | Small boost (0.6) |
 | `wallpad` | Added to every wall ride and banked corner | Full boost |
 | `pint` | One per `drink` cue in the song | Player only. Full boost for 1 s (`pintHold`), then decay; the race cuts it at the next `moderation` cue. Also +1 `charge` for the weapon |
+| `tap` / `note` | Spawned mid-race by the rhythm layer (`RhythmSpawner`) | Player only (`playerOnly`). Boosts of 0.4 / 0.5. Added with `Track.addPickup`, which keeps `pickups` sorted and ids unique |
 | `portal` | A piece with `items: 'ghost'` or `'tablet'` | Small and off-centre (`PORTAL_REACH_X`). Starts the warp: 2.5 s of full boost, +55% speed and invincibility (`Ship.warp`). Emits `warp` / `warpEnd` events |
 
 A pickup has a height `h` above the surface, so pints can float in a jump gap. Each ship has its own `got` set of collected ids; the renderer hides what the player has collected.
@@ -108,3 +109,8 @@ Ship-vs-ship is a capsule test in track space: a lateral shove, a small speed tr
 ## Weapons (`weapons.js`, `weaponSystem.js`)
 
 `WEAPONS` is a table of plain data (`effect: 'blast' | 'drop' | 'pulse'`, `cost`, `range` / `radius`, `slow`, `seconds`, `color`). `WeaponSystem` applies one: `canFire(ship)` (enough `charge`, not cooling down), `fire(shooter, ships)` (spend the charge, slow the victims, or drop a hazard) and `update(dt, ships)` (age hazards, trip ships). Slowing goes through `Ship.applySlow(mul, seconds)`, which multiplies the target speed and eases back to full. See [Weapons](../features/weapons.md).
+
+
+## The rhythm spawner (`rhythm.js`)
+
+Pure: given the song's `events`, the song position in beats and the player, it returns what to spawn now and where. `s = player.s + max(vs, 0.6 V0) * 0.5 * (event beat - song beat)` (one beat is half a sim second), so each object reaches the player on its beat. It skips spots that are not plain solid road (jump gaps, ramps, loops). It resets when the song loops. See [Rhythm layer](../features/rhythm.md) and [decision 018](../decisions/018-rhythm-spawner.md).

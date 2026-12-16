@@ -7,7 +7,7 @@ export function bindSongControls(app) {
 
   async function loadSongFile(file) {
     if (!file) return;
-    project.cues = []; project.songId = null;
+    project.cues = []; project.events = null; project.songId = null;
     toast(`ANALYSING ${file.name.toUpperCase()}…`, 8000);
     try {
       await audio.loadArrayBuffer(await file.arrayBuffer(), file.name.replace(/\.[^.]+$/, ''));
@@ -33,7 +33,7 @@ export function bindSongControls(app) {
   $('file-song').onchange = (e) => loadSongFile(e.target.files[0]);
   $('btn-demo').onclick = async () => {
     toast('RENDERING DEMO…', 8000);
-    project.cues = []; project.songId = null;
+    project.cues = []; project.events = null; project.songId = null;
     await audio.loadDemo();
     project.bpmOverride = null;
     project.emit();
