@@ -2,6 +2,15 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Menu, racers, leagues and element orbs  (branch `feature/menu-characters-league`)
+
+* **Menu** as the landing page: RACE / BUILD TRACK; track select with the six library tracks plus your own; leagues; racer select ([023](decisions/023-menu-and-courses.md)).
+* **Five racers** with their own stats and orb affinities; the AI field uses the rest ([024](decisions/024-characters-as-data.md)).
+* **Element orbs**: green hats (a shuffle that weaves), magenta snare taps, blue melody gems, orange bass orbs, snare hurdles to hop, slalom cones; bass-entry corners in generated tracks ([025](decisions/025-element-orbs.md)).
+* **Quieter boost**: a fifth of the level, on the next beat, at most every two beats, and the mix no longer thins on a boost.
+* **Challenge links** (`#join=`) with a time to beat ([026](decisions/026-challenge-links.md)); live rooms still need a server.
+* Songs now carry a world (`--theme`) and the index has `bpm`, `beats`, `theme`; tests 69 -> 105 (the rhythm tests had silently not been running; now they do).
+
 ## Music-driven tracks and a rhythm layer  (branch `feature/music-driven-tracks`)
 
 * **Five songs imported** with their instrument tracks: Oro Mo Bhadin, Yu Ming Lush, Well Below Remix, Mumbro Top, Drowsie Maggie; John B Keane re-imported for timing and events ([020](decisions/020-events-from-ableton.md), [021](decisions/021-generated-layouts.md)).

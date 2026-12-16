@@ -41,6 +41,10 @@ function handlePickup(e, race) {
     effects.burst(player, track, PINT_COLOR, 18);
   } else if (e.kind === 'tap') {
     audio.sfx.tap();
+  } else if (e.kind === 'hat') {
+    audio.sfx.hat();
+  } else if (e.kind === 'sub') {
+    audio.sfx.sub();
   } else if (e.kind === 'note') {
     audio.sfx.pluck(e.pickup.pitch);
   } else if (e.kind === 'portal') {

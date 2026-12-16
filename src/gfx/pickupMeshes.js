@@ -45,6 +45,23 @@ function buildTap() {
   return g;
 }
 
+/** A small green orb for a hat. */
+function buildHatOrb() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 0), new THREE.MeshBasicMaterial({ color: HEX.hatOrb })));
+  return g;
+}
+
+/** A big orange orb for the bass, with a ring. */
+function buildSubOrb() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 1), new THREE.MeshBasicMaterial({ color: HEX.subOrb })));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.12, 4, 16), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+  ring.rotation.x = Math.PI / 2;
+  g.add(ring);
+  return g;
+}
+
 /** A spinning gem for a note of the melody. */
 function buildNote() {
   const g = new THREE.Group();
@@ -52,7 +69,7 @@ function buildNote() {
   return g;
 }
 
-const MESHES = { orb: buildOrb, wallpad: buildWallPad, pint: buildPint, tap: buildTap, note: buildNote };
+const MESHES = { orb: buildOrb, wallpad: buildWallPad, pint: buildPint, tap: buildTap, note: buildNote, hat: buildHatOrb, sub: buildSubOrb };
 
 /** The mesh for one pickup, placed on the track. Returns { group, pickup, baseY }. */
 export function buildPickupMesh(track, q, parent) {
@@ -79,15 +96,17 @@ export function animatePickupMeshes(meshes, collected, dt, seconds, songBeat = 0
     if (got) continue;
     if (q.kind === 'orb') { group.rotation.y += dt * 3; group.position.y = baseY + Math.sin(seconds * 3 + q.id) * 0.3; }
     else if (q.kind === 'portal') animatePortal(group, baseY, seconds, q.id);
-    else if (q.kind === 'tap' || q.kind === 'note') pulseOnBeat(group, q, baseY, songBeat, seconds);
+    else if (PULSING.has(q.kind)) pulseOnBeat(group, q, baseY, songBeat, seconds);
     else if (q.kind === 'pint') { group.rotation.y += dt * 2.2; group.position.y = baseY + Math.sin(seconds * 2.5 + q.id) * 0.35; }
     else group.children[0].material.color.setHex(Math.floor(seconds * 6) & 1 ? HEX.wallPad : HEX.wallPadAlt);
   }
 }
 
-/** Taps and notes swell as the song reaches their beat and bob until then. */
+const PULSING = new Set(['tap', 'note', 'hat', 'sub']);
+
+/** Rhythm pickups swell as the song reaches their beat and bob until then. */
 function pulseOnBeat(group, q, baseY, songBeat, seconds) {
   const near = Math.exp(-Math.abs(songBeat - q.beat) * 3);
   group.scale.setScalar(1 + 0.45 * near);
-  if (q.kind === 'note') { group.rotation.y += 0.05; group.position.y = baseY + Math.sin(seconds * 3 + q.id) * 0.25; }
+  if (q.kind !== 'tap') { group.rotation.y += 0.05; group.position.y = baseY + Math.sin(seconds * 3 + q.id) * 0.25; }
 }

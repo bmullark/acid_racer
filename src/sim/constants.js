@@ -44,3 +44,7 @@ export const PORTAL_REACH_X = 1.7;    // portals are small: you have to aim at t
 // ---- rhythm layer (taps on the snare, notes on the melody)
 export const TAP_BOOST = 0.4;         // boost a tap gives (full boost is 1)
 export const NOTE_BOOST = 0.5;
+export const HAT_BOOST = 0.3;         // green hat orbs: small, frequent
+export const SUB_BOOST = 0.65;        // orange bass orbs: big and rare
+export const SUB_CHARGE = 0.5;        // weapon charge a bass orb adds (a pint adds 1)
+export const MAX_BOOST = 1.3;         // a character who is good at an orb can push boost past full

@@ -27,7 +27,7 @@ export function barActivity(events, totalBeats) {
 const MIN_ROLE_EVENTS = 16;        // a role with fewer hits than this is not part of the arrangement's energy
 const LOW = 0.4;                    // a bar below this fraction of the song's loud level is "low"
 
-/** @returns {{ drops: number[], breaks: {start:number,end:number}[], builds: {start:number,end:number}[], outroStart: number, introEnd: number, activity: object, energy: Float32Array }} */
+/** @returns {{ drops: number[], bassEntries: number[], breaks: {start:number,end:number}[], builds: {start:number,end:number}[], outroStart: number, introEnd: number, activity: object, energy: Float32Array }} */
 export function findSections(events, totalBeats) {
   const activity = barActivity(events, totalBeats);
   const bars = activity.kick.length;
@@ -49,6 +49,12 @@ export function findSections(events, totalBeats) {
     if (silent >= MIN_BREAK_BARS) { breaks.push({ start: (b - silent) * BAR, end: b * BAR }); drops.push(b * BAR); }
     silent = 0;
   }
+  // where the bass comes in after at least two bars without it: the road answers with a sharp corner
+  const bassEntries = [];
+  let bassSilent = 99;
+  for (let b = 0; b < bars; b++) {
+    if (activity.bass[b] >= 0.4) { if (bassSilent >= 2 && b * BAR >= 16) bassEntries.push(b * BAR); bassSilent = 0; } else bassSilent++;
+  }
   const builds = drops.filter((d) => d >= BUILD_BEATS * 2).map((d) => ({ start: d - BUILD_BEATS, end: d }));
-  return { drops, breaks, builds, activity, energy, introEnd: firstLoud * BAR, outroStart: (lastLoud + 1) * BAR };
+  return { drops, breaks, builds, bassEntries, activity, energy, introEnd: firstLoud * BAR, outroStart: (lastLoud + 1) * BAR };
 }

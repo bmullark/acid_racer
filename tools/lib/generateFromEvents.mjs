@@ -5,7 +5,7 @@ import { findSections, BAR } from './sections.mjs';
  * Build a track from a song's own instrument events, so the road follows the arrangement:
  *   - the intro drifts in an echo, builds before each drop are risers (hype zone),
  *     breakdowns (kick drops out) are tunnels, the outro an echo;
- *   - each drop gets a booster (or a jump that lands on it);
+ *   - each drop gets a booster (or a jump that lands on it); where the bass comes in, a sharp 90 degree corner starts;
  *   - in a drop the dominant instrument chooses the shape: bass -> long banked sweeps and
  *     wall rides, hats -> zig-zag corner pairs, percussion -> gauntlets, steeps and a loop;
  *   - the last stretch before the song winds down is a wormhole and a jump finish.
@@ -55,7 +55,8 @@ function build(events, totalBeats, seed) {
   const end = Math.floor(totalBeats / 2) * 2;
   const lastKickBeat = S.outroStart;
   if (lastKickBeat - WORM_BEATS - 8 > S.introEnd + 64) S.worm = { start: lastKickBeat - 8 - WORM_BEATS, end: lastKickBeat - 8 };
-  const landmarks = [...S.drops, ...(S.worm ? [S.worm.start, S.worm.end] : [])].sort((a, b) => a - b);
+  const corners = S.bassEntries.filter((b) => !S.drops.includes(b) && !(S.worm && b >= S.worm.start - 8 && b < S.worm.end + 8) && b < end - 16);
+  const landmarks = [...S.drops, ...corners, ...(S.worm ? [S.worm.start, S.worm.end] : [])].sort((a, b) => a - b);
 
   const out = [];
   let beat = 0, heading = 0, sinceJump = JUMP_COOLDOWN, sinceLoop = LOOP_COOLDOWN;
@@ -71,6 +72,10 @@ function build(events, totalBeats, seed) {
     if (S.worm && beat === S.worm.end - 0 && left >= 8) { push('jump'); sinceJump = 0; continue; }       // jump finish out of the tube
     if (nextDrop !== undefined && nextDrop - beat === 4 && nextDrop > S.introEnd && sinceJump >= JUMP_COOLDOWN && left >= 12) {
       push('jump'); sinceJump = 0; continue;                                                                // lands on the drop
+    }
+    if (corners.includes(beat) && left >= 12 && Math.abs(heading) <= MAX_HEADING) {
+      push(heading > 0 ? 'right90' : heading < 0 ? 'left90' : (rnd() < 0.5 ? 'left90' : 'right90'));      // the bass arrives: turn hard
+      continue;
     }
     if (S.drops.includes(beat) && !(out.length && out[out.length - 1].type === 'jump')) { push('booster'); continue; }   // the drop's own boost
 

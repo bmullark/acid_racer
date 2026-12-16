@@ -7,7 +7,7 @@ export function fireWeapon(race) {
   const { weapons, player, ships, track, audio, hud, camera, effects } = race;
   const def = weapons.def;
   if (!weapons.canFire(player)) {
-    if (!player.finished && player.charge < def.cost) hud.flash(`${def.cost - player.charge} MORE 🍺 TO FIRE`, 0.9);
+    if (!player.finished && player.charge < def.cost) hud.flash(`${Math.ceil(def.cost - player.charge)} MORE 🍺 TO FIRE`, 0.9);
     return;
   }
   const victims = weapons.fire(player, ships);

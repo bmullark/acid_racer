@@ -45,10 +45,9 @@ export function bindProjectControls(app) {
     $('btn-rez').textContent = `${RESOLUTIONS[resolution]}p`;
   };
 
-  $('btn-race').onclick = () => app.setMode('race');
-  $('btn-retry').onclick = () => app.race.start();
-  $('btn-back').onclick = () => app.setMode('build');
+  $('btn-race').onclick = () => app.raceBuilderTrack();
+  $('btn-menu').onclick = () => app.setMode('menu');
   window.addEventListener('keydown', (e) => {
-    if (app.mode === 'build' && e.key === 'Enter' && e.target.tagName !== 'INPUT') app.setMode('race');
+    if (app.mode === 'build' && e.key === 'Enter' && e.target.tagName !== 'INPUT') app.raceBuilderTrack();
   });
 }

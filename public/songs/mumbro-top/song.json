@@ -9,6 +9,9 @@
   "boost": "boost.wav"
  },
  "events": "events.json",
+ "theme": {
+  "preset": "mono"
+ },
  "cues": [],
  "layout": [
   {
@@ -352,11 +355,15 @@
    "zone": "none"
   },
   {
-   "type": "wallride",
+   "type": "left90",
    "zone": "none"
   },
   {
-   "type": "wallride",
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
    "zone": "none"
   },
   {
@@ -368,7 +375,15 @@
    "zone": "none"
   },
   {
-   "type": "sweepL",
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {
@@ -380,35 +395,35 @@
    "zone": "worm"
   },
   {
-   "type": "right45",
-   "zone": "worm"
-  },
-  {
-   "type": "left45",
-   "zone": "worm"
-  },
-  {
-   "type": "right45",
-   "zone": "worm"
-  },
-  {
-   "type": "left45",
-   "zone": "worm"
-  },
-  {
-   "type": "right45",
-   "zone": "worm"
-  },
-  {
-   "type": "left45",
-   "zone": "worm"
-  },
-  {
    "type": "straight",
    "zone": "worm"
   },
   {
    "type": "straight",
+   "zone": "worm"
+  },
+  {
+   "type": "right45",
+   "zone": "worm"
+  },
+  {
+   "type": "left45",
+   "zone": "worm"
+  },
+  {
+   "type": "right45",
+   "zone": "worm"
+  },
+  {
+   "type": "left45",
+   "zone": "worm"
+  },
+  {
+   "type": "right45",
+   "zone": "worm"
+  },
+  {
+   "type": "left45",
    "zone": "worm"
   },
   {

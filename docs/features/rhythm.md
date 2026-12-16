@@ -4,15 +4,19 @@ A track can be *played by its own song*. For songs imported with their instrumen
 
 ## What you see and hit
 
-| Instrument | Becomes | What it does |
-|---|---|---|
-| **Snare** (or the kick, if the song has no real snare) | **Tap**: a magenta hex pad on the road, alternating left and right lanes, one every two beats at most | Collect it for a small boost, a soft tick, and a streak. Miss one and the streak resets |
-| **Synth / melody** | **Note**: a green gem floating in a lane that follows the melody's pitch (high notes on the right) | Collect it for a boost and a soft pluck *at that note's pitch*, so your path plays along |
-| **Hats** (or percussion) | **Posts** beside the road, alternating sides | Flash on every hit |
-| **Bass** | **Pillars** beside the road, taller for lower notes | Surge on every bass note |
-| **Kick** | **Bands** across the road surface | Flare on every kick |
+Each element of the song has its own colour and job, like the lanes of a rhythm game. Not every hit gets an object: they are spaced out so there is room to play.
 
-The HUD's **BEAT** box shows your current tap streak and `hits/total`.
+| Element | Becomes | What it does |
+|---|---|---|
+| **Hats** (or percussion) | **Green orbs** on the off-beat "and", at most one a beat, weaving left-right-left (a shuffle) | Small boost, a tiny tick. In a **slalom phrase** (one phrase in five, after the intro) a red **cone** sits in the opposite lane of each orb, so the orbs make you weave around the cones |
+| **Snare** (or the kick, if the song has no real snare) | **Tap**: a magenta pad in alternating lanes, one every two beats at most | Small boost and a streak. Every eleventh snare is a **hurdle** instead: a low bar across the road. Hop it on the backbeat; run into it and you crash |
+| **Synth / melody** | **Note**: a blue gem in a lane that follows the melody's pitch (high notes on the right) | Boost and a soft pluck *at that note's pitch* |
+| **Bass** | **Sub orb**: a big orange orb down the middle, at most every four beats | A big boost; also charges the weapon by half a pint, so songs with no pints still arm it |
+| Hats / bass / kick | Posts, pillars and road bands (scenery) | Flash and surge on every hit |
+
+Hurdles and cones are **only for the player** (the AI drives through them): they are the dance, not a hazard. The HUD's **BEAT** box shows your streak of taps and green orbs.
+
+Which racer gets the most from which orb is in [Menu, characters, leagues and challenges](menu-and-leagues.md).
 
 ## Why a perfect run feels like tapping
 
@@ -24,6 +28,7 @@ The scenery (posts, pillars, bands) glows to the song clock, so the whole road p
 
 Boosts used to be a harsh noise sweep. Now:
 
+* Boosts used to cut across the song, because there are many of them. Now the sample plays at about a fifth of its old level, **at most once every two beats**, lands on the **next beat**, is cut to a beat and a half, and the mix's "thinning" on a boost is mostly gone (a 110 Hz lift instead of 380). The rhythmic feedback comes from the orbs' own tiny sounds instead.
 * If the song has a `boost` sample, that plays instead: a slice of the artist's own sound (for example a reversed vocal chop, a pad swell or a guitar note), loudness-normalised and low-passed at import, with a soft attack, a long fade and a gentle low-pass in the game, through the effects bus so it shares the music's echo.
 * It is **quantised to the song's next 16th note** (unless you are within 40 ms after one), so it lands in the groove instead of fighting it.
 * Without a sample it is a quiet sine swell with a breath of filtered noise.

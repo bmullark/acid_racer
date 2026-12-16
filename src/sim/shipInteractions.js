@@ -1,4 +1,8 @@
-import { OBSTACLE_HEIGHT, PORTAL_REACH_X, TAP_BOOST, NOTE_BOOST } from './constants.js';
+import { OBSTACLE_HEIGHT, PORTAL_REACH_X, TAP_BOOST, NOTE_BOOST, HAT_BOOST, SUB_BOOST, SUB_CHARGE, MAX_BOOST } from './constants.js';
+import { orbPower } from './characters.js';
+
+/** What each kind of boost pickup is worth at full strength (characters scale it, see characters.js). */
+const ORB_BOOST = { orb: 0.6, wallpad: 1, tap: TAP_BOOST, note: NOTE_BOOST, hat: HAT_BOOST, sub: SUB_BOOST };
 
 /** Things a ship can touch on the track: obstacles (crash) and pickups (boost). */
 
@@ -6,10 +10,10 @@ import { OBSTACLE_HEIGHT, PORTAL_REACH_X, TAP_BOOST, NOTE_BOOST } from './consta
 export function hitObstacles(ship, S, track, events) {
   if (ship.invuln > 0 || !track.obstacles.length) return;
   for (const o of track.obstaclesNear(ship.s - 4, ship.s + 4)) {
-    if (o.hitT > 0) continue;
-    const close = Math.abs(o.s - ship.s) < 2.6 && Math.abs(o.x - ship.x) < 3.1;
-    if (close && ship.y - track.height(S, o.x) < OBSTACLE_HEIGHT) {
-      o.hitT = 4;
+    if (o.hitT > 0 || (o.playerOnly && !ship.isPlayer)) continue;
+    const close = Math.abs(o.s - ship.s) < (o.depth ?? 2.6) && Math.abs(o.x - ship.x) < (o.reach ?? 3.1);
+    if (close && ship.y - track.height(S, o.x) < (o.height ?? OBSTACLE_HEIGHT)) {
+      o.hitT = o.dynamic ? 1e9 : 4;                      // a rhythm obstacle is hit once and gone
       ship.crash(0.45, events, 'obstacle');
       ship.vx = (ship.x >= o.x ? 1 : -1) * 9;
       return;
@@ -29,12 +33,16 @@ export function collectPickups(ship, S, track, events) {
     if (Math.abs(q.s - ship.s) > 2.6 || Math.abs(q.x - ship.x) > (q.kind === 'portal' ? PORTAL_REACH_X : 2.7)) continue;
     if (Math.abs(ship.y - (track.height(S, q.x) + q.h)) > 3) continue;
     ship.got.add(q.id);
-    if (q.kind === 'orb') ship.boostEnv = Math.max(ship.boostEnv, 0.6);
-    else if (q.kind === 'wallpad') ship.boostEnv = 1;
-    else if (q.kind === 'pint') { ship.pintHold = 1; ship.boostEnv = 1; ship.pintCue = q.cue; ship.charge++; }
-    else if (q.kind === 'portal') ship.enterPortal();
-    else if (q.kind === 'tap') ship.boostEnv = Math.max(ship.boostEnv, TAP_BOOST);
-    else if (q.kind === 'note') ship.boostEnv = Math.max(ship.boostEnv, NOTE_BOOST);
+    const base = ORB_BOOST[q.kind];
+    if (base !== undefined) {
+      ship.boostEnv = Math.max(ship.boostEnv, Math.min(MAX_BOOST, base * orbPower(ship.stats, q.kind)));
+      if (q.kind === 'sub') ship.charge += SUB_CHARGE;       // songs without pints still charge the weapon, from the bass
+    }
+    else if (q.kind === 'pint') {
+      const power = orbPower(ship.stats, 'pint');
+      ship.pintHold = 1; ship.boostEnv = Math.min(MAX_BOOST, power); ship.pintCue = q.cue;
+      ship.charge += power >= 1.5 ? 2 : 1;                  // a pint-lover's tank fills twice as fast
+    } else if (q.kind === 'portal') ship.enterPortal();
     events.push({ type: 'pickup', kind: q.kind, pickup: q });
   }
 }

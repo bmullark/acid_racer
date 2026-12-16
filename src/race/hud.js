@@ -33,7 +33,7 @@ export class Hud {
     $('hud-speed').textContent = String(Math.round(player.vs * tempoScale * 7)).padStart(3, '0');
     $('hud-pos').textContent = `${position}/${ships.length}`;
     $('hud-time').textContent = formatRaceTime(finished ? player.finishTime : time);
-    $('hud-boost-fill').style.width = `${Math.round(player.boostEnv * 100)}%`;
+    $('hud-boost-fill').style.width = `${Math.round(Math.min(1, player.boostEnv) * 100)}%`;
     setHidden($('hud-pints-box'), !pints.total);
     $('hud-pints').textContent = `${pints.count}/${pints.total}`;
     this.updateProgress(ships, track, player);
@@ -50,7 +50,7 @@ export class Hud {
 
   /** Pint pips toward the weapon: ● held, ○ still needed. */
   updateWeapon(def, player) {
-    const held = Math.min(player.charge, def.cost);
+    const held = Math.min(Math.floor(player.charge), def.cost);
     const ready = player.charge >= def.cost;
     $('hud-weapon-name').textContent = ready ? `${def.name}  [F]` : def.name;
     $('hud-weapon').textContent = '●'.repeat(held) + '○'.repeat(def.cost - held);

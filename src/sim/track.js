@@ -226,6 +226,16 @@ export class Track {
     return [a, b];
   }
 
+  /** Add an obstacle while racing (rhythm hurdles and slalom cones). Keeps `obstacles` sorted by s. */
+  addObstacle(obstacle) {
+    obstacle.piece = this.pieceIndexAt(obstacle.s);
+    obstacle.hitT = 0;
+    let i = this.obstacles.length;
+    while (i > 0 && this.obstacles[i - 1].s > obstacle.s) i--;
+    this.obstacles.splice(i, 0, obstacle);
+    return obstacle;
+  }
+
   /** Add a pickup while racing (the rhythm layer spawns them ahead of the player). Keeps `pickups` sorted by s. */
   addPickup(pickup) {
     pickup.id = this.nextPickupId++;

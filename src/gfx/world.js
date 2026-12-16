@@ -7,7 +7,7 @@ import { WarpTunnel } from './warpTunnel.js';
 import { Sky } from './sky.js';
 import { buildPieceGeometry } from './trackMesh.js';
 import { buildDecoration } from './decoration.js';
-import { buildObstacleMeshes, updateObstacleMeshes } from './obstacleMeshes.js';
+import { buildObstacleMeshes, buildObstacleMesh, updateObstacleMeshes, pruneObstacles } from './obstacleMeshes.js';
 import { buildPickupMeshes, buildPickupMesh, animatePickupMeshes } from './pickupMeshes.js';
 import { RhythmScenery } from './rhythmScenery.js';
 import { buildGates } from './gates.js';
@@ -52,7 +52,6 @@ export class World {
 
     this.cursor = this.buildCursor();
     this.pieceMeshes = [];
-    this.obstacleMeshes = [];
     this.pickupMeshes = [];
     this.ships = [];
     this.selected = -1;
@@ -115,7 +114,6 @@ export class World {
       if (m.material && m.material !== this.wormholeMaterial) m.material.dispose?.();
     }
     this.pieceMeshes = [];
-    this.obstacleMeshes = [];
     this.pickupMeshes = [];
     this.scenery.clear();
   }
@@ -133,17 +131,21 @@ export class World {
     }
     const decoration = buildDecoration(track);
     this.trackGroup.add(decoration, buildGround(track));
-    this.obstacleMeshes = buildObstacleMeshes(track, this.trackGroup);
+    buildObstacleMeshes(track, this.trackGroup);
     this.pickupMeshes = buildPickupMeshes(track, this.trackGroup);
     buildWormholes(track, this.wormholeMaterial, this.trackGroup);
     buildGates(track, this.trackGroup);
   }
+
+  /** Add an obstacle that appeared mid-race (a rhythm hurdle or cone), already inserted into the track. */
+  addObstacleMesh(obstacle) { buildObstacleMesh(this.track, obstacle, this.trackGroup); }
 
   /** Add a pickup that appeared mid-race (rhythm taps and notes). */
   addPickupMesh(pickup) { this.pickupMeshes.push(buildPickupMesh(this.track, pickup, this.trackGroup)); }
 
   /** Drop the meshes of spawned pickups the player has left behind. */
   prunePickups(playerS) {
+    pruneObstacles(this.track, this.trackGroup, playerS);
     this.pickupMeshes = this.pickupMeshes.filter((m) => {
       if (!m.pickup.dynamic || m.pickup.s > playerS - 14) return true;
       this.trackGroup.remove(m.group);
@@ -173,8 +175,8 @@ export class World {
   }
 
   // ------------------------------------------------------------------ ships
-  makeShip(color, accent = 0xffffff) {
-    const mesh = createShipMesh(color, accent);
+  makeShip(color, accent = 0xffffff, look = {}) {
+    const mesh = createShipMesh(color, accent, look);
     this.scene.add(mesh.group, mesh.shadow);
     this.ships.push(mesh);
     return mesh;
@@ -193,7 +195,7 @@ export class World {
     const seconds = performance.now() / 1000;
     const pulse = Math.exp(-beatPhase * 5);
     this.pulsePieces(pulse, seconds);
-    updateObstacleMeshes(this.track, this.obstacleMeshes, dt);
+    updateObstacleMeshes(this.track, dt);
     animatePickupMeshes(this.pickupMeshes, this.collected, dt, seconds, this.songBeat);
     animateWormhole(this.wormholeMaterial, seconds, pulse);
     this.particles.update(dt);

@@ -25,6 +25,7 @@ npm run import-song -- \
 | `--name` | Display name |
 | `--cue kind=clipName` | Every **audio clip named `clipName`** becomes a cue `{ beat, kind }`. Repeatable |
 | `--samples-dir` | Where to find the cue samples (default: the folder above the project) |
+| `--theme preset` | The world (`acid`, `ice`, `inferno`, `toxic`, `mono`) the song races in; the menu shows it on the track card |
 | `--role "Track name=role"` | Fix a track whose role the rules misread (`kick`, `snare`, `hat`, `perc`, `bass`, `synth`, `vocal`). `"Kit name:13=hat"` fixes one drum pad. Repeatable |
 | `--boost-sample file` | Slice the race's **boost sound** from one of your samples. `--boost-start s` (or `auto` for the loudest stretch) and `--boost-len s` (default 1.5) |
 | `--bpm`, `--beats` | Override the tempo or length if the project or bounce misleads |

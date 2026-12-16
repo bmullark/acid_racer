@@ -7,6 +7,14 @@
   --line: #5b2ad0;
   --boost-edge: #ff9a00;
 
+  /* ---- the song element each orb follows */
+  --orb-hat: #39ff88;
+  --orb-tap: #ff2bd6;
+  --orb-note: #4fa8ff;
+  --orb-sub: #ff8a00;
+  --orb-pint: #ffd23a;
+  --orb-orb: #00f0ff;
+
   /* ---- surfaces */
   --bg: #0d0620;
   --ink: #14002b;            /* page background and text on bright buttons */

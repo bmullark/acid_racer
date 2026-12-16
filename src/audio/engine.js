@@ -27,7 +27,7 @@ export class AudioEngine {
     this.playing = false;
     this.listeners = new Set();
     this.mix = new ReactiveMix();
-    this.sfx = new SoundEffects(() => this.ctx, () => this.graph, this.mix.params, { samples: () => this.samples, grid: () => this.secondsToGrid() });
+    this.sfx = new SoundEffects(() => this.ctx, () => this.graph, this.mix.params, { samples: () => this.samples, grid: (beats) => this.secondsToGrid(beats), clock: () => ({ beat: this.playing ? this.songBeat() : null, beatSeconds: this.beatDur }) });
   }
 
   /** Current smoothed mix parameters (also handy in the console). */

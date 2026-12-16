@@ -23,8 +23,8 @@ export function resolveLanding(ship, events) {
     const remainder = ((ship.spin % TAU) + TAU) % TAU;
     const aligned = remainder < 1 || remainder > TAU - 1;
     if (aligned && ship.spin >= 5) {
-      ship.boostEnv = 1;
-      ship.trickScore += Math.round(ship.spin / TAU) * 500;
+      ship.boostEnv = Math.min(1.3, ship.stats.trick > 1 ? 1 + 0.15 * (ship.stats.trick - 1) : 1);      // showoffs get a bigger kick
+      ship.trickScore += Math.round((ship.spin / TAU) * 500 * ship.stats.trick);
       events.push({ type: 'trick', spins: Math.round(ship.spin / TAU) });
     } else {
       ship.crash(0.7, events, 'botched');

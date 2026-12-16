@@ -9,6 +9,9 @@
   "boost": "boost.wav"
  },
  "events": "events.json",
+ "theme": {
+  "preset": "toxic"
+ },
  "cues": [],
  "layout": [
   {

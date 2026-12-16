@@ -28,3 +28,7 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [020](020-events-from-ableton.md) | Instrument events come from every track of the .als, classified by role | Accepted |
 | [021](021-generated-layouts.md) | Tracks for the catalogue are generated from the arrangement, hand-built only where it matters | Accepted |
 | [022](022-soft-boost-sample.md) | The boost is a soft slice of the artist's own sample, on the beat grid | Accepted |
+| [023](023-menu-and-courses.md) | A menu, and races run on Courses rather than on the builder's project | Accepted |
+| [024](024-characters-as-data.md) | Racers are data: stats and per-orb affinities | Accepted |
+| [025](025-element-orbs.md) | Each instrument gets its own orb, hurdle or cone, spaced out and tied to the song | Accepted |
+| [026](026-challenge-links.md) | A challenge link carries a track and a time to beat; live rooms wait for a server | Accepted (live racing not built) |

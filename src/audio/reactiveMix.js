@@ -59,7 +59,7 @@ export class ReactiveMix {
   updateHighpass(dt, s) {
     const p = this.params;
     let target = 25;
-    if (s.boost > 0.6) target += 380 * ((s.boost - 0.6) / 0.4) ** 2;
+    if (s.boost > 0.6) target += 110 * ((s.boost - 0.6) / 0.4) ** 2;      // a hint of lift, not a thinning
     target += 180 * p.tension;
     if (s.zone === 'hype') target += 1800 * s.zoneT ** 2.5;
     p.hp = Math.exp(smooth(Math.log(p.hp), Math.log(target), dt, target < p.hp ? 0.2 : 0.06));
@@ -67,7 +67,7 @@ export class ReactiveMix {
 
   updateEchoAndLevel(dt, s) {
     const p = this.params;
-    let echo = 0.08 + s.boost * 0.2 + s.crash * 0.3;
+    let echo = 0.08 + s.boost * 0.12 + s.crash * 0.3;
     if (s.zone === 'echo') echo = 0.62;
     if (s.zone === 'worm') echo = 0.5;
     p.echo = smooth(p.echo, echo, dt, 0.15);

@@ -1,26 +1,44 @@
 [
  {
   "id": "john-b-keane",
-  "name": "John B Keane"
+  "name": "John B Keane",
+  "bpm": 129.998,
+  "beats": 724,
+  "theme": "acid"
  },
  {
   "id": "oro-mo-bhadin",
-  "name": "Oro Mo Bhadin"
+  "name": "Oro Mo Bhadin",
+  "bpm": 132.0249,
+  "beats": 839,
+  "theme": "inferno"
  },
  {
   "id": "yu-ming-lush",
-  "name": "Yu Ming Lush"
+  "name": "Yu Ming Lush",
+  "bpm": 131.9588,
+  "beats": 848,
+  "theme": "ice"
  },
  {
   "id": "well-below-remix",
-  "name": "Well Below Remix"
+  "name": "Well Below Remix",
+  "bpm": 130.0061,
+  "beats": 424,
+  "theme": "toxic"
  },
  {
   "id": "mumbro-top",
-  "name": "Mumbro Top"
+  "name": "Mumbro Top",
+  "bpm": 131.997,
+  "beats": 448,
+  "theme": "mono"
  },
  {
   "id": "drowsie-maggie",
-  "name": "Drowsie Maggie"
+  "name": "Drowsie Maggie",
+  "bpm": 131.9975,
+  "beats": 866,
+  "theme": "acid"
  }
 ]

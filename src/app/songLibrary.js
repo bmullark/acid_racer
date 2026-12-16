@@ -19,6 +19,28 @@ export async function initSongLibrary(app) {
   select.onchange = () => { if (select.value) loadLibrarySong(app, select.value); };
 }
 
+export const libraryEntries = () => library;
+
+/**
+ * Fetch a library song and make it the one the audio engine holds: the mix, its cue samples
+ * (drink, boost ...) and its instrument events. Touches nothing but the audio engine, so the menu
+ * can race a library song without disturbing the track being built.
+ * @returns {Promise<{entry: object, meta: object, events: object|null}|null>}
+ */
+export async function loadSongAssets(app, id) {
+  const entry = library.find((e) => e.id === id);
+  if (!entry) return null;
+  const { audio } = app;
+  const base = `songs/${entry.id}/`;
+  const meta = await fetchJson(base + 'song.json');
+  const bytes = await fetchBytes(base + meta.audio);
+  const events = meta.events ? await fetchJson(base + meta.events) : null;
+  audio.clearSamples();
+  await audio.loadArrayBuffer(bytes, meta.name || entry.name, { bpm: meta.bpm, offset: meta.offset || 0, cues: meta.cues || [], id: entry.id });
+  for (const [kind, file] of Object.entries(meta.samples || {})) await audio.addSample(kind, await fetchBytes(base + file));
+  return { entry, meta, events };
+}
+
 /**
  * Load a library song: audio, cue samples and cues. The first time a song is
  * chosen its hand-built (or generated) layout replaces the current track;
@@ -27,19 +49,15 @@ export async function initSongLibrary(app) {
 export async function loadLibrarySong(app, id, { applyLayout = true } = {}) {
   const entry = library.find((e) => e.id === id);
   if (!entry) return false;
-  const { audio, project } = app;
+  const { project } = app;
   toast(`LOADING ${entry.name.toUpperCase()}…`, 15000);
   try {
-    const base = `songs/${entry.id}/`;
-    const meta = await fetchJson(base + 'song.json');
-    const bytes = await fetchBytes(base + meta.audio);
     const firstTime = project.songId !== entry.id;
+    const { meta, events } = await loadSongAssets(app, id);
     project.cues = meta.cues || [];
-    project.events = meta.events ? await fetchJson(base + meta.events) : null;
-    audio.clearSamples();
+    project.events = events;
     project.bpmOverride = null;
-    await audio.loadArrayBuffer(bytes, meta.name || entry.name, { bpm: meta.bpm, offset: meta.offset || 0, cues: meta.cues || [], id: entry.id });
-    for (const [kind, file] of Object.entries(meta.samples || {})) await audio.addSample(kind, await fetchBytes(base + file));
+    if (meta.theme && applyLayout && firstTime) project.theme = { preset: meta.theme.preset, custom: meta.theme.custom || {} };
 
     project.songId = entry.id;
     project.songName = meta.name || entry.name;

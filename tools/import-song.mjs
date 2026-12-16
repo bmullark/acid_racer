@@ -16,6 +16,7 @@
  * - measures how late the mp3 starts the beat grid (encoder padding) and any tempo drift, stores `offset` and a
  *   corrected `bpm` (--keep-bpm to leave the tempo alone, --offset to force a value)
  * - --boost-sample file [--boost-start s --boost-len s]: slices the race's boost sound from one of your samples
+ * - --theme preset: the world's look for this song in the menu and race (see src/gfx/themes.js)
  * - --role "Track name=kick|snare|hat|perc|bass|synth|vocal" fixes a track the rules misread (repeatable)
  * - uses tools/layouts/<id>.mjs as the track if it exists; otherwise builds one from the events (or, with no
  *   events, from clip density)
@@ -38,7 +39,7 @@ import { measureTiming } from './lib/align.mjs';
 import { exportBoostSample } from './lib/sample.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: import-song.mjs --als <set.als> --audio <mix.mp3|wav> --id <slug> [--name "Title"] [--cue kind=clipName ...] [--role "track=role" ...] [--boost-sample file] [--samples-dir dir] [--bpm n] [--beats n] [--offset s] [--keep-bpm]';
+const USAGE = 'usage: import-song.mjs --als <set.als> --audio <mix.mp3|wav> --id <slug> [--name "Title"] [--cue kind=clipName ...] [--role "track=role" ...] [--boost-sample file] [--samples-dir dir] [--bpm n] [--beats n] [--offset s] [--keep-bpm] [--theme acid|ice|inferno|toxic|mono]';
 const AUDIO_EXTENSIONS = ['.wav', '.mp3', '.aif', '.aiff', '.ogg', '.flac'];
 
 function parseArgs(argv) {
@@ -68,11 +69,11 @@ function copySamples(wanted, samplesDir, outDir) {
 }
 
 /** Add (or replace) this song in public/songs/index.json. */
-function updateIndex(id, name) {
+function updateIndex(id, name, extra = {}) {
   const file = path.join(ROOT, 'public', 'songs', 'index.json');
   let index = [];
   try { index = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* first song */ }
-  fs.writeFileSync(file, JSON.stringify(index.filter((e) => e.id !== id).concat({ id, name }), null, 1));
+  fs.writeFileSync(file, JSON.stringify(index.filter((e) => e.id !== id).concat({ id, name, ...extra }), null, 1));
 }
 
 const args = parseArgs(process.argv);
@@ -132,6 +133,6 @@ if (fs.existsSync(handmade)) {
 }
 
 const name = args.name || args.id;
-fs.writeFileSync(path.join(outDir, 'song.json'), JSON.stringify({ id: args.id, name, audio: audioFile, bpm: songBpm, offset, beats: songBeats, samples, events: 'events.json', cues, layout }, null, 1));
-updateIndex(args.id, name);
+fs.writeFileSync(path.join(outDir, 'song.json'), JSON.stringify({ id: args.id, name, audio: audioFile, bpm: songBpm, offset, beats: songBeats, samples, events: 'events.json', ...(args.theme ? { theme: { preset: args.theme } } : {}), cues, layout }, null, 1));
+updateIndex(args.id, name, { bpm: songBpm, beats: Math.round(songBeats), ...(args.theme ? { theme: args.theme } : {}) });      // what the menu shows on a track card
 console.log('wrote', path.relative(ROOT, outDir));

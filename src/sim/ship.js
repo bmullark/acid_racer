@@ -3,6 +3,7 @@ import { PIECES } from './pieces.js';
 import { updateSpin, resolveLanding } from './tricks.js';
 import { hitObstacles, collectPickups } from './shipInteractions.js';
 import { loopAngle } from './loop.js';
+import { statsFor } from './characters.js';
 import { clamp } from '../util/math.js';
 
 /**
@@ -21,6 +22,8 @@ export class Ship {
     this.collectsPints = !!opts.isPlayer;
     this.color = opts.color ?? 0xffffff;
     this.skill = opts.skill ?? 1;
+    this.character = opts.character ?? null;
+    this.stats = opts.stats ?? statsFor(opts.character);
     this.reset(0, 0);
   }
 
@@ -34,7 +37,7 @@ export class Ship {
     this.spin = 0;
     this.padCool = 0; this.bumpCool = 0; this.invuln = 0; this.hopCool = 0;
     this.pintHold = 0; this.pintCue = null;
-    this.charge = 0;                              // pints held for the weapon
+    this.charge = this.stats ? this.stats.startCharge : 0;       // pints held for the weapon
     this.fireCool = 0;
     this.slowMul = 1; this.slowT = 0;             // set by weapons
     this.warp = 0;                                // seconds of portal warp left (fast and invincible)
@@ -74,18 +77,18 @@ export class Ship {
 
   // ------------------------------------------------------------------ motion
   driveForward(dt, input, S) {
-    const boostMul = 1 + 0.6 * this.boostEnv + (this.warp > 0 ? WARP_BOOST : 0);
-    let target = V0 * input.speedMul * boostMul * (1 - clamp(S.slope, -0.5, 0.5) * 0.5) * this.slowMul;
+    const boostMul = 1 + 0.6 * this.boostEnv * this.stats.boost + (this.warp > 0 ? WARP_BOOST : 0);
+    let target = V0 * input.speedMul * boostMul * (1 - clamp(S.slope, -0.5, 0.5) * 0.5) * this.slowMul * this.stats.speed;
     if (this.finished) target = V0 * 0.3;
     // the launch ramp is a strip nobody gets stuck short of the gap on
     const onRamp = (S.ramp || S.loop) && this.grounded && !this.finished;
     if (onRamp) target = Math.max(target, V0 * LOOP_MIN_SPEED);
-    const response = onRamp ? 5 : this.grounded ? 1.6 : 0.12;
+    const response = (onRamp ? 5 : this.grounded ? 1.6 : 0.12) * this.stats.accel;
     this.vs += (target - this.vs) * Math.min(1, response * dt);
   }
 
   driveSideways(dt, input, S, track) {
-    let ax = input.steer * (this.grounded ? 48 : 16);
+    let ax = input.steer * (this.grounded ? 48 : 16) * this.stats.handling;
     if (this.grounded) ax += -GRAVITY * track.dhdx(S, this.x) * 0.9 + S.curv * this.vs * this.vs * 0.55;
     this.vx += ax * dt;
     this.vx -= this.vx * (this.grounded ? 3 : 0.6) * Math.min(1, dt);

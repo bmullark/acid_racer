@@ -36,7 +36,7 @@ Unknown piece types are dropped when a `Track` is built. Songs themselves are ne
 `public/songs/index.json`:
 
 ```json
-[ { "id": "john-b-keane", "name": "John B Keane" } ]
+[ { "id": "john-b-keane", "name": "John B Keane", "bpm": 129.998, "beats": 724, "theme": "acid" } ]
 ```
 
 `public/songs/<id>/song.json` (written by `tools/import-song.mjs`):
@@ -61,6 +61,7 @@ Unknown piece types are dropped when a `Track` is built. Songs themselves are ne
 | `audio`, `samples` | Files in the same folder. **Gitignored** (`*.mp3`, `*.wav`, ...). Re-run the importer on a new machine |
 | `bpm`, `offset` | Authoritative; tempo detection is skipped for library songs. Measured by the importer against the mix (`offset` = seconds before beat 0; `bpm` slightly corrected for drift) |
 | `samples.boost` | Optional. The race's boost sound; without it a soft synth swell plays |
+| `theme` | Optional `{ "preset": "inferno" }`: the world this song races in. The index repeats `bpm`, `beats` and `theme` for the menu's track cards |
 | `events` | Optional. File of instrument events (below); without it there is no rhythm layer |
 | `beats` | Length of the exported mix in beats; the track layout sums to `round(beats)` |
 | `cues[].kind` | `drink` places a pint; `moderation` ends the pint boost. Other kinds are stored and ignored |
@@ -82,3 +83,8 @@ Times are integers in units of `tick` beats (a 16th note). `bass` and `synth` en
 ## Share code
 
 `#race=<code>` in a URL carries a whole race: pieces, world, weapon, name and song id, packed into a few hundred bytes of URL-safe base64 (`src/share/trackCodec.js`, 170 pieces is under 600 characters). The byte layout is documented at the top of that file. **The order of `PIECES`, `ZONES`, `ITEMS`, `THEMES` and `WEAPONS` is part of the format**, so only ever append to those tables (`test/share.test.mjs` pins them). The code names a song by id but never contains audio. See [Online architecture](online.md).
+
+
+## Challenge link
+
+`#join=<code>`: URL-safe base64 of `{ "v": 1, "song": "<library id>" | "race": "<share code>", "host": "<name>", "char": "<character id>", "time": <ms> }` (`src/share/challenge.js`). `host` is cleaned to 24 safe characters on decode; `time` and `char` are optional. It never contains audio. See [Menu, characters, leagues, challenges](../features/menu-and-leagues.md).

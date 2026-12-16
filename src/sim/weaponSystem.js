@@ -22,12 +22,12 @@ export class WeaponSystem {
     shooter.fireCool = 0.5;
     const victims = [];
     if (d.effect === 'drop') {
-      this.hazards.push({ s: shooter.s - 4, x: shooter.x, radius: d.radius, age: 0, owner: shooter });
+      this.hazards.push({ s: shooter.s - 4, x: shooter.x, radius: d.radius, age: 0, owner: shooter, power: shooter.stats.weapon });
       return victims;
     }
     for (const ship of ships) {
       if (ship === shooter || ship.finished || !this.reaches(d, shooter, ship)) continue;
-      ship.applySlow(d.slow, d.seconds);
+      ship.applySlow(d.slow, d.seconds * shooter.stats.weapon);
       victims.push(ship);
     }
     return victims;
@@ -48,7 +48,7 @@ export class WeaponSystem {
       for (const ship of ships) {
         if (h.dead || ship.finished || (ship === h.owner && h.age < SLICK_ARM_TIME)) continue;
         if (Math.abs(ship.s - h.s) < h.radius && Math.abs(ship.x - h.x) < h.radius && ship.grounded) {
-          ship.applySlow(this.def.slow, this.def.seconds);
+          ship.applySlow(this.def.slow, this.def.seconds * (h.power ?? 1));
           ship.vx += (ship.x >= h.x ? 1 : -1) * 8;        // a little skid
           h.dead = true;
           caught.push({ ship, hazard: h });

@@ -5,24 +5,24 @@ T="$HOME/Documents/tunes"
 imp() { node tools/import-song.mjs "$@" | grep -E "tempo|length|beat grid|built|hand-built|wrote|!"; echo; }
 
 # John B Keane keeps its hand-built layout and the drink / moderation cues
-imp --als "$T/John_B_Keane Project/Acid_1.als" --audio "$T/ah sure another john b keane.mp3" --id john-b-keane --name "John B Keane" \
+imp --als "$T/John_B_Keane Project/Acid_1.als" --audio "$T/ah sure another john b keane.mp3" --theme acid --id john-b-keane --name "John B Keane" \
   --cue drink=johnbkeandrink --cue moderation=johnbkeaninmoderation \
   --boost-sample "$T/moderation lushly.wav" --boost-start auto --boost-len 1.8
 
-imp --als "$T/oro_mo_bhadin Project/oro_mo_bhadin.als" --audio "$T/oro_mo_bhadin Project/oro_mo_bhadin.mp3" --id oro-mo-bhadin --name "Oro Mo Bhadin" \
+imp --als "$T/oro_mo_bhadin Project/oro_mo_bhadin.als" --audio "$T/oro_mo_bhadin Project/oro_mo_bhadin.mp3" --theme inferno --id oro-mo-bhadin --name "Oro Mo Bhadin" \
   --boost-sample "$T/oro_mo_bhadin Project/Samples/Processed/Reverse/05_chop_005_t021.20_132 [2026-05-29 211410] R.aif" --boost-start 1.6 --boost-len 1.8
 
-imp --als "$T/Yu Ming Lush Project/Yu Ming Lush.als" --audio "$T/Yu Ming Lush.mp3" --id yu-ming-lush --name "Yu Ming Lush" \
+imp --als "$T/Yu Ming Lush Project/Yu Ming Lush.als" --audio "$T/Yu Ming Lush.mp3" --theme ice --id yu-ming-lush --name "Yu Ming Lush" \
   --boost-sample "$T/lush_wavetable.wav" --boost-start 0.4 --boost-len 1.6
 
-imp --als "$T/well below remix Project/well below remix.als" --audio "$T/well below remix.mp3" --id well-below-remix --name "Well Below Remix" \
+imp --als "$T/well below remix Project/well below remix.als" --audio "$T/well below remix.mp3" --theme toxic --id well-below-remix --name "Well Below Remix" \
   --boost-sample "$T/well_below the valley vocals.wav" --boost-start auto --boost-len 1.8
 
-imp --als "$T/mumbro Project/mumbro_top.als" --audio "$T/mumbro_top.mp3" --id mumbro-top --name "Mumbro Top" \
+imp --als "$T/mumbro Project/mumbro_top.als" --audio "$T/mumbro_top.mp3" --theme mono --id mumbro-top --name "Mumbro Top" \
   --role "Bass 04=bass" --role "agusmumbrotop=vocal" --role "sliocht=vocal" --role "Agogo=perc" \
   --boost-sample "$T/banshee_selection.wav" --boost-start auto --boost-len 1.8
 
 # Unfinished: the newest .als (11 Nov) has no bounce yet, so this uses the latest one (6 Nov). Re-bounce, then re-run.
-imp --als "$T/303_play Project/drowsie_maggie.als" --audio "$T/oro_mo_bhadin Project/drowsey_maggie_structure_2.mp3" --id drowsie-maggie --name "Drowsie Maggie" \
+imp --als "$T/303_play Project/drowsie_maggie.als" --audio "$T/oro_mo_bhadin Project/drowsey_maggie_structure_2.mp3" --theme acid --id drowsie-maggie --name "Drowsie Maggie" \
   --role "td-3=synth" --role "303 -recorded=bass" \
   --boost-sample "$T/303_play/recording-16-07-2026,-18-40-39_(Guitar)_htdemucs_6s.wav" --boost-start auto --boost-len 1.8

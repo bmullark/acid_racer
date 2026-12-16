@@ -3,18 +3,18 @@ import { HEX } from './palette.js';
 import { clamp } from '../util/math.js';
 
 /** A low-poly craft: arrow body, two wings, tail fins and an exhaust flame, plus a blob shadow. */
-export function createShipMesh(color, accent = 0xffffff) {
+export function createShipMesh(color, accent = 0xffffff, look = {}) {
   const group = new THREE.Group();
   const body = new THREE.Mesh(
     new THREE.ConeGeometry(1.1, 4.2, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4),
     new THREE.MeshLambertMaterial({ color, flatShading: true }));
-  body.scale.set(1.15, 0.45, 1);
+  body.scale.set(1.15 * (look.width ?? 1), 0.45, look.length ?? 1);
   group.add(body);
 
   const accentMaterial = new THREE.MeshLambertMaterial({ color: accent, flatShading: true });
   for (const side of [-1, 1]) {
     const wing = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 1.5), accentMaterial);
-    wing.position.set(side * 1.35, -0.1, 0.8);
+    wing.position.set(side * 1.35 * (look.width ?? 1), -0.1, 0.8);
     wing.rotation.set(0, side * -0.45, side * 0.1);
     const fin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.7, 0.9), accentMaterial);
     fin.position.set(side * 0.95, 0.35, 1.4);
