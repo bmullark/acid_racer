@@ -34,3 +34,12 @@ The test deployment (https://acidracer.mullark.ie, behind basic auth) serves the
 ## Files
 
 `src/net/` (protocol.js, clockSync.js, snapshotBuffer.js, netClient.js, session.js, serverUrl.js) · `src/race/onlineRace.js` · `src/ui/menu/onlineScreens.js` · `server/room.js` (the rules) · `server/wsServer.mjs` (the sockets).
+
+## Lobby chat
+
+A chat box sits under the racer list while a room is in the lobby (and after a race, before the rematch). It is text only.
+
+* Protocol: client `chat { text }`, server `chat { messages: [{ id, name, text, at }] }`. A joiner first receives the recent history as one message with several lines.
+* Rules live in the pure `Room.chat`: control characters removed, spaces collapsed, 200 characters at most, one line per 0.6 s per player, only players in the room, 40 lines of history. Lines are kept in memory only and vanish with the room.
+* UI: `ui/menu/chatPanel.js`. The lobby is redrawn on every room change, so the panel is built once per session and its element moved into each new lobby, which keeps your half-typed line and focus. Text is inserted with `textContent`, never HTML. Typing in the box does not trigger game hotkeys.
+* Not done: chat during the race itself, names or colours per message, moderation or muting.

@@ -11,6 +11,7 @@
  *   state  { s, x, y, vs, vx, vy, pitch, heading, roll, spin, boost, drift }   my ship, ~20 times a second
  *   fire   { weapon }                         I fired my weapon (victims apply it to themselves)
  *   finish { ms }                             I crossed the line
+ *   chat   { text }                           say something to the room
  *   ping   { c }                              clock sync
  *   leave  {}
  *
@@ -21,6 +22,7 @@
  *   fire    { from, weapon, s, x }
  *   finish  { id, ms }
  *   results { order: [{ id, ms }] }
+ *   chat    { messages: [{ id, name, text, at }] }   new line(s); a joiner first gets the recent history
  *   pong    { c, t }
  *   error   { message }
  */
@@ -31,6 +33,9 @@ export const SNAPSHOT_HZ = 20;
 export const STATE_MIN_INTERVAL_MS = 30;    // a client may not send state faster than this
 export const FINISH_GRACE_MS = 30000;       // results are called this long after the first finisher
 export const MAX_MESSAGE_BYTES = 4096;
+export const MAX_CHAT_LENGTH = 200;         // characters per chat line
+export const CHAT_MIN_INTERVAL_MS = 600;    // a player may not chat faster than this
+export const CHAT_HISTORY = 40;             // lines kept for people who join later
 export const MAX_SPEED = 95;                // units per second a ship can plausibly cover (cruise is 20; a stacked boost about 60)
 export const MIN_RACE_MS = 15000;           // no finish counts if it is faster than this
 export const FIRE_COOLDOWN_MS = 400;
@@ -58,3 +63,6 @@ export function cleanState(raw) {
 
 /** A short, safe display name. */
 export const cleanPlayerName = (name) => String(name ?? '').replace(/[^\p{L}\p{N} _.'&!-]/gu, '').trim().slice(0, 18) || 'RACER';
+
+/** A chat line with control characters removed, trimmed and cut to length ('' if nothing is left). */
+export const cleanChatText = (text) => String(text ?? '').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_CHAT_LENGTH);

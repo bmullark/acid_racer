@@ -9,6 +9,7 @@ import { trackScreen } from './trackScreen.js';
 import { characterScreen } from './characterScreen.js';
 import { standingsScreen } from './standingsScreen.js';
 import { onlineScreen, joinScreen, lobbyScreen } from './onlineScreens.js';
+import { ChatPanel } from './chatPanel.js';
 import { OnlineSession } from '../../net/session.js';
 import { raceServerUrl } from '../../net/serverUrl.js';
 import { getPlayerName } from './playerName.js';
@@ -97,10 +98,11 @@ export class Menu {
     try { await session.open(raceServerUrl()); }
     catch (e) { toast('COULD NOT REACH THE RACE SERVER (start it with: npm run server)', 5000); return; }
     this.online = session;
+    this.chat = new ChatPanel(session);
     session.on('room', (m) => this.onRoom(m));
     session.on('start', () => this.onOnlineStart());
     session.on('error', (m) => toast(m.message.toUpperCase(), 4000));
-    session.on('closed', () => { if (this.online === session) { this.online = null; toast('DISCONNECTED FROM THE ROOM', 4000); if (this.app.mode !== 'build') this.open('main'); } });
+    session.on('closed', () => { if (this.online === session) { this.online = null; this.chat?.dispose(); this.chat = null; toast('DISCONNECTED FROM THE ROOM', 4000); if (this.app.mode !== 'build') this.open('main'); } });
     const name = getPlayerName() || 'RACER';
     if (this.pick.online === 'create') session.create({ name, character, course: this.courseSpec(this.pick.course) });
     else session.join({ room: this.pick.roomCode, name, character });
@@ -131,6 +133,8 @@ export class Menu {
   leaveRoom() {
     this.online?.leave();
     this.online = null;
+    this.chat?.dispose();
+    this.chat = null;
     this.open('main');
   }
 
