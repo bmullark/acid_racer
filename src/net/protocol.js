@@ -3,7 +3,8 @@
  * type `t`. See docs/architecture/online.md for the model.
  *
  * client -> server
- *   create { name, character, course }       open a room (course: { songId } or { race: <share code> })
+ *   create { name, character, course }       open a private room (course: { songId } or { race: <share code> })
+ *   quick  { name, character, songs }        public lobby: join an open public room, or open one (songs: library ids the room may pick from)
  *   join   { room, name, character }         enter a room
  *   ready  { ready }                          my song is loaded / not
  *   course { course }                         host changes the track
@@ -16,14 +17,14 @@
  *   leave  {}
  *
  * server -> client
- *   room    { code, you, hostId, course, phase, players: [{ id, name, character, ready, finished, ms, spectator }] }
+ *   room    { code, you, hostId, course, phase, public, startsAt, players: [{ id, name, character, ready, finished, ms, spectator }] }
  *           (someone who joins after the lobby is a spectator until the next lobby, when they become a racer)
  *   start   { startAt, slots: { id: [s, x] } }       startAt is server time (ms); a spectator who joins mid-race is sent it too
  *   snap    { now, players: [{ id, at, s, x, y, vs, vx, vy, pitch, heading, roll, spin, boost, drift }] }
  *   fire    { from, weapon, s, x }
  *   finish  { id, ms }
  *   results { order: [{ id, ms }] }
- *   chat    { messages: [{ id, name, text, at }] }   new line(s); a joiner first gets the recent history
+ *   chat    { messages: [{ id, name, text, at }] }   new line(s); a joiner first gets the recent history (private rooms only: a public lobby has no chat)
  *   pong    { c, t }
  *   error   { message }
  */
@@ -36,6 +37,9 @@ export const STATE_MIN_INTERVAL_MS = 30;    // a client may not send state faste
 export const FINISH_GRACE_MS = 30000;       // results are called this long after the first finisher
 export const MAX_MESSAGE_BYTES = 4096;
 export const MAX_CHAT_LENGTH = 200;         // characters per chat line
+export const PUBLIC_START_DELAY_MS = 8000; // a public lobby starts this long after two racers are ready (nobody is host)
+export const PUBLIC_REMATCH_MS = 20000;     // a public room returns to its lobby, on a new track, this long after the results
+export const MAX_QUICK_SONGS = 50;          // library ids a 'quick' request may offer
 export const CHAT_MIN_INTERVAL_MS = 600;    // a player may not chat faster than this
 export const CHAT_HISTORY = 40;             // lines kept for people who join later
 export const MAX_SPEED = 95;                // units per second a ship can plausibly cover (cruise is 20; a stacked boost about 60)

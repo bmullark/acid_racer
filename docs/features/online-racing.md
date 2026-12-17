@@ -35,7 +35,18 @@ The test deployment (https://acidracer.mullark.ie, behind basic auth) serves the
 
 `src/net/` (protocol.js, clockSync.js, snapshotBuffer.js, netClient.js, session.js, serverUrl.js) · `src/race/onlineRace.js` · `src/ui/menu/onlineScreens.js` · `server/room.js` (the rules) · `server/wsServer.mjs` (the sockets).
 
-## Lobby chat
+## Public lobby
+
+**PUBLIC LOBBY (ONLINE)** on the main menu matches strangers. Pick a racer; the client sends `quick` with the library song ids it has, and the server (`server/matchmaking.js`) puts you in the **fullest open public lobby** that races one of those tracks, or opens a new public room on a random one.
+
+* **Nobody is host.** The lobby starts itself `PUBLIC_START_DELAY_MS` (8 s) after two racers are ready; the lobby shows "RACE STARTS IN n". If a racer is still loading when it ends, they watch that race instead of holding it up.
+* After the results (`PUBLIC_REMATCH_MS`, 20 s) the room returns to its lobby on a **different track** from its pool, and everyone loads it.
+* Someone arriving mid-race joins a different lobby (only lobbies in the lobby phase are matched), or a new one.
+* **No chat, no invite link**, and the host-only start, track change and rematch are refused. The room's `public` flag and `startsAt` ride on the `room` message.
+
+Open item: public rooms trust names and times like private ones; with strangers a report/mute or name filter will matter before a public release.
+
+## Lobby chat (private rooms)
 
 A chat box sits under the racer list while a room is in the lobby (and after a race, before the rematch). It is text only.
 

@@ -2,6 +2,10 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Public lobby  (branch `feat/public-lobby`)
+
+* **PUBLIC LOBBY (ONLINE)** on the main menu: pick a racer and the server puts you in an open public room with strangers (the fullest open lobby that races a track you have), or opens a new one on a random track. Nobody is host: the race starts 8 s after two racers are ready, anyone still loading watches instead of holding it up, and after the results the room goes back to its lobby on a different track. **No chat** and no invite link in a public lobby. See [features/online-racing.md](features/online-racing.md).
+
 ## Spectators and a boost fix  (branch `feature/spectate-and-boost-fix`)
 
 * **Joining a room mid-race** no longer fails: you arrive as a spectator, in the lobby, and choose **WATCH THE RACE** (the camera follows a racer, ◀ ▶ or the arrow keys switch, the song joins at the right point) or wait. At the rematch spectators become racers. Spectators never gate the start, the finish or the results ([features/online-racing.md](features/online-racing.md)).

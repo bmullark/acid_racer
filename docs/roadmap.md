@@ -48,7 +48,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 
 ## Later (needs design)
 
-* **Hosted deployment** of the race server (Cloudflare Durable Objects adapter for `Room`), **replays and verified times** (online stage 3), reconnecting, spectators, matchmaking, ship collisions online.
+* **Hosted deployment** of the race server (Cloudflare Durable Objects adapter for `Room`), **replays and verified times** (online stage 3), reconnecting, ship collisions online, skill-based matchmaking and a name filter / reporting for the public lobby.
 * **Tap grades**: a hit button with Perfect / Good timing against the beat, scored per song.
 * **Key-aware boost**: pitch the boost sample to the song's key from the melody events.
 * **Generated-track tuning from data**: use the events' density to size pieces (more hats -> tighter corners), place pints and cues for any song, detect chorus vs verse by repetition.

@@ -33,6 +33,8 @@ export class OnlineSession {
   get players() { return this.room?.players ?? []; }
   /** Joined after the lobby closed: watching until the next one. */
   get isSpectator() { return !!this.players.find((p) => p.id === this.you)?.spectator; }
+  /** A public lobby: it starts itself and has no host's controls and no chat. */
+  get isPublic() { return !!this.room?.public; }
   get phase() { return this.room?.phase ?? 'lobby'; }
   playerName(id) { return this.players.find((p) => p.id === id)?.name ?? 'RACER'; }
   serverNow() { return this.net.serverNow(); }
@@ -60,6 +62,8 @@ export class OnlineSession {
   // ------------------------------------------------------------------ actions
   async open(url) { await this.net.connect(url); }
   create({ name, character, course }) { this.net.send({ t: 'create', name, character, course }); }
+  /** The public lobby: the server finds (or opens) a public room; `songs` are the library ids this player can race. */
+  quick({ name, character, songs }) { this.net.send({ t: 'quick', name, character, songs }); }
   join({ room, name, character }) { this.net.send({ t: 'join', room, name, character }); }
   setReady(ready) { this.net.send({ t: 'ready', ready }); }
   setCourse(course) { this.net.send({ t: 'course', course }); }

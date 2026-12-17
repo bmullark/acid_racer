@@ -51,7 +51,7 @@ Determinism rules to keep: no `Math.random` or wall-clock in `src/sim/`, no depe
 
 ### 4. Live multiplayer (implemented: basic)
 
-**Built:** rooms of up to 8 (`server/room.js`, `server/wsServer.mjs`), the protocol (`src/net/protocol.js`), clock sync, snapshot interpolation, lobby UI, shared countdown, relayed weapons (victim-authoritative), finish times and results, rematch. **Not built:** a Durable Object adapter, accounts, spectators, reconnection, ship-ship collisions, replay-verified results, matchmaking. The notes below are the original design; where they say "will" they are now mostly done.
+**Built:** rooms of up to 8 (`server/room.js`, `server/wsServer.mjs`), the protocol (`src/net/protocol.js`), clock sync, snapshot interpolation, lobby UI, shared countdown, relayed weapons (victim-authoritative), finish times and results, rematch. **Not built:** a Durable Object adapter, accounts, spectators, reconnection, ship-ship collisions, replay-verified results. The public lobby (quick match, no chat) is built: `server/matchmaking.js`, `Room` with `isPublic`. The notes below are the original design; where they say "will" they are now mostly done.
 
 
 Rooms of up to 8 on **WebSocket** via Cloudflare Durable Objects (one object per room; it is also where a server-side authoritative clock lives). WebRTC data channels are an alternative if a relay is undesirable.

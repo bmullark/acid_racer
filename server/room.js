@@ -1,6 +1,7 @@
 import {
   MAX_PLAYERS, MAX_SPECTATORS, COUNTDOWN_MS, FINISH_GRACE_MS, STATE_MIN_INTERVAL_MS, MAX_SPEED, MIN_RACE_MS, FIRE_COOLDOWN_MS,
   GRID_SLOTS, cleanState, cleanPlayerName, cleanChatText, CHAT_MIN_INTERVAL_MS, CHAT_HISTORY,
+  PUBLIC_START_DELAY_MS, PUBLIC_REMATCH_MS,
 } from '../src/net/protocol.js';
 import { CHARACTER_IDS } from '../src/sim/characters.js';
 import { WEAPON_IDS } from '../src/sim/weapons.js';
@@ -14,12 +15,24 @@ import { WEAPON_IDS } from '../src/sim/weapons.js';
  * finish times. The room trusts nobody's position blindly: states are clamped, rate-limited and speed-checked.
  *
  * phase: 'lobby' -> 'countdown' -> 'racing' -> 'done'
+ *
+ * A *public* room (the quick-match lobby) has no host's controls: it starts by itself once two racers are
+ * ready, picks its own track from `pool`, goes back to the lobby on a fresh track after each race, and has no chat.
  */
 export class Room {
-  /** @param {string} code  @param {{ send: (id: string, message: object) => void }} io */
-  constructor(code, { send }) {
+  /**
+   * @param {string} code
+   * @param {{ send: (id: string, message: object) => void, isPublic?: boolean, pool?: { songId: string }[], random?: () => number }} io
+   */
+  constructor(code, { send, isPublic = false, pool = [], random = Math.random }) {
     this.code = code;
     this.send = send;
+    this.isPublic = isPublic;
+    this.pool = pool;                   // public rooms: the courses they may pick from
+    this.random = random;
+    this.autoStartAt = 0;               // public rooms: server ms the lobby will start itself (0 = not counting)
+    this.doneAt = 0;                    // public rooms: when the results were called
+    this.lastTick = 0;                  // the time of the latest tick (public rooms)
     this.players = new Map();           // id -> { id, name, character, ready, state, stateAt, lastFire, finished, ms }
     this.hostId = null;
     this.course = null;
@@ -40,7 +53,7 @@ export class Room {
 
   roomMessage(forId) {
     return {
-      t: 'room', code: this.code, you: forId, hostId: this.hostId, course: this.course, phase: this.phase,
+      t: 'room', code: this.code, you: forId, hostId: this.hostId, course: this.course, phase: this.phase, public: this.isPublic, startsAt: this.autoStartAt,
       players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, character: p.character, ready: p.ready, finished: p.finished, ms: p.ms, spectator: !!p.spectator })),
     };
   }
@@ -78,7 +91,7 @@ export class Room {
   }
 
   setCourse(id, course) {
-    if (id !== this.hostId || this.phase !== 'lobby' || !validCourse(course)) return;
+    if (this.isPublic || id !== this.hostId || this.phase !== 'lobby' || !validCourse(course)) return;
     this.course = course;
     for (const p of this.players.values()) p.ready = false;          // everyone has to load the new track
     this.announce();
@@ -86,7 +99,13 @@ export class Room {
 
   /** Host starts the countdown. Needs two players, a course, and everyone ready. */
   start(id, now) {
+    if (this.isPublic) return { ok: false, error: 'a public lobby starts by itself' };
     if (id !== this.hostId || this.phase !== 'lobby') return { ok: false, error: 'only the host can start from the lobby' };
+    return this.begin(now);
+  }
+
+  /** The checks and the countdown, shared by the host's start and a public lobby's own. */
+  begin(now) {
     if (this.racers.length < 2) return { ok: false, error: 'a head-to-head needs at least two racers' };
     if (!this.course) return { ok: false, error: 'pick a track first' };
     if (this.racers.some((p) => !p.ready)) return { ok: false, error: 'waiting for everyone to load the track' };
@@ -105,7 +124,7 @@ export class Room {
   chat(id, text, now) {
     const p = this.players.get(id);
     const clean = cleanChatText(text);
-    if (!p || !clean || now - p.lastChat < CHAT_MIN_INTERVAL_MS) return false;
+    if (!p || this.isPublic || !clean || now - p.lastChat < CHAT_MIN_INTERVAL_MS) return false;
     p.lastChat = now;
     const line = { id, name: p.name, text: clean, at: now };
     this.chatLog.push(line);
@@ -155,6 +174,7 @@ export class Room {
 
   /** Move the phases along. Call a few times a second. */
   tick(now) {
+    if (this.isPublic) this.tickPublic(now);
     if (this.phase === 'countdown' && now >= this.startAt) { this.phase = 'racing'; this.announce(); }
     if (this.phase === 'racing' && this.firstFinishAt && now - this.firstFinishAt > FINISH_GRACE_MS) this.endRace();
   }
@@ -168,6 +188,7 @@ export class Room {
   endRace() {
     if (this.phase === 'done') return;
     this.phase = 'done';
+    this.doneAt = this.lastTick;
     const all = this.racers;
     const order = [...all.filter((p) => p.finished).sort((a, b) => a.ms - b.ms), ...all.filter((p) => !p.finished).sort((a, b) => (b.state?.s ?? 0) - (a.state?.s ?? 0))]
       .map((p) => ({ id: p.id, ms: p.ms }));
@@ -175,10 +196,44 @@ export class Room {
     this.announce();
   }
 
-  /** Back to the lobby for another race (host only). */
+  // ------------------------------------------------------------------ public lobbies
+  /**
+   * A public room runs itself. In the lobby: two ready racers start a countdown; when it ends, the ready racers
+   * race and anyone still loading watches (one slow loader never holds a stranger's race up). After the results:
+   * back to the lobby on a new track.
+   */
+  tickPublic(now) {
+    this.lastTick = now;
+    if (this.phase === 'lobby') {
+      const ready = this.racers.filter((p) => p.ready).length >= 2 && !!this.course;
+      if (ready && !this.autoStartAt) { this.autoStartAt = now + PUBLIC_START_DELAY_MS; this.announce(); }
+      else if (!ready && this.autoStartAt) { this.autoStartAt = 0; this.announce(); }
+      else if (ready && now >= this.autoStartAt) {
+        for (const p of this.racers) if (!p.ready) p.spectator = true;
+        this.autoStartAt = 0;
+        this.begin(now);
+      }
+    } else if (this.phase === 'done' && this.doneAt && now - this.doneAt >= PUBLIC_REMATCH_MS) {
+      this.course = this.nextCourse();
+      this.reset();
+    }
+  }
+
+  /** A track from the pool, not the one just raced when there is a choice. */
+  nextCourse() {
+    const others = this.pool.filter((c) => c.songId !== this.course?.songId);
+    const from = others.length ? others : this.pool;
+    return from.length ? from[Math.floor(this.random() * from.length) % from.length] : this.course;
+  }
+
+  /** Back to the lobby for another race (host only; a public room does it by itself). */
   rematch(id) {
-    if (id !== this.hostId || this.phase !== 'done') return;
-    this.phase = 'lobby'; this.firstFinishAt = 0; this.startAt = 0; this.lastStart = null;
+    if (this.isPublic || id !== this.hostId || this.phase !== 'done') return;
+    this.reset();
+  }
+
+  reset() {
+    this.phase = 'lobby'; this.doneAt = 0; this.autoStartAt = 0; this.firstFinishAt = 0; this.startAt = 0; this.lastStart = null;
     for (const p of this.players.values()) Object.assign(p, { spectator: false, ready: false, state: null, stateAt: 0, finished: false, ms: null });
     this.announce();
   }

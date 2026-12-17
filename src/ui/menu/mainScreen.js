@@ -23,6 +23,7 @@ export function mainScreen(menu) {
   }
   items.push(
     menu.button('RACE', () => menu.show('tracks'), 'go big'),
+    menu.button('PUBLIC LOBBY (ONLINE)', () => menu.startQuick(), 'big'),
     menu.button('RACE A FRIEND (ONLINE)', () => menu.show('online'), 'big'),
     menu.button('BUILD TRACK', () => app.setMode('build'), 'big'));
   const fullscreen = fullscreenButton();

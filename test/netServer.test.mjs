@@ -107,3 +107,24 @@ test('chat travels over the real socket to both players', async () => {
     await net.until(() => a.find('chat')[0]);
   } finally { net.close(); }
 });
+
+test('strangers who ask for a quick match land in the same public lobby; a later one with no common track gets a lobby of their own', async () => {
+  const net = await setup();
+  try {
+    const a = await net.connect(), b = await net.connect(), c = await net.connect();
+    a.send({ t: 'quick', name: 'A', character: 'viper', songs: ['one', 'two'] });
+    const first = await net.until(() => a.find('room')[0]);
+    assert.equal(first.public, true);
+    b.send({ t: 'quick', name: 'B', character: 'paddy', songs: ['one', 'two'] });
+    await net.until(() => b.find('room').pop()?.players.length === 2);
+    assert.equal(b.find('room').pop().code, first.code);
+    c.send({ t: 'quick', name: 'C', character: 'paddy', songs: ['other'] });
+    const third = await net.until(() => c.find('room')[0]);
+    assert.notEqual(third.code, first.code);
+    assert.deepEqual(third.course, { songId: 'other' });
+    a.send({ t: 'chat', text: 'hi' });
+    await new Promise((r) => setTimeout(r, 100));
+    assert.equal(b.find('chat').length, 0, 'no chat in a public lobby');
+    c.send({ t: 'leave' });
+  } finally { net.close(); }
+});

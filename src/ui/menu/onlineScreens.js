@@ -47,13 +47,14 @@ export function lobbyScreen(menu) {
   const underway = room.phase === 'countdown' || room.phase === 'racing';
   const rows = racers.map((p) => {
     const c = CHARACTERS[p.character];
-    const status = p.id === room.hostId ? (p.ready ? 'HOST · READY' : 'HOST · LOADING') : p.ready ? 'READY' : 'LOADING…';
+    const status = room.public ? (p.ready ? 'READY' : 'LOADING…') : p.id === room.hostId ? (p.ready ? 'HOST · READY' : 'HOST · LOADING') : p.ready ? 'READY' : 'LOADING…';
     return el('tr', { class: p.id === room.you ? 'me' : '' },
       el('td', {}, p.name), el('td', {}, c ? c.name : ''), el('td', {}, room.phase === 'done' && p.finished ? `${(p.ms / 1000).toFixed(2)}s` : status));
   });
   const everyoneReady = racers.length >= 2 && racers.every((p) => p.ready);
   const link = roomLink(window.location, room.code);
   const actions = [];
+  if (room.public) return publicLobby(menu, { room, racers, watchers, rows, spectating, underway, course });
   if (spectating && underway) actions.push(menu.button(course ? 'WATCH THE RACE ▶' : 'LOADING THE TRACK…', () => menu.watchRace(), course ? 'go big' : 'big dim'));
   if (spectating) actions.push(el('div', { class: 'blurb' }, underway ? 'A race is on. Watch it live, or wait here: you will join the next one.' : room.phase === 'done' ? 'The race is over. You will join the next one when the host starts a rematch.' : 'You will race in the next lobby.'));
   else if (room.phase === 'done') actions.push(session.isHost ? menu.button('REMATCH ▶', () => session.rematch(), 'go big') : el('div', { class: 'blurb' }, 'Waiting for the host to start a rematch…'));
@@ -70,4 +71,32 @@ export function lobbyScreen(menu) {
     el('table', {}, el('thead', {}, el('tr', {}, ...['RACER', 'CHARACTER', 'STATUS'].map((h) => el('th', {}, h)))), el('tbody', {}, ...rows)),
     el('div', { class: 'menu-row' }, ...actions),
     menu.chat ? menu.chat.mount() : null);
+}
+
+/**
+ * The public lobby: strangers matched by the server. Nobody is host: the race starts by itself a few seconds
+ * after two racers are ready, and the room returns here on a new track after the results. No invite link, no chat.
+ */
+function publicLobby(menu, { room, racers, watchers, rows, spectating, underway, course }) {
+  const session = menu.online;
+  const note = el('div', { class: 'blurb' });
+  const describe = () => {
+    if (spectating) return underway ? 'A race is on. Watch it live, or wait here: you join the next one.' : 'You race in the next lobby.';
+    if (room.phase === 'done') return 'Race over. The next track loads in a moment…';
+    if (underway) return 'Get ready…';
+    if (!room.startsAt) return racers.length < 2 ? 'WAITING FOR MORE RACERS…' : 'WAITING FOR EVERYONE TO LOAD…';
+    return `RACE STARTS IN ${Math.max(0, Math.ceil((room.startsAt - session.serverNow()) / 1000))}`;
+  };
+  const refresh = () => { note.textContent = describe(); if (!note.isConnected && timer) clearInterval(timer); };
+  const timer = room.startsAt ? setInterval(refresh, 250) : null;
+  refresh();
+  const actions = [note];
+  if (spectating && underway) actions.push(menu.button(course ? 'WATCH THE RACE ▶' : 'LOADING THE TRACK…', () => menu.watchRace(), course ? 'go big' : 'big dim'));
+  actions.push(menu.button('LEAVE LOBBY', () => menu.leaveRoom()));
+  return el('div', { class: 'menu-screen lobby' },
+    el('h2', {}, 'PUBLIC LOBBY'),
+    el('div', { class: 'lobby-track' }, course ? `TRACK · ${course.name}` : 'LOADING TRACK…'),
+    watchers.length ? el('div', { class: 'lobby-watchers' }, `WATCHING: ${watchers.map((p) => p.name).join(', ')}`) : null,
+    el('table', {}, el('thead', {}, el('tr', {}, ...['RACER', 'CHARACTER', 'STATUS'].map((h) => el('th', {}, h)))), el('tbody', {}, ...rows)),
+    el('div', { class: 'menu-row' }, ...actions));
 }
