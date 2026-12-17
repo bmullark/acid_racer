@@ -236,11 +236,19 @@
    "zone": "none"
   },
   {
-   "type": "right90",
+   "type": "sharpR",
    "zone": "none"
   },
   {
-   "type": "left90",
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {
@@ -296,11 +304,19 @@
    "zone": "hype"
   },
   {
-   "type": "left90",
+   "type": "sharpL",
    "zone": "none"
   },
   {
-   "type": "right90",
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {
@@ -352,7 +368,7 @@
    "zone": "none"
   },
   {
-   "type": "left90",
+   "type": "sharpL",
    "zone": "none"
   },
   {
@@ -360,7 +376,15 @@
    "zone": "none"
   },
   {
-   "type": "right90",
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {
@@ -424,23 +448,23 @@
    "zone": "tunnel"
   },
   {
-   "type": "right90",
+   "type": "sharpR",
    "zone": "tunnel"
   },
   {
-   "type": "left90",
+   "type": "short",
    "zone": "tunnel"
   },
   {
-   "type": "straight",
-   "zone": "echo"
+   "type": "sharpL",
+   "zone": "tunnel"
   },
   {
-   "type": "hillup",
-   "zone": "echo"
+   "type": "short",
+   "zone": "tunnel"
   },
   {
-   "type": "hilldown",
+   "type": "leap",
    "zone": "echo"
   },
   {
@@ -480,11 +504,19 @@
    "zone": "none"
   },
   {
-   "type": "left90",
+   "type": "sharpL",
    "zone": "none"
   },
   {
-   "type": "right90",
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {
@@ -676,11 +708,19 @@
    "zone": "none"
   },
   {
-   "type": "right90",
+   "type": "sharpR",
    "zone": "none"
   },
   {
-   "type": "left90",
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {
@@ -708,11 +748,19 @@
    "zone": "none"
   },
   {
-   "type": "right90",
+   "type": "sharpR",
    "zone": "none"
   },
   {
-   "type": "right90",
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {

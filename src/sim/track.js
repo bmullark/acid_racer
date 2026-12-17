@@ -1,4 +1,4 @@
-import { STEP, RUNOFF_LEN, BASE_HALF_WIDTH, WALL_EXTRA_WIDTH, CORNER_WALL, BANK_GAIN, BANK_MAX, HOVER } from './constants.js';
+import { STEP, RUNOFF_LEN, JUMP, BASE_HALF_WIDTH, WALL_EXTRA_WIDTH, CORNER_WALL, BANK_GAIN, BANK_MAX, HOVER } from './constants.js';
 import { PIECES } from './pieces.js';
 import { ZONE_IDS } from './zones.js';
 import { wallHeight, wallSlope } from './crossSection.js';
@@ -7,9 +7,6 @@ import { markLoop } from './loop.js';
 import { pumpSlope, pumpZone } from './pump.js';
 import { clamp, smoothstep01, boxBlur } from '../util/math.js';
 
-// Jump piece layout (units from the piece start): launch ramp, then the gap, then a long landing.
-const JUMP_RAMP_END = 24;
-const JUMP_GAP_END = 48;
 
 /**
  * A track is a chain of pieces sampled every STEP units. Ships live in track
@@ -76,7 +73,7 @@ export class Track {
       for (let k = 0; k < count; k++) {
         const i = first + k;
         const u = k * STEP;
-        const slope = d.kind === 'pump' ? pumpSlope(u + STEP / 2) : d.kind === 'jump' ? this.jumpSlope(i, u) : rise ? (rise / d.len) * 6 * ((k + 0.5) / count) * (1 - (k + 0.5) / count) : 0;
+        const slope = d.kind === 'pump' ? pumpSlope(u + STEP / 2) : d.kind === 'jump' ? this.jumpSlope(i, u, d.jump || JUMP) : rise ? (rise / d.len) * 6 * ((k + 0.5) / count) * (1 - (k + 0.5) / count) : 0;
         raw.slope[i] = slope;
         sum += slope * STEP;
         raw.curv[i] = (d.turn || 0) / d.len;
@@ -103,10 +100,11 @@ export class Track {
   }
 
   /** Slope of a jump piece at distance u: ramp up, short gap, long forgiving landing. Also flags ramp/gap samples. */
-  jumpSlope(i, u) {
-    if (u < JUMP_RAMP_END) { this.ramp[i] = 1; return 0.5 * (u / JUMP_RAMP_END); }
-    if (u < JUMP_GAP_END) { if (u > JUMP_RAMP_END) { this.solid[i] = 0; this.rails[i] = 0; } return -0.0375; }
-    return -0.32 * (1 - (u - JUMP_GAP_END) / 32);
+  jumpSlope(i, u, j) {
+    if (u < j.rampEnd) { this.ramp[i] = 1; return j.up * (u / j.rampEnd); }
+    if (j.lip && u === j.rampEnd) return j.up;                  // keep the full climb to the very lip: a big launch
+    if (u < j.gapEnd) { if (u > j.rampEnd) { this.solid[i] = 0; this.rails[i] = 0; } return j.gap; }
+    return j.land * (1 - (u - j.gapEnd) / (j.len - j.gapEnd));
   }
 
   /** Wall-ride pieces get both walls; banked corners get only the outside one. */

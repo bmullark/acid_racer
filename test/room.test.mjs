@@ -126,6 +126,14 @@ test('a shot is relayed to everyone else with the shooter\'s position, with a co
   assert.equal(sent('fire', 'guest').pop().weapon, 'exhaust');
 });
 
+test('an orb shot is relayed like a weapon', () => {
+  const { room, sent, go } = racing();
+  room.state('host', state(200, -2), go);
+  room.fire('host', 'bolt', go + 100);
+  const shot = sent('fire', 'guest').pop();
+  assert.deepEqual([shot.weapon, shot.s, shot.x], ['bolt', 200, -2]);
+});
+
 test('finish times are collected; the race ends when everyone is in, ranked by time', () => {
   const { room, sent, go } = racing();
   room.state('host', state(500), go); room.state('guest', state(480), go);

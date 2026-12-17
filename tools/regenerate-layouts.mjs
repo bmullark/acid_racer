@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+/**
+ * Rebuild the track of every library song from its stored instrument events, without the Ableton projects:
+ *
+ *   npm run regenerate-layouts            all songs
+ *   npm run regenerate-layouts -- well-below-remix   just these
+ *
+ * Reads public/songs/<id>/events.json and rewrites the `layout` of song.json (cues, tempo and everything else stay).
+ * Songs with a hand-built tools/layouts/<id>.mjs take that file's layout instead of a generated one.
+ * Use it after changing tools/lib/generateFromEvents.mjs or sections.mjs.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { generateFromEvents, closestApproach } from './lib/generateFromEvents.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SONGS = path.join(ROOT, 'public', 'songs');
+const wanted = process.argv.slice(2);
+const ids = (wanted.length ? wanted : JSON.parse(fs.readFileSync(path.join(SONGS, 'index.json'), 'utf8')).map((s) => s.id));
+
+for (const id of ids) {
+  const file = path.join(SONGS, id, 'song.json');
+  const song = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const events = JSON.parse(fs.readFileSync(path.join(SONGS, id, song.events || 'events.json'), 'utf8'));
+  const handmade = path.join(ROOT, 'tools', 'layouts', id + '.mjs');
+  const layout = fs.existsSync(handmade) ? (await import(handmade)).default : generateFromEvents({ events, totalBeats: song.beats });
+  song.layout = layout;
+  fs.writeFileSync(file, JSON.stringify(song, null, 1));
+  const count = (t) => layout.filter((p) => p.type === t).length;
+  console.log(`${id}: ${layout.length} pieces, closest approach ${closestApproach(layout).toFixed(0)}, sharp ${count('sharpL') + count('sharpR')}, leaps ${count('leap')}, jumps ${count('jump')}, worm ${layout.filter((p) => p.zone === 'worm').length}`);
+}

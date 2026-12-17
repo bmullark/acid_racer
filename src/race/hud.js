@@ -1,6 +1,7 @@
 import { PIECES } from '../sim/pieces.js';
 import { DRIFT_TIERS } from '../sim/drift.js';
 import { clamp } from '../util/math.js';
+import { BOLT_COST } from '../sim/constants.js';
 import { formatRaceTime } from '../util/format.js';
 import { $, setHidden } from '../util/dom.js';
 
@@ -39,6 +40,7 @@ export class Hud {
     $('hud-pints').textContent = `${pints.count}/${pints.total}`;
     this.updateProgress(ships, track, player);
     this.updateWeapon(weapon, player);
+    this.updateOrbs(player);
     this.updateRhythm(rhythm);
     this.updateDrift(player);
     $('smoke-overlay').style.opacity = String(Math.min(1, player.slowT / 0.9) * 0.92);
@@ -57,6 +59,14 @@ export class Hud {
     $('hud-weapon-name').textContent = ready ? `${def.name}  [F]` : def.name;
     $('hud-weapon').textContent = '●'.repeat(held) + '○'.repeat(def.cost - held);
     $('hud-weapon-box').classList.toggle('ready', ready);
+  }
+
+  /** Orb pips toward the orb shot: ● held, ○ still needed; more than a shot's worth shows as a count. */
+  updateOrbs(player) {
+    const held = Math.min(Math.floor(player.orbs), BOLT_COST);
+    const ready = player.orbs >= BOLT_COST;
+    $('hud-orbs').textContent = '●'.repeat(held) + '○'.repeat(BOLT_COST - held) + (player.orbs > BOLT_COST ? ` +${Math.floor(player.orbs) - BOLT_COST}` : '');
+    $('hud-orbs-box').classList.toggle('ready', ready);
   }
 
   /** The drift meter fills toward the third tier; its colour is the tier you would release at. */

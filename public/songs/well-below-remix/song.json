@@ -15,11 +15,7 @@
  "cues": [],
  "layout": [
   {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
+   "type": "straight",
    "zone": "echo"
   },
   {
@@ -31,11 +27,7 @@
    "zone": "echo"
   },
   {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
+   "type": "straight",
    "zone": "echo"
   },
   {
@@ -71,176 +63,22 @@
    "zone": "none"
   },
   {
-   "type": "booster",
+   "type": "sharpR",
    "zone": "none"
   },
   {
-   "type": "right45",
+   "type": "sharpL",
    "zone": "tunnel"
   },
   {
-   "type": "left45",
-   "zone": "tunnel"
+   "type": "straight",
+   "zone": "tunnel",
+   "items": "orbs"
   },
   {
-   "type": "hillup",
-   "zone": "hype"
-  },
-  {
-   "type": "hilldown",
-   "zone": "hype"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "hype"
+   "type": "straight",
+   "zone": "hype",
+   "items": "orbs"
   },
   {
    "type": "jump",
@@ -263,104 +101,273 @@
    "zone": "none"
   },
   {
-   "type": "left90",
-   "zone": "none"
-  },
-  {
-   "type": "right90",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
+   "type": "sharpL",
    "zone": "none"
   },
   {
    "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "hype"
+  },
+  {
+   "type": "left45",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
    "zone": "tunnel"
   },
   {
    "type": "straight",
-   "zone": "worm"
+   "zone": "worm",
+   "items": "orbs"
   },
   {
    "type": "jump",
@@ -371,7 +378,11 @@
    "zone": "worm"
   },
   {
-   "type": "straight",
+   "type": "left45",
+   "zone": "worm"
+  },
+  {
+   "type": "right45",
    "zone": "worm"
   },
   {
@@ -384,10 +395,6 @@
   },
   {
    "type": "left45",
-   "zone": "worm"
-  },
-  {
-   "type": "straight",
    "zone": "worm"
   },
   {
@@ -399,6 +406,22 @@
    "zone": "none"
   },
   {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
    "type": "short",
    "zone": "echo"
   },
@@ -419,19 +442,7 @@
    "zone": "echo"
   },
   {
-   "type": "hillup",
-   "zone": "echo"
-  },
-  {
-   "type": "hilldown",
-   "zone": "echo"
-  },
-  {
-   "type": "right45",
-   "zone": "echo"
-  },
-  {
-   "type": "left45",
+   "type": "short",
    "zone": "echo"
   }
  ]

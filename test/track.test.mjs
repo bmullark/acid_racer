@@ -43,8 +43,8 @@ test('banked corners have a wall on the outside only', () => {
 test('wall rides and corners carry boost pads; orb trails are opt-in', () => {
   const T = new Track([{ type: 'wallride' }, { type: 'left45' }, { type: 'straight', items: 'orbs' }]);
   const kinds = (k) => T.pickups.filter((q) => q.kind === k).length;
-  assert.equal(kinds('wallpad'), 6);            // 4 on the wall ride + 2 on the corner
-  assert.equal(kinds('orb'), 6);
+  assert.equal(kinds('wallpad'), 3);            // 2 on the wall ride + 1 on the corner
+  assert.equal(kinds('orb'), 5);
 });
 
 test('pickup ids follow track order', () => {

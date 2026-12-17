@@ -4,7 +4,7 @@ import {
   PUBLIC_START_DELAY_MS, PUBLIC_REMATCH_MS,
 } from '../src/net/protocol.js';
 import { CHARACTER_IDS } from '../src/sim/characters.js';
-import { WEAPON_IDS } from '../src/sim/weapons.js';
+import { SHOT_IDS } from '../src/sim/weapons.js';
 
 /**
  * One live race room. Pure logic: it never touches a socket. The transport (server/wsServer.mjs, later a
@@ -158,7 +158,7 @@ export class Room {
     const p = this.players.get(id);
     if (!p || p.spectator || this.phase !== 'racing' || !p.state || now - p.lastFire < FIRE_COOLDOWN_MS) return;
     p.lastFire = now;
-    this.broadcast({ t: 'fire', from: id, weapon: WEAPON_IDS.includes(weapon) ? weapon : WEAPON_IDS[0], s: p.state.s, x: p.state.x }, id);
+    this.broadcast({ t: 'fire', from: id, weapon: SHOT_IDS.includes(weapon) ? weapon : SHOT_IDS[0], s: p.state.s, x: p.state.x }, id);
   }
 
   finish(id, ms, now) {

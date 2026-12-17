@@ -1,4 +1,5 @@
 import { resolveWeapon, SLICK_LIFETIME, SLICK_ARM_TIME } from './weapons.js';
+import { BOLT_COST, BOLT_SPEED, BOLT_RANGE, BOLT_SLOW, BOLT_SECONDS, V0 } from './constants.js';
 
 /**
  * The race's weapon rules: who can fire, who gets hit, and the hazards left lying
@@ -11,6 +12,7 @@ export class WeaponSystem {
   constructor(spec) {
     this.def = resolveWeapon(spec);
     this.hazards = [];                  // { s, x, radius, age, owner }
+    this.bolts = [];                    // orb shots in flight: { s, x, speed, travelled, owner }
   }
 
   canFire(ship) { return !ship.finished && ship.fireCool <= 0 && ship.charge >= this.def.cost; }
@@ -78,5 +80,41 @@ export class WeaponSystem {
     return caught;
   }
 
-  clear() { this.hazards = []; }
+  // ------------------------------------------------------------------ the orb shot
+  canFireBolt(ship) { return !ship.finished && ship.boltCool <= 0 && ship.orbs >= BOLT_COST; }
+
+  /** Spend orbs and send a bolt down the track ahead of the shooter. */
+  fireBolt(shooter) {
+    shooter.orbs -= BOLT_COST;
+    shooter.boltCool = 0.5;
+    this.launchBolt(shooter);
+  }
+
+  /** Put a bolt on the track at a shooter's position (also used for other players' shots, online). */
+  launchBolt(shooter) {
+    this.bolts.push({ s: shooter.s + 3, x: shooter.x, speed: Math.max(shooter.vs || 0, V0) + BOLT_SPEED, travelled: 0, owner: shooter });
+  }
+
+  /** Move the bolts and slow the first of `ships` each one reaches. Returns [{ ship, bolt }]. */
+  updateBolts(dt, ships) {
+    const hits = [];
+    for (const b of this.bolts) {
+      const step = b.speed * dt;
+      for (const ship of ships) {
+        if (b.dead || ship === b.owner || ship.finished || ship.warp > 0) continue;
+        const ahead = ship.s - b.s;
+        if (ahead > -2 && ahead < step + 2 && Math.abs(ship.x - b.x) < 3.4) {
+          ship.applySlow(BOLT_SLOW, BOLT_SECONDS);
+          ship.vx += (ship.x >= b.x ? 1 : -1) * 6;
+          b.dead = true;
+          hits.push({ ship, bolt: b });
+        }
+      }
+      b.s += step; b.travelled += step;
+    }
+    this.bolts = this.bolts.filter((b) => !b.dead && b.travelled < BOLT_RANGE);
+    return hits;
+  }
+
+  clear() { this.hazards = []; this.bolts = []; }
 }

@@ -18,6 +18,9 @@ export const WEAPONS = {
 };
 
 export const WEAPON_IDS = Object.keys(WEAPONS);
+/** What a racer can fire at the others: the track's weapon, or the orb shot (the same for every track). */
+export const BOLT_ID = 'bolt';
+export const SHOT_IDS = [...WEAPON_IDS, BOLT_ID];
 export const DEFAULT_WEAPON = { id: 'exhaust', cost: 3 };
 export const COST_RANGE = [1, 6];
 export const SLICK_LIFETIME = 25;       // seconds a dropped hazard stays on the track

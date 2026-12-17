@@ -1,34 +1,28 @@
 import * as THREE from 'three';
 import { HEX } from './palette.js';
+import { DESIGNS } from './shipDesigns.js';
 import { clamp } from '../util/math.js';
 
-/** A low-poly craft: arrow body, two wings, tail fins and an exhaust flame, plus a blob shadow. */
+/**
+ * A low-poly craft in one of the designs of shipDesigns.js (`look.design`, the classic dart by default),
+ * with an exhaust flame (a second flame hangs off the first for twin-engined designs) and a blob shadow.
+ */
 export function createShipMesh(color, accent = 0xffffff, look = {}) {
   const group = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.ConeGeometry(1.1, 4.2, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4),
-    new THREE.MeshLambertMaterial({ color, flatShading: true }));
-  body.scale.set(1.15 * (look.width ?? 1), 0.45, look.length ?? 1);
-  group.add(body);
+  const design = (DESIGNS[look.design] ?? DESIGNS.dart)(group, color, accent, look);
+  if (!design.scaled) group.scale.set(look.width ?? 1, 1, look.length ?? 1);
 
-  const accentMaterial = new THREE.MeshLambertMaterial({ color: accent, flatShading: true });
-  for (const side of [-1, 1]) {
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 1.5), accentMaterial);
-    wing.position.set(side * 1.35 * (look.width ?? 1), -0.1, 0.8);
-    wing.rotation.set(0, side * -0.45, side * 0.1);
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.7, 0.9), accentMaterial);
-    fin.position.set(side * 0.95, 0.35, 1.4);
-    group.add(wing, fin);
-  }
-
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.8, 4).rotateX(Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: HEX.flame, fog: false }));
-  flame.position.set(0, 0, 2.7);
+  const flameMaterial = new THREE.MeshBasicMaterial({ color: HEX.flame, fog: false });
+  const cone = () => new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.8, 4).rotateX(Math.PI / 2), flameMaterial);
+  const [first, ...others] = design.flameX;
+  const flame = cone();
+  flame.position.x = first;
+  for (const x of others) { const extra = cone(); extra.position.x = x - first; flame.add(extra); }
   group.add(flame);
 
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.2).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false }));
-  return { group, shadow, flame };
+  return { group, shadow, flame, flameZ: design.flameZ };
 }
 
 /** Copy a ship's simulated state onto its mesh. */
@@ -46,6 +40,6 @@ export function placeShipMesh(mesh, ship, track) {
 
   const flame = 0.6 + ship.boostEnv * 1.8 + (ship.finished ? -0.4 : 0);
   mesh.flame.scale.set(1, 1, flame);
-  mesh.flame.position.z = 2.2 + flame * 0.9;
+  mesh.flame.position.z = mesh.flameZ + flame * 0.9;
   mesh.flame.material.color.setHex(ship.boostEnv > 0.05 ? HEX.flameBoost : HEX.flame);
 }

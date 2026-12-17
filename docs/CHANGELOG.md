@@ -2,6 +2,15 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Calmer tracks that follow the song, orb shots, new craft  (branch `feat/track-flow-and-ships`)
+
+* **Less noise**: out on the track only one in three taps and hat orbs, and one in two notes and bass orbs, appear (the odd stride keeps the lanes alternating); hurdles are one in sixteen taps instead of one in eleven, slalom phrases one in eight, bass orbs eight beats apart, orb trails five orbs, and each wall ride or corner has one boost pad per side. **Breakdowns are the exception**: every orb, no hurdles or cones ([features/rhythm.md](features/rhythm.md)).
+* **Sharper corners**: new `sharpL` / `sharpR` pieces turn 90 degrees in 4 beats (a radius of 25 instead of 38). Generated tracks use them for the bass-entry corners, zig-zags and arpeggio runs; John B Keane's hand layout turns each 90 into a sharp corner plus a short straight so it stays in step with the song.
+* **Tracks that read the arrangement like a producer** ([features/generated-tracks.md](features/generated-tracks.md)): a breakdown with a running arpeggio becomes a **wormhole of turn after turn**, a breakdown of held pads with little drumming becomes **big floaty leaps** (new `leap` piece: 12 beats, about 3.5 s of air) in an echo zone, and any other breakdown is an **open road with orb trails to overtake on**. Arpeggio runs inside a drop become chains of sharp corners. `npm run regenerate-layouts` rebuilds every song's track from its stored `events.json` (no Ableton needed).
+* **Fix: a jump inside a tunnel no longer silences the song.** The air-time dive and the zone filter used to stack (a tunnel's 650 Hz times the jump's dive was about 80 Hz); now the stronger muffle wins and nothing but a crash goes below 380 Hz ([decision 031](decisions/031-calmer-tracks-orb-shots-craft.md)).
+* **Orb shot**: every orb you collect is a round (wall pads are not); press **E** (the **ORB** button on touch) with 3 orbs to fire a bolt ahead that slows the first racer in its lane. A new ORBS box in the HUD counts them. Online, the shot is relayed like any weapon and the victim applies it to themselves ([features/weapons.md](features/weapons.md)).
+* **Five craft designs** (`src/gfx/shipDesigns.js`): the dart (Gerry), twin pods with a slung cockpit (Keane), a saucer (Pat), a needle (Viper) and a barge with a barrel down each side (Paddy). `look.design` in `characters.js` picks one.
+
 ## Public lobby  (branch `feat/public-lobby`)
 
 * **PUBLIC LOBBY (ONLINE)** on the main menu: pick a racer and the server puts you in an open public room with strangers (the fullest open lobby that races a track you have), or opens a new one on a random track. Nobody is host: the race starts 8 s after two racers are ready, anyone still loading watches instead of holding it up, and after the results the room goes back to its lobby on a different track. **No chat** and no invite link in a public lobby. See [features/online-racing.md](features/online-racing.md).

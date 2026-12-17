@@ -36,3 +36,4 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [028](028-live-rooms.md) | Live rooms: each client simulates its own ship, the room relays and keeps the clock | Accepted |
 | [029](029-transport-independent-rooms.md) | Room rules are pure; the WebSocket server is a thin adapter | Accepted |
 | [030](030-hetzner-test-deployment.md) | Test deployment on the existing Hetzner box, behind basic auth | Accepted |
+| [031](031-calmer-tracks-orb-shots-craft.md) | Producer-style track generation, thinned orbs, the orb shot, five craft designs | Accepted |

@@ -38,9 +38,9 @@
 #cockpit .dash { left: 18%; right: 18%; bottom: -2px; height: 15%; clip-path: polygon(0 100%, 6% 0, 94% 0, 100% 100%); border-top: 3px solid var(--cyan); box-shadow: 0 -2px 12px var(--cyan); }
 
 /* weapon pips and the warp streak */
-#hud-weapon-box b { color: var(--muted); letter-spacing: 6px; font-size: 32px; }
-#hud-weapon-box.ready { border-color: var(--acid); }
-#hud-weapon-box.ready b { color: var(--acid); }
+#hud-weapon-box b, #hud-orbs-box b { color: var(--muted); letter-spacing: 6px; font-size: 32px; }
+#hud-weapon-box.ready, #hud-orbs-box.ready { border-color: var(--acid); }
+#hud-weapon-box.ready b, #hud-orbs-box.ready b { color: var(--acid); }
 #warp { position: absolute; inset: 0; opacity: 0; pointer-events: none;
   background: repeating-conic-gradient(from 0deg at 50% 50%, var(--cyan) 0 4deg, transparent 4deg 12deg); mix-blend-mode: screen; }
 #warp.go { animation: warp-burst 0.9s ease-out; }

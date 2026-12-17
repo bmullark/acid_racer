@@ -50,7 +50,7 @@ test('the code is found in a URL hash', () => {
 
 test('the id tables that define the format only ever grow (append, never reorder)', () => {
   assert.deepEqual(PIECE_IDS.slice(0, 12), ['straight', 'short', 'left45', 'right45', 'left90', 'right90', 'hillup', 'hilldown', 'jump', 'booster', 'wallride', 'gauntlet']);
-  assert.deepEqual(PIECE_IDS.slice(12), ['steepup', 'steepdown', 'sweepL', 'sweepR', 'loopR', 'loopL', 'pump']);
+  assert.deepEqual(PIECE_IDS.slice(12), ['steepup', 'steepdown', 'sweepL', 'sweepR', 'loopR', 'loopL', 'pump', 'sharpL', 'sharpR', 'leap']);
   assert.deepEqual(Object.keys(ITEMS).slice(0, 4), ['none', 'orbs', 'ghost', 'tablet']);
   assert.deepEqual(ZONE_IDS, ['none', 'tunnel', 'echo', 'worm', 'hype']);
   assert.deepEqual(THEME_IDS.slice(0, 5), ['acid', 'ice', 'inferno', 'toxic', 'mono']);

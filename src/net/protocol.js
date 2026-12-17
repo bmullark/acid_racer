@@ -10,7 +10,7 @@
  *   course { course }                         host changes the track
  *   start  {}                                 host starts the countdown
  *   state  { s, x, y, vs, vx, vy, pitch, heading, roll, spin, boost, drift }   my ship, ~20 times a second
- *   fire   { weapon }                         I fired my weapon (victims apply it to themselves)
+ *   fire   { weapon }                         I fired my weapon or an orb shot ('bolt') (victims apply it to themselves)
  *   finish { ms }                             I crossed the line
  *   chat   { text }                           say something to the room
  *   ping   { c }                              clock sync

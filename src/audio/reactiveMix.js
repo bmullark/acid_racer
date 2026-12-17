@@ -1,5 +1,7 @@
 import { clamp, lerp, smooth } from '../util/math.js';
 
+const AIR_CUT = 2400;      // low-pass the song dives to in the air
+const FLOOR = 380;         // the lowest the song is ever muffled to by air or zones (a crash can go lower)
 const NEUTRAL = { cut: 20000, hp: 25, echo: 0.08, q: 0.7, gain: 1, wind: 0, windF: 800, scrape: 0, tension: 0, hypeNoise: 0 };
 
 /**
@@ -39,11 +41,14 @@ export class ReactiveMix {
 
   updateLowpass(dt, s, { ctx, bpm }) {
     const p = this.params;
-    let logCut = Math.log(20000);
-    logCut += Math.log(2400 / 20000) * clamp(s.airTime / 0.7, 0, 1) * (s.air ? 1 : 0);
+    // The muffling effects do not stack: a tunnel and a jump together would push the song down to ~80 Hz and
+    // silence it. Whichever muffles most wins, and nothing but a crash takes the song below FLOOR.
+    const air = Math.log(AIR_CUT / 20000) * clamp(s.airTime / 0.7, 0, 1) * (s.air ? 1 : 0);
+    let zone = 0;
+    if (s.zone === 'tunnel') zone = Math.log(650 / 20000);
+    if (s.zone === 'worm') zone = Math.log(lerp(380, 7000, clamp(s.zoneT, 0, 1) ** 1.6) / 20000);   // sweeps open towards the exit
+    let logCut = Math.log(20000) + Math.max(Math.log(FLOOR / 20000), Math.min(air, zone));
     logCut += Math.log(450 / 20000) * clamp(s.crash, 0, 1);
-    if (s.zone === 'tunnel') logCut += Math.log(650 / 20000);
-    if (s.zone === 'worm') logCut += Math.log(lerp(380, 7000, clamp(s.zoneT, 0, 1) ** 1.6) / 20000);   // sweeps open towards the exit
     let q = 0.7;
     if (s.wall > 0.05) {
       const sweep = 0.5 + 0.5 * Math.sin(ctx.currentTime * 2 * Math.PI * (bpm / 60) / 2);

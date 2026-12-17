@@ -11,7 +11,8 @@ import { handlePlayerEvent } from './playerEvents.js';
 import { buildAudioState } from './audioState.js';
 import { spawnRivals, spawnPlayer } from './rivals.js';
 import { DEFAULT_CHARACTER } from '../sim/characters.js';
-import { fireWeapon, hazardTripped } from './weaponEvents.js';
+import { fireWeapon, fireBolt, hazardTripped, boltHit } from './weaponEvents.js';
+import { BoltMeshes } from '../gfx/boltMeshes.js';
 import { WeaponSystem } from '../sim/weaponSystem.js';
 import { RhythmSpawner } from '../sim/rhythm.js';
 import { RhythmTracker } from './rhythmTracker.js';
@@ -42,6 +43,7 @@ export class Race {
     this.effects = new RaceEffects(this.world);
     this.moderation = new ModerationCues();
     this.hazardMeshes = new HazardMeshes(this.world.scene);
+    this.boltMeshes = new BoltMeshes(this.world.scene);
     this.weapons = new WeaponSystem(undefined);
     $('spec-prev').onclick = () => this.online?.watchNext(-1);
     $('spec-next').onclick = () => this.online?.watchNext(1);
@@ -76,6 +78,7 @@ export class Race {
     world.setTrack(this.track);
     this.weapons = new WeaponSystem(course.weapon);
     this.hazardMeshes.clear();
+    this.boltMeshes.clear();
     this.rhythm = new RhythmTracker(new RhythmSpawner(course.events), world);
     world.setSelected(-1);
     world.setCursor(null);
@@ -120,6 +123,7 @@ export class Race {
     this.online?.dispose();
     this.camera.reset();
     this.hazardMeshes.clear();
+    this.boltMeshes.clear();
     this.world.warpLevel = 0;
     this.audio.stop();
     this.world.clearShips();
@@ -137,6 +141,7 @@ export class Race {
     this.ships.forEach((s) => this.world.placeShip(s.mesh, s, this.track));
     this.effects.trails(this.ships, this.track, dt);
     this.hazardMeshes.sync(this.weapons.hazards, this.track, this.weapons.def.color);
+    this.boltMeshes.sync(this.weapons.bolts, this.track);
     this.updateCamera(dt);
     this.world.warpLevel = this.player.warpLevel;
     this.world.songBeat = this.audio.playing ? this.audio.songBeat() : -99;
@@ -228,10 +233,12 @@ export class Race {
     const finished = this.state === 'finished';
     const input = finished ? { steer: 0, speedMul: 0.3, trick: false } : this.input.read();
     if (input.fire) fireWeapon(this);
+    if (input.bolt) fireBolt(this);
     player.step(dt, input, track);
     this.online?.afterStep(player);
     if (!this.online) for (let i = 0; i < this.ships.length; i++) for (let j = i + 1; j < this.ships.length; j++) collideShips(this.ships[i], this.ships[j], dt);
     for (const caught of this.weapons.update(dt, this.ships)) hazardTripped(caught, this);
+    for (const hit of this.weapons.updateBolts(dt, this.online ? [player] : this.ships)) boltHit(hit, this);     // online, victims apply a shot to themselves
 
     for (const ship of this.ships) {
       for (const e of ship.events) {

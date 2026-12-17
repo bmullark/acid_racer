@@ -24,7 +24,7 @@ a challenge link -> banner on the menu -> ACCEPT -> choose a racer -> race
 | **John B Keane, the Balladeer** | Heavy tank: slow to turn, brutal boost, strongest weapon | Melody notes (x1.8), pints (x1.2) |
 | **Performative Pat, the Professional Irishman** | A little extra from every orb; the best trick score | All rhythm orbs (x1.15), ordinary orbs (x1.3), spins |
 
-Stats (`src/sim/characters.js`): `speed`, `accel`, `handling`, `boost`, `weapon` (slow strength and duration of their weapon), `trick`, `drift` (charge rate), `pump` (worth of a good pump), `startCharge`, and `orb`: a multiplier per pickup kind (`hat`, `tap`, `note`, `sub`, `orb`, `wallpad`, `pint`). The character cards show bars and coloured chips ("HATS x1.7"; dim chips are weaknesses). The data is plain, so adding a racer is a table entry (append; ids travel in challenge links).
+Each racer has a craft shape (`look.design`, built in `src/gfx/shipDesigns.js`: dart, twin, saucer, needle, barge). Stats (`src/sim/characters.js`): `speed`, `accel`, `handling`, `boost`, `weapon` (slow strength and duration of their weapon), `trick`, `drift` (charge rate), `pump` (worth of a good pump), `startCharge`, and `orb`: a multiplier per pickup kind (`hat`, `tap`, `note`, `sub`, `orb`, `wallpad`, `pint`). The character cards show bars and coloured chips ("HATS x1.7"; dim chips are weaknesses). The data is plain, so adding a racer is a table entry (append; ids travel in challenge links).
 
 ## Orbs follow the song
 
