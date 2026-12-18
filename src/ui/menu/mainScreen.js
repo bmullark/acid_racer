@@ -4,7 +4,7 @@ import { formatRaceTime } from '../../util/format.js';
 import { fullscreenButton } from '../fullscreen.js';
 import { isTouchDevice } from '../touchControls.js';
 
-/** The landing page: RACE or BUILD TRACK, plus a banner if a friend's challenge link was opened. */
+/** The landing page: RACE or BUILD TRACK, plus a banner if a friend's challenge or room link was opened. */
 export function mainScreen(menu) {
   const { app } = menu;
   const items = [];
@@ -22,13 +22,13 @@ export function mainScreen(menu) {
       menu.button('JOIN ▶', () => { const code = app.roomInvite; app.roomInvite = null; menu.startJoin(code); }, 'go')));
   }
   items.push(
-    menu.button('RACE', () => menu.show('tracks'), 'go big'),
-    menu.button('RACE A FRIEND (ONLINE)', () => menu.show('online'), 'big'),
+    menu.button('RACE', () => menu.show('race'), 'go big'),
     menu.button('BUILD TRACK', () => app.setMode('build'), 'big'));
-  const fullscreen = fullscreenButton();
-  if (fullscreen) items.push(fullscreen);
   return el('div', { class: 'menu-screen main' },
+    fullscreenButton({ iconOnly: true }),
     el('div', { class: 'logo big' }, 'ACID', el('span', {}, 'RACER')),
     el('div', { class: 'menu-list' }, ...items),
-    el('div', { class: 'menu-foot' }, isTouchDevice() ? 'TOUCH BUTTONS STEER, HOP, DRIFT AND FIRE · TURN YOUR PHONE SIDEWAYS' : 'ARROWS STEER · SPACE HOP · F FIRE · ESC MENU'));
+    el('div', { class: 'menu-foot' },
+      el('div', {}, isTouchDevice() ? 'TOUCH BUTTONS STEER, HOP, DRIFT AND FIRE · TURN YOUR PHONE SIDEWAYS' : 'ARROWS STEER · SPACE HOP · F FIRE · ESC MENU'),
+      el('button', { class: 'foot-link', onclick: () => menu.show('music') }, 'MUSIC & CREDITS')));
 }

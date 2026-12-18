@@ -1,4 +1,4 @@
-import { OBSTACLE_HEIGHT, PORTAL_REACH_X, TAP_BOOST, NOTE_BOOST, HAT_BOOST, SUB_BOOST, SUB_CHARGE, MAX_BOOST } from './constants.js';
+import { MAX_ORBS, OBSTACLE_HEIGHT, PORTAL_REACH_X, TAP_BOOST, NOTE_BOOST, HAT_BOOST, SUB_BOOST, SUB_CHARGE, MAX_BOOST } from './constants.js';
 import { orbPower } from './characters.js';
 
 /** What each kind of boost pickup is worth at full strength (characters scale it, see characters.js). */
@@ -36,6 +36,7 @@ export function collectPickups(ship, S, track, events) {
     const base = ORB_BOOST[q.kind];
     if (base !== undefined) {
       ship.boostEnv = Math.max(ship.boostEnv, Math.min(MAX_BOOST, base * orbPower(ship.stats, q.kind)));
+      if (q.kind !== 'wallpad') ship.orbs = Math.min(MAX_ORBS, ship.orbs + 1);         // every orb is a round for the orb shot
       if (q.kind === 'sub') ship.charge += SUB_CHARGE;       // songs without pints still charge the weapon, from the bass
     }
     else if (q.kind === 'pint') {

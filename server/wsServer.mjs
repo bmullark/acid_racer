@@ -1,6 +1,7 @@
 import { WebSocketServer } from 'ws';
 import crypto from 'node:crypto';
 import { Room, validCourse } from './room.js';
+import { coursePool, findPublicRoom } from './matchmaking.js';
 import { SNAPSHOT_HZ, MAX_MESSAGE_BYTES, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from '../src/net/protocol.js';
 
 const MAX_ROOMS = 200;
@@ -52,6 +53,20 @@ export function attachRooms(server, { path = '/ws', now = () => Date.now() } = {
         rooms.set(created.code, created);
         roomOf.set(id, created);
         created.join(id, msg, msg.course);
+        break;
+      }
+      case 'quick': {
+        if (room) return fail(id, 'you are already in a room');
+        const pool = coursePool(msg.songs);
+        if (!pool.length) return fail(id, 'no tracks to race');
+        let target = findPublicRoom(rooms.values(), pool);
+        if (!target) {
+          if (rooms.size >= MAX_ROOMS) return fail(id, 'the server is full, try again later');
+          target = new Room(makeCode(rooms), { send, isPublic: true, pool });
+          rooms.set(target.code, target);
+          target.join(id, msg, pool[Math.floor(Math.random() * pool.length)]);
+        } else if (!target.join(id, msg).ok) return fail(id, 'room is full');
+        roomOf.set(id, target);
         break;
       }
       case 'join': {

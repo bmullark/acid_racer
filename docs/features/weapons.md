@@ -14,6 +14,12 @@ Pints aren't only a boost: each one adds a **charge**. When you hold enough (3 b
 * Anyone **hit** gets a black smoky overlay on their screen (`#smoke-overlay`, strongest while the slow is fresh, fading out with it) and a trail of black puffs; other racers see that smoke coming off the victim.
 * A slowed ship of any kind trails smoke for as long as the slow lasts.
 
+## The orb shot
+
+Every orb you collect (hats, taps, notes, bass and trail orbs; not wall pads or pints) is a round, up to 9. Press **E** (the **ORB** button on touch) with 3 to fire a **bolt** ahead of you. It flies faster than any ship, follows your lane, and slows the first racer it reaches (to half speed for 2 s) with a small skid; it fizzles out after 180 units. The ORBS box in the HUD shows ●●○ and goes green when a shot is ready. It is the same on every track (the track's own weapon, the pint exhaust by default, still needs 3 pints and **F**).
+
+Online it is relayed as a `fire` with weapon `bolt` (`SHOT_IDS` in `src/sim/weapons.js`); each receiver launches the bolt from the shooter's position and only a bolt that reaches *them* slows them. Rules: `src/sim/weaponSystem.js` (`fireBolt`, `launchBolt`, `updateBolts`); constants `BOLT_*` in `src/sim/constants.js`.
+
 ## Customising
 
 The builder's **WORLD & WEAPON** panel picks the weapon and the cost (1-6 pints) for each race, stored in the project. Make a quick race that fires every pint, or a long one where the exhaust is a prize.

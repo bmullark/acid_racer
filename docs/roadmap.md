@@ -11,7 +11,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 | Music | Reactive mix, zones, wormhole sweep, song cues, one-shot samples |
 | Songs | Six: John B Keane (hand-built), Oro Mo Bhadin, Yu Ming Lush, Well Below Remix, Mumbro Top, Drowsie Maggie (generated from their arrangements) |
 | Rhythm | Hat, snare, melody and bass orbs, hurdles and slalom cones, scenery, all timed to the song; a quiet boost |
-| Menu | RACE / BUILD TRACK, track select, leagues, five racers, challenge links |
+| Menu | RACE (quick race, private lobby, public lobby with an online count) / BUILD TRACK, track select, leagues, five racers, challenge links, music credits |
 | Online | Share codes; race API (publish, fetch, browse, run submission, leaderboard); **live head-to-head rooms** (lobby, invite link, shared countdown, interpolated ships, relayed weapons, finish times). Not yet: replays and verified times, production hosting (a test box exists), accounts |
 | Quality | Lint clean, 105 tests, production build; browser checks by script, not by hand |
 
@@ -48,7 +48,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 
 ## Later (needs design)
 
-* **Hosted deployment** of the race server (Cloudflare Durable Objects adapter for `Room`), **replays and verified times** (online stage 3), reconnecting, spectators, matchmaking, ship collisions online.
+* **Hosted deployment** of the race server (Cloudflare Durable Objects adapter for `Room`), **replays and verified times** (online stage 3), reconnecting, ship collisions online, skill-based matchmaking and a name filter / reporting for the public lobby.
 * **Tap grades**: a hit button with Perfect / Good timing against the beat, scored per song.
 * **Key-aware boost**: pitch the boost sample to the song's key from the melody events.
 * **Generated-track tuning from data**: use the events' density to size pieces (more hats -> tighter corners), place pints and cues for any song, detect chorus vs verse by repetition.
@@ -63,6 +63,8 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 * **A track-length-aware auto layout** that places jumps on crash cymbals and wormholes in the final drop by detecting song structure from the clip names.
 * **Mobile**: on-screen buttons and fullscreen are done ([touch-controls](features/touch-controls.md)). Still open: tilt steering, a touch-friendly builder, and a play-test on real devices.
 * **Accessibility**: reduced-motion option for the warp and smoke overlays; colour-blind safe presets.
+
+* **Community song uploads**: let other artists add their own music. Needs an uploader agreement (they own the rights and grant us a licence to host and stream), a DMCA / EU DSA notice-and-takedown process and contact, storage and size limits off the game server, moderation before a song goes public, and the importer running server-side (see [decision 032](decisions/032-music-licence.md)).
 
 ## Open questions
 

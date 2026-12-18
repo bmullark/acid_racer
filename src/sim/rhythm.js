@@ -25,14 +25,18 @@ const SECONDS_PER_BEAT = 0.5;           // sim time: V0 covers BEAT_UNITS in hal
 const MIN_SPEED = V0 * 0.6;             // never place things absurdly close because the player is crawling
 const TAP_LANES = [-3.6, 3.6];
 const HAT_LANE = 2.8;                   // hat orbs weave between -HAT_LANE and +HAT_LANE
-const HURDLE_EVERY = 11;                // every 11th tap becomes a hurdle (after the intro)
+const HURDLE_EVERY = 16;                // every 16th tap becomes a hurdle (after the intro)
 const FIRST_OBSTACLE_BEAT = 40;         // nothing to dodge in the opening bars
 const SLALOM_PHRASE = 8;                // beats per phrase; one phrase in SLALOM_ONE_IN is a slalom
-const SLALOM_ONE_IN = 5;
+const SLALOM_ONE_IN = 8;
 const SLALOM_REMAINDER = 3;
-const BASS_GAP = 4;                     // beats between bass orbs
+const BASS_GAP = 8;                     // beats between bass orbs
 const NOTE_LANE_LIMIT = 5;
 const MAX_LANE_STEP = 4;
+// Every orb of the song would be far too busy: out on the track only 1 in STRIDE of each kind appears (an odd
+// stride keeps the lanes alternating). Breakdowns ('tunnel' zone) are the exception: open road, every orb, no obstacles.
+const STRIDE = { tap: 3, hat: 3, note: 2, sub: 2 };
+const OBSTACLE_KINDS = ['hurdle', 'cone'];
 const END_MARGIN = 8;                   // don't spawn right at the finish line
 
 /** Keep one event ({ beat, pitch? }) per `gap` beats. */
@@ -76,7 +80,16 @@ export class RhythmSpawner {
     const playable = taps.filter((t) => !hurdles.removed.has(t));
     playable.forEach((t, i) => { t.x = TAP_LANES[i % 2]; });                // lanes alternate over the taps you can actually hit
     this.list = [...playable, ...hurdles.bars, ...hats.orbs, ...hats.cones, ...subs, ...notes, ...posts, ...pillars, ...bands].sort((a, b) => a.beat - b.beat);
+    const seen = {};
+    for (const e of this.list) e.n = seen[e.kind] = (seen[e.kind] ?? -1) + 1;          // the kind's own running number
     this.reset();
+  }
+
+  /** Does this event appear in a stretch of road with this zone? */
+  static keeps(e, zone) {
+    if (zone === 'tunnel') return !OBSTACLE_KINDS.includes(e.kind);
+    if (zone === 'hype' && OBSTACLE_KINDS.includes(e.kind)) return false;
+    return !STRIDE[e.kind] || e.n % STRIDE[e.kind] === 0;
   }
 
   /** Every so often a snare hit is a low bar across the road instead of a tap: a hop on the backbeat clears it. */
@@ -146,6 +159,7 @@ export class RhythmSpawner {
       if (s > track.length - END_MARGIN) continue;
       const S = track.sample(s);
       if (!S.solid || S.loop || S.ramp) continue;
+      if (!RhythmSpawner.keeps(e, track.pieces[Math.min(S.piece, track.pieces.length - 1)]?.zone)) continue;
       spawned.push({ ...e, s });
     }
     return spawned;

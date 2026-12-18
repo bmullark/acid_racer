@@ -6,6 +6,7 @@
  *   SHIFT / Z      spin in the air (hold); on the ground, hold while steering to DRIFT (release for a boost)
  *   SPACE on the whoops: pump on the crests
  *   F              fire the weapon (once you hold enough pints)
+ *   E              fire an orb shot ahead (once you hold 3 orbs)
  *
  * The air spin needs a *fresh* press so the same SPACE press that started a
  * hop doesn't also start a (crash-prone) spin.
@@ -17,6 +18,7 @@ export class PlayerInput {
     this.keys = {};
     this.hopQueued = false;
     this.fireQueued = false;
+    this.boltQueued = false;
     this.spaceFresh = false;
     this.onKey = (e) => this.handleKey(e);
   }
@@ -25,7 +27,7 @@ export class PlayerInput {
   detach() { window.removeEventListener('keydown', this.onKey); window.removeEventListener('keyup', this.onKey); }
 
   /** Forget held keys and queued presses (new race). */
-  reset() { this.keys = {}; this.hopQueued = false; this.fireQueued = false; this.spaceFresh = false; }
+  reset() { this.keys = {}; this.hopQueued = false; this.fireQueued = false; this.boltQueued = false; this.spaceFresh = false; }
 
   handleKey(e) {
     this.setKey(e.code, e.type === 'keydown', e.repeat);
@@ -43,6 +45,7 @@ export class PlayerInput {
     if (code === 'KeyR') this.handlers.onRestart();
     if (repeat) return;
     if (code === 'KeyF') this.fireQueued = true;
+    if (code === 'KeyE') this.boltQueued = true;
     if (code === 'Space') {
       this.hopQueued = true;
       this.spaceFresh = this.handlers.isAirborne();
@@ -58,6 +61,8 @@ export class PlayerInput {
     this.hopQueued = false;
     const fire = this.fireQueued;
     this.fireQueued = false;
+    const bolt = this.boltQueued;
+    this.boltQueued = false;
     return {
       steer: (right ? 1 : 0) - (left ? 1 : 0),
       speedMul: 1 + (up ? 0.25 : 0) - (down ? 0.45 : 0),
@@ -65,6 +70,7 @@ export class PlayerInput {
       drift: !!(k.ShiftLeft || k.ShiftRight || k.KeyZ),
       hop,
       fire,
+      bolt,
     };
   }
 }

@@ -41,6 +41,7 @@ export class Ship {
     this.pintHold = 0; this.pintCue = null;
     this.charge = this.stats ? this.stats.startCharge : 0;       // pints held for the weapon
     this.fireCool = 0;
+    this.orbs = 0; this.boltCool = 0;             // orbs collected: ammunition for the orb shot (weaponSystem.js)
     this.slowMul = 1; this.slowT = 0;             // set by weapons
     this.warp = 0;                                // seconds of portal warp left (fast and invincible)
     this.drift = newDrift();                      // the slide and its charge (drift.js)

@@ -98,11 +98,11 @@ test('a generated track is exactly as long as the song, uses real pieces and nev
   assert.ok(new Track(layout).length > 0);
 });
 
-test('the generated track follows the arrangement: a tunnel in the breakdown, a riser before the drop, a boost or jump on it', () => {
+test('the generated track follows the arrangement: a special zone in the breakdown (tunnel, echo or wormhole), a riser before the drop, a boost or jump on it', () => {
   const layout = generateFromEvents({ events: song(), totalBeats: 112 });
   let beat = 0;
   const at = layout.map((p) => { const row = { ...p, start: beat }; beat += LEN[p.type]; return row; });
-  assert.ok(at.some((p) => p.start >= 32 && p.start < 48 && p.zone === 'tunnel'), 'tunnel in the break');
+  assert.ok(at.some((p) => p.start >= 32 && p.start < 48 && ['tunnel', 'echo', 'worm'].includes(p.zone)), 'a zone in the break');
   assert.ok(at.some((p) => p.start >= 40 && p.start < 48 && p.zone === 'hype'), 'riser before the drop');
   assert.ok(at.some((p) => p.start >= 44 && p.start <= 48 && ['booster', 'jump'].includes(p.type)), 'booster or jump on the drop');
 });

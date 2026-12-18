@@ -2,6 +2,7 @@
   "name": "acid-racer",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +12,7 @@
     "test": "node --test test/*.test.mjs",
     "check": "npm run lint && npm test && npm run build",
     "import-song": "node tools/import-song.mjs",
+    "regenerate-layouts": "node tools/regenerate-layouts.mjs",
     "server": "node server/dev.mjs"
   },
   "dependencies": {

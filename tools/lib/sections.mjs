@@ -24,6 +24,38 @@ export function barActivity(events, totalBeats) {
   return activity;
 }
 
+const ARP_PER_BAR = 5.5;           // synth notes per bar from which a stretch is an arpeggio (16ths running)
+const AIRY_DRUMS = 6;              // a breakdown with fewer drum hits (hat + perc) per bar than this, and no arpeggio, is airy: held pads
+const MIN_SPECIAL_BEATS = 16;      // shorter breaks are only a breath
+
+/**
+ * What kind of breakdown is this? A producer's read of the arrangement:
+ *   'arp'      the synth is running a pattern: the road turns, turns, turns (a wormhole)
+ *   'airy'     long held pads and nothing percussive: big floaty jumps
+ *   'overtake' anything else: a quiet, open stretch to pass people and collect orbs
+ */
+export function classifyBreak(activity, { start, end }) {
+  const a = Math.floor(start / BAR), z = Math.max(a + 1, Math.floor(end / BAR));
+  const per = (role) => { let t = 0; for (let i = a; i < z; i++) t += activity[role].raw[i] || 0; return t / (z - a); };
+  if (end - start < MIN_SPECIAL_BEATS) return 'overtake';
+  if (per('synth') >= ARP_PER_BAR) return 'arp';
+  if (per('perc') + per('hat') < AIRY_DRUMS) return 'airy';
+  return 'overtake';
+}
+
+/** Runs of bars (>= minBars) where the synth plays an arpeggio inside a drop: [{ start, end }] in beats. */
+export function arpRuns(activity, minBars = 3) {
+  const runs = [];
+  let from = -1;
+  const raw = activity.synth.raw;
+  for (let b = 0; b <= raw.length; b++) {
+    const on = b < raw.length && raw[b] >= ARP_PER_BAR + 2.5;
+    if (on && from < 0) from = b;
+    if (!on && from >= 0) { if (b - from >= minBars) runs.push({ start: from * BAR, end: b * BAR }); from = -1; }
+  }
+  return runs;
+}
+
 const MIN_ROLE_EVENTS = 16;        // a role with fewer hits than this is not part of the arrangement's energy
 const LOW = 0.4;                    // a bar below this fraction of the song's loud level is "low"
 
@@ -55,6 +87,7 @@ export function findSections(events, totalBeats) {
   for (let b = 0; b < bars; b++) {
     if (activity.bass[b] >= 0.4) { if (bassSilent >= 2 && b * BAR >= 16) bassEntries.push(b * BAR); bassSilent = 0; } else bassSilent++;
   }
+  for (const b of breaks) b.kind = classifyBreak(activity, b);
   const builds = drops.filter((d) => d >= BUILD_BEATS * 2).map((d) => ({ start: d - BUILD_BEATS, end: d }));
   return { drops, breaks, builds, bassEntries, activity, energy, introEnd: firstLoud * BAR, outroStart: (lastLoud + 1) * BAR };
 }

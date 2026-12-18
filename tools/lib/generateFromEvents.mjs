@@ -1,10 +1,11 @@
 import { Track } from '../../src/sim/track.js';
-import { findSections, BAR } from './sections.mjs';
+import { findSections, arpRuns, BAR } from './sections.mjs';
 
 /**
  * Build a track from a song's own instrument events, so the road follows the arrangement:
- *   - the intro drifts in an echo, builds before each drop are risers (hype zone),
- *     breakdowns (kick drops out) are tunnels, the outro an echo;
+ *   - the intro drifts in an echo, builds before each drop are risers (hype zone), the outro an echo;
+ *   - breakdowns (kick drops out) are read like a producer would: an arpeggio is a wormhole of turn after turn,
+ *     airy held pads are big floaty leaps, anything else is a tunnel of open road and orb trails to overtake on;
  *   - each drop gets a booster (or a jump that lands on it); where the bass comes in, a sharp 90 degree corner starts;
  *   - in a drop the dominant instrument chooses the shape: bass -> long banked sweeps and
  *     wall rides, hats -> zig-zag corner pairs, percussion -> gauntlets, steeps and a loop;
@@ -12,8 +13,8 @@ import { findSections, BAR } from './sections.mjs';
  * Pump tracks (rolling whoops, two beats a wave) turn up in calm stretches and flowing drops, where the bass
  * is long and rolling. Every piece is a whole number of beats, so pieces start on bar lines the instruments hit.
  */
-export const LEN = { straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, hillup: 4, hilldown: 4, steepup: 6, steepdown: 6, jump: 8, booster: 4, wallride: 6, gauntlet: 4, sweepL: 12, sweepR: 12, loopR: 8, loopL: 8, pump: 6 };
-const TURN = { left45: 45, right45: -45, left90: 90, right90: -90, sweepL: 90, sweepR: -90 };
+export const LEN = { straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, sharpL: 4, sharpR: 4, leap: 12, hillup: 4, hilldown: 4, steepup: 6, steepdown: 6, jump: 8, booster: 4, wallride: 6, gauntlet: 4, sweepL: 12, sweepR: 12, loopR: 8, loopL: 8, pump: 6 };
+const TURN = { left45: 45, right45: -45, left90: 90, right90: -90, sharpL: 90, sharpR: -90, sweepL: 90, sweepR: -90 };
 const MAX_HEADING = 90;
 const MIN_GAP = 45;
 const WORM_BEATS = 40;
@@ -21,25 +22,33 @@ const JUMP_COOLDOWN = 24;
 const LOOP_COOLDOWN = 56;
 
 // Sequences are written turning left; `mirror` flips them. Each is an array of piece types.
-const CALM = [['pump', 'short'], ['straight'], ['short', 'short'], ['left45', 'right45'], ['hillup', 'hilldown'], ['straight', 'straight'], ['short', 'straight', 'short']];
+const CALM = [['straight', 'leap'], ['pump', 'short'], ['straight'], ['short', 'short'], ['left45', 'right45'], ['hillup', 'hilldown'], ['straight', 'straight'], ['short', 'straight', 'short']];
 const BUILD = [['straight', 'straight'], ['booster', 'straight'], ['left45', 'right45']];
 const FLOW = [['pump', 'short'], ['pump', 'straight'], ['sweepL'], ['wallride', 'short'], ['wallride', 'wallride'], ['booster', 'wallride', 'short']];
-const ZIGZAG = [['left45', 'right45'], ['left45', 'right45', 'left45', 'right45'], ['left90', 'right90'], ['booster', 'left45', 'right45']];
-const PUNCH = [['pump', 'straight'], ['gauntlet', 'straight'], ['steepup', 'steepdown'], ['hillup', 'hilldown', 'booster'], ['booster', 'straight']];
+const ZIGZAG = [['left45', 'right45'], ['left45', 'right45', 'left45', 'right45'], ['sharpL', 'sharpR'], ['sharpL', 'straight', 'sharpR'], ['booster', 'left45', 'right45']];
+const PUNCH = [['pump', 'straight'], ['gauntlet', 'straight'], ['steepup', 'steepdown'], ['hillup', 'hilldown', 'booster'], ['booster', 'straight'], ['sharpL', 'short', 'sharpR']];
+// breakdowns, by kind (see sections.mjs): turn after turn / floaty leaps / open road with orbs
+const ARP = [['sharpL', 'sharpR'], ['left45', 'right45', 'left45', 'right45'], ['sharpL', 'sharpR', 'left45', 'right45'], ['left45', 'sharpR']];
+const AIRY = [['leap', 'straight'], ['straight', 'leap'], ['leap', 'short', 'short'], ['hillup', 'leap']];
+const OVERTAKE = [['straight', 'straight'], ['left45', 'right45'], ['straight', 'left45', 'right45'], ['straight', 'straight', 'short']];
+const ARP_DROP = [['sharpL', 'sharpR', 'sharpL', 'sharpR'], ['left45', 'sharpR', 'left45', 'sharpR'], ['sharpL', 'right45', 'left45', 'sharpR']];
 
 const beatsOf = (seq) => seq.reduce((a, t) => a + LEN[t], 0);
-const flip = (t) => (t.includes('Left') ? t.replace('Left', 'Right') : t.includes('Right') ? t.replace('Right', 'Left') : /^left/.test(t) ? t.replace('left', 'right') : /^right/.test(t) ? t.replace('right', 'left') : t === 'sweepL' ? 'sweepR' : t === 'sweepR' ? 'sweepL' : t === 'loopR' ? 'loopL' : t === 'loopL' ? 'loopR' : t);
+const flip = (t) => (t.includes('Left') ? t.replace('Left', 'Right') : t.includes('Right') ? t.replace('Right', 'Left') : /^left/.test(t) ? t.replace('left', 'right') : /^right/.test(t) ? t.replace('right', 'left') : t === 'sharpL' ? 'sharpR' : t === 'sharpR' ? 'sharpL' : t === 'sweepL' ? 'sweepR' : t === 'sweepR' ? 'sweepL' : t === 'loopR' ? 'loopL' : t === 'loopL' ? 'loopR' : t);
 const mirror = (seq, left) => (left ? seq : seq.map(flip));
 const headingOf = (seq) => seq.reduce((a, t) => a + (TURN[t] || 0), 0);
 
 function seeded(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
 const pick = (list, rnd) => list[Math.floor(rnd() * list.length)];
 
+const breakAt = (S, beat) => S.breaks.find((b) => beat >= b.start && beat < b.end);
+
 /** Which zone is the track in at this beat? */
 function zoneAt(beat, S) {
   if (S.worm && beat >= S.worm.start && beat < S.worm.end) return 'worm';
   if (S.builds.some((b) => beat >= b.start && beat < b.end)) return 'hype';
-  if (S.breaks.some((b) => beat >= b.start && beat < b.end)) return 'tunnel';
+  const brk = breakAt(S, beat);
+  if (brk) return brk.kind === 'arp' ? 'worm' : brk.kind === 'airy' ? 'echo' : 'tunnel';
   if (beat < S.introEnd / 2 || beat >= S.outroStart) return 'echo';
   return 'none';
 }
@@ -59,9 +68,10 @@ function build(events, totalBeats, seed) {
   const corners = S.bassEntries.filter((b) => !S.drops.includes(b) && !(S.worm && b >= S.worm.start - 8 && b < S.worm.end + 8) && b < end - 16);
   const landmarks = [...S.drops, ...corners, ...(S.worm ? [S.worm.start, S.worm.end] : [])].sort((a, b) => a - b);
 
+  const arpDrops = arpRuns(S.activity);
   const out = [];
   let beat = 0, heading = 0, sinceJump = JUMP_COOLDOWN, sinceLoop = LOOP_COOLDOWN;
-  const push = (type) => { out.push({ type, zone: zoneAt(beat + LEN[type] / 2, S) }); beat += LEN[type]; heading += TURN[type] || 0; sinceJump += LEN[type]; sinceLoop += LEN[type]; };
+  const push = (type, items) => { out.push({ type, zone: zoneAt(beat + LEN[type] / 2, S), ...(items ? { items } : {}) }); beat += LEN[type]; heading += TURN[type] || 0; sinceJump += LEN[type]; sinceLoop += LEN[type]; };
   const room = () => (landmarks.find((l) => l > beat) ?? end) - beat;
 
   while (beat < end) {
@@ -75,19 +85,22 @@ function build(events, totalBeats, seed) {
       push('jump'); sinceJump = 0; continue;                                                                // lands on the drop
     }
     if (corners.includes(beat) && left >= 12 && Math.abs(heading) <= MAX_HEADING) {
-      push(heading > 0 ? 'right90' : heading < 0 ? 'left90' : (rnd() < 0.5 ? 'left90' : 'right90'));      // the bass arrives: turn hard
+      push(heading > 0 ? 'sharpR' : heading < 0 ? 'sharpL' : (rnd() < 0.5 ? 'sharpL' : 'sharpR'));      // the bass arrives: turn hard
       continue;
     }
     if (S.drops.includes(beat) && !(out.length && out[out.length - 1].type === 'jump')) { push('booster'); continue; }   // the drop's own boost
 
-    const inBreak = S.breaks.some((b) => beat >= b.start && beat < b.end);
+    const brk = breakAt(S, beat);
     const inBuild = S.builds.some((b) => beat >= b.start && beat < b.end);
-    const quiet = beat < S.introEnd || beat >= S.outroStart || inBreak;
-    const pool = inWorm ? [['straight', 'straight'], ['left45', 'right45'], ['straight']] : quiet ? CALM : inBuild ? BUILD : { flow: FLOW, zigzag: ZIGZAG, punch: PUNCH }[flavour(S.activity, bar)];
+    const inArpDrop = arpDrops.some((r) => beat >= r.start && beat < r.end);
+    const quiet = beat < S.introEnd || beat >= S.outroStart || !!brk;
+    const breakPool = brk && { arp: ARP, airy: AIRY, overtake: OVERTAKE }[brk.kind];
+    const pool = inWorm ? [['straight', 'straight'], ['left45', 'right45'], ['straight']] : breakPool || (quiet ? CALM : inBuild ? BUILD : inArpDrop ? ARP_DROP : { flow: FLOW, zigzag: ZIGZAG, punch: PUNCH }[flavour(S.activity, bar)]);
+    const orbRoad = brk?.kind === 'overtake';                 // an open road to overtake on, with orb trails to collect
     const wantLeft = heading > MAX_HEADING / 2 ? false : heading < -MAX_HEADING / 2 ? true : rnd() < 0.5;
 
     let seq = null;
-    const loopOk = !quiet && !inWorm && !inBuild && sinceLoop >= LOOP_COOLDOWN && room() >= 8 && flavour(S.activity, bar) === 'punch' && rnd() < 0.5;
+    const loopOk = !quiet && !inArpDrop && !inWorm && !inBuild && sinceLoop >= LOOP_COOLDOWN && room() >= 8 && flavour(S.activity, bar) === 'punch' && rnd() < 0.5;
     if (loopOk) seq = [wantLeft ? 'loopL' : 'loopR'];
     for (let tries = 0; !seq && tries < 12; tries++) {
       const cand = mirror(pick(pool, rnd), wantLeft);
@@ -95,7 +108,7 @@ function build(events, totalBeats, seed) {
     }
     if (!seq) seq = room() >= 4 ? ['straight'] : ['short'];
     if (seq[0].startsWith('loop')) sinceLoop = 0;
-    for (const t of seq) { if (beat + LEN[t] > end) break; push(t); }
+    for (const t of seq) { if (beat + LEN[t] > end) break; push(t, orbRoad && t === 'straight' ? 'orbs' : null); }
     if (beat < end && end - beat < 2) break;
   }
   return out;

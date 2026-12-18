@@ -36,8 +36,10 @@ Unknown piece types are dropped when a `Track` is built. Songs themselves are ne
 `public/songs/index.json`:
 
 ```json
-[ { "id": "john-b-keane", "name": "John B Keane", "bpm": 129.998, "beats": 724, "theme": "acid" } ]
+[ { "id": "john-b-keane", "name": "John B Keane", "bpm": 129.998, "beats": 724, "theme": "acid", "soundcloud": "https://soundcloud.com/<artist>/<track>" } ]
 ```
+
+`soundcloud`, `samples` (a list of credits) and `ai` (a disclosure when part of the song is machine-made) are optional and added by hand; the importer keeps them on a re-import. Only https SoundCloud URLs are shown (`src/app/credits.js`).
 
 `public/songs/<id>/song.json` (written by `tools/import-song.mjs`):
 

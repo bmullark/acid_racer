@@ -2,7 +2,7 @@
 // Piece lengths in beats: straight 4, short 2, 45s 4, 90s 6, hills 4, jump 8, booster 4, wallride 6, gauntlet 4,
 // steep 6, sweep 12, loop 8.
 // A trailing "+" on a straight adds an orb trail. Section comments are song beats.
-const L = { straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, hillup: 4, hilldown: 4, jump: 8, booster: 4, wallride: 6, gauntlet: 4, steepup: 6, steepdown: 6, sweepL: 12, sweepR: 12, loopR: 8, loopL: 8, pump: 6 };
+const L = { leap: 12, sharpL: 4, sharpR: 4, straight: 4, short: 2, left45: 4, right45: 4, left90: 6, right90: 6, hillup: 4, hilldown: 4, jump: 8, booster: 4, wallride: 6, gauntlet: 4, steepup: 6, steepdown: 6, sweepL: 12, sweepR: 12, loopR: 8, loopL: 8, pump: 6 };
 
 const out = [];
 let beat = 0;
@@ -30,7 +30,7 @@ sec('drop 1a',        144, 'none', 'left90 right90 straight wallride wallride bo
 sec('drop 1b (hats)', 208, 'none', 'booster straight left90 short right90 short wallride short jump left45 right45 hillup hilldown booster straight');
 // ---- breakdown: drums out, "take it and drink it" vocal at 324
 sec('tunnel',         272, 'tunnel', 'straight left45 straight right45 straight left90 right90');
-sec('echo',           304, 'echo', 'straight hillup hilldown straight');
+sec('echo',           304, 'echo', 'leap straight');                  // airy pads: one big floaty jump
 sec('riser 2',        320, 'hype', 'left45 right45 straight booster');
 // ---- drop 2 (336): wavetable enters
 sec('drop 2a',        336, 'none', 'jump booster wallride wallride right90 right90 gauntlet straight jump left45 right45 hillup hilldown wallride booster gauntlet straight right45 left45 short');
@@ -56,6 +56,16 @@ const PAIR_OPS = [3, 2, 3, 2, 3, 1];
   for (let i = 0; i + 1 < out.length; i++) {
     if (/90$/.test(out[i].type) && /90$/.test(out[i + 1].type)) { const o = O[PAIR_OPS[k++] ?? 2]; out[i].type = o[0]; out[i + 1].type = o[1]; i++; }
   }
+}
+
+// Sharper corners: every 90 becomes a tight 90 (4 beats) plus a short straight (2 beats), so the song stays in step.
+const sharp = { left90: 'sharpL', right90: 'sharpR' };
+for (let i = 0; i < out.length; i++) {
+  const to = sharp[out[i].type];
+  if (!to) continue;
+  const zone = out[i].zone;
+  out.splice(i, 1, { type: to, zone }, { type: 'short', zone });
+  i++;
 }
 
 export default out;

@@ -8,6 +8,8 @@ import { mainScreen } from './mainScreen.js';
 import { trackScreen } from './trackScreen.js';
 import { characterScreen } from './characterScreen.js';
 import { standingsScreen } from './standingsScreen.js';
+import { musicScreen } from './musicScreen.js';
+import { raceScreen } from './raceScreen.js';
 import { onlineScreen, joinScreen, lobbyScreen } from './onlineScreens.js';
 import { ChatPanel } from './chatPanel.js';
 import { OnlineSession } from '../../net/session.js';
@@ -15,7 +17,7 @@ import { raceServerUrl } from '../../net/serverUrl.js';
 import { getPlayerName } from './playerName.js';
 import { courseShareCode } from '../../race/course.js';
 
-const SCREENS = { main: mainScreen, tracks: trackScreen, character: characterScreen, standings: standingsScreen, online: onlineScreen, join: joinScreen, lobby: lobbyScreen };
+const SCREENS = { main: mainScreen, race: raceScreen, tracks: trackScreen, character: characterScreen, standings: standingsScreen, music: musicScreen, online: onlineScreen, join: joinScreen, lobby: lobbyScreen };
 
 /**
  * The landing menu: RACE / BUILD TRACK, then a track (or a league), then a character. Each screen is a
@@ -88,6 +90,12 @@ export class Menu {
     this.show('character');
   }
 
+  /** The public lobby: pick a racer first, the server finds a room and the track arrives with it. */
+  startQuick() {
+    this.pick = { course: null, league: null, online: 'quick' };
+    this.show('character');
+  }
+
   /** What the server needs to know about a course: a library id or a share code. */
   courseSpec(course) { return course.id === 'builder' ? { race: courseShareCode(course) } : { songId: course.id }; }
 
@@ -104,7 +112,8 @@ export class Menu {
     session.on('error', (m) => toast(m.message.toUpperCase(), 4000));
     session.on('closed', () => { if (this.online === session) { this.online = null; this.chat?.dispose(); this.chat = null; toast('DISCONNECTED FROM THE ROOM', 4000); if (this.app.mode !== 'build') this.open('main'); } });
     const name = getPlayerName() || 'RACER';
-    if (this.pick.online === 'create') session.create({ name, character, course: this.courseSpec(this.pick.course) });
+    if (this.pick.online === 'quick') session.quick({ name, character, songs: libraryEntries().map((e) => e.id) });
+    else if (this.pick.online === 'create') session.create({ name, character, course: this.courseSpec(this.pick.course) });
     else session.join({ room: this.pick.roomCode, name, character });
   }
 

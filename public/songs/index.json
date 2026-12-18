@@ -4,35 +4,51 @@
   "name": "John B Keane",
   "bpm": 129.998,
   "beats": 724,
-  "theme": "acid"
+  "theme": "acid",
+  "samples": [
+   "John B. Keane (voice)"
+  ]
  },
  {
   "id": "oro-mo-bhadin",
   "name": "Oro Mo Bhadin",
   "bpm": 132.0249,
   "beats": 839,
-  "theme": "inferno"
+  "theme": "inferno",
+  "samples": [
+   "Óró Mo Bháidín (traditional), sung by Mary Keane"
+  ]
  },
  {
   "id": "yu-ming-lush",
   "name": "Yu Ming Lush",
   "bpm": 131.9588,
   "beats": 848,
-  "theme": "ice"
+  "theme": "ice",
+  "samples": [
+   "Yu Ming Is Ainm Dom (short film, 2003)"
+  ]
  },
  {
   "id": "well-below-remix",
   "name": "Well Below Remix",
   "bpm": 130.0061,
   "beats": 424,
-  "theme": "toxic"
+  "theme": "toxic",
+  "samples": [
+   "Bodhrán loop from \"Well Below the Valley\" (traditional), Christy Moore, Live at the Point"
+  ]
  },
  {
   "id": "mumbro-top",
   "name": "Mumbro Top",
   "bpm": 131.997,
   "beats": 448,
-  "theme": "mono"
+  "theme": "mono",
+  "samples": [
+   "Words from a Leaving Certificate reading passage (Sliocht 1)"
+  ],
+  "ai": "the spoken vocal is a placeholder read by an AI voice; a real voice will replace it."
  },
  {
   "id": "drowsie-maggie",
