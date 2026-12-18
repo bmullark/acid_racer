@@ -11,6 +11,7 @@ import { roomCodeFromHash } from './net/serverUrl.js';
 import { toast } from './ui/toast.js';
 import { Menu } from './ui/menu/menu.js';
 import { bindRaceFlow } from './app/raceFlow.js';
+import { PresenceClient } from './net/presence.js';
 
 /**
  * Bootstrap: build the app context, wire the controls, load a song, start the frame loop.
@@ -20,6 +21,8 @@ const app = createApp();
 bindSongControls(app);
 bindProjectControls(app);
 bindWorldPanel(app);
+app.presence = new PresenceClient();
+app.presence.start();
 app.menu = new Menu(app);
 bindRaceFlow(app);
 

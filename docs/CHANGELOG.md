@@ -2,6 +2,15 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Music licence and credits, a simpler landing page  (branch `feat/track-flow-and-ships`)
+
+* **Landing page**: only **RACE** and **BUILD TRACK**. RACE opens **QUICK RACE** (track select, as before), **PRIVATE LOBBY** (open a room or join with a code) and **PUBLIC LOBBY**, which shows how many people have the game open (`POST /api/presence` heartbeat; [menu-and-leagues](features/menu-and-leagues.md)). Fullscreen is an icon in the corner; MUSIC & CREDITS is a small footer link.
+* **Fix:** the race API now accepts an `/api` prefix, so the REST routes work behind nginx (which forwards `/api/...` unchanged).
+
+* **Licences**: the code is MIT (`LICENSE`); the music is all rights reserved, free to listen and download for personal use (`MUSIC-LICENSE.md`). See [decision 032](decisions/032-music-licence.md).
+* **THE MUSIC** on the main menu: credits, the licence in short, and a SoundCloud link per song. The results card links to the song you just raced. Links come from an optional `soundcloud` field in `public/songs/index.json`, which `import-song` now keeps on a re-import. Each song can also list its **sample credits** (`samples`) and an **AI disclosure** (`ai`, for Mumbro Top's placeholder voice), shown under it.
+* **AI opt-out**: `robots.txt` turns away AI-training crawlers, `/.well-known/tdmrep.json` and a `tdm-reservation` header reserve the music from text and data mining.
+
 ## Calmer tracks that follow the song, orb shots, new craft  (branch `feat/track-flow-and-ships`)
 
 * **Less noise**: out on the track only one in three taps and hat orbs, and one in two notes and bass orbs, appear (the odd stride keeps the lanes alternating); hurdles are one in sixteen taps instead of one in eleven, slalom phrases one in eight, bass orbs eight beats apart, orb trails five orbs, and each wall ride or corner has one boost pad per side. **Breakdowns are the exception**: every orb, no hurdles or cones ([features/rhythm.md](features/rhythm.md)).

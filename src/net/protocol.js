@@ -45,6 +45,8 @@ export const CHAT_HISTORY = 40;             // lines kept for people who join la
 export const MAX_SPEED = 95;                // units per second a ship can plausibly cover (cruise is 20; a stacked boost about 60)
 export const MIN_RACE_MS = 15000;           // no finish counts if it is faster than this
 export const FIRE_COOLDOWN_MS = 400;
+export const PRESENCE_PING_MS = 30000;      // an open tab tells the server it is there this often ...
+export const PRESENCE_EXPIRE_MS = 75000;    // ... and drops off the online count after this long silent
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no I, L, O, 0, 1
 export const ROOM_CODE_LENGTH = 5;
 // [s, x] on the starting grid. Every x is inside a boost pad's reach (PAD_HALF_WIDTH): a racer who is not steering

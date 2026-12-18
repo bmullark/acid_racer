@@ -40,5 +40,5 @@ export function characterScreen(menu) {
     el('div', { class: 'menu-row' },
       menu.button(go, launch, 'go big'),
       online ? null : menu.button('COPY CHALLENGE LINK', () => copyChallengeLink(app, menu.pick.course, { character: chosen })),
-      menu.button('◀ BACK', () => menu.show(online === 'quick' ? 'main' : online === 'join' ? 'join' : 'tracks', online === 'create' ? { online: true } : undefined))));
+      menu.button('◀ BACK', () => menu.show(online === 'quick' ? 'race' : online === 'join' ? 'join' : 'tracks', online === 'create' ? { online: true } : undefined))));
 }

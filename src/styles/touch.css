@@ -28,7 +28,6 @@ body.touch-race #countdown { font-size: 120px; }
 body.touch-race #hud-msg { font-size: 36px; }
 
 .fs-btn { font-size: 18px; }
-.menu-list .fs-btn { margin-top: 6px; }
 
 /* a portrait phone cannot fit the controls and the road */
 #rotate-hint { display: none; }

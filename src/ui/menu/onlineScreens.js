@@ -14,13 +14,13 @@ function nameField() {
 /** RACE ONLINE: open a room, or join one with a code. */
 export function onlineScreen(menu) {
   return el('div', { class: 'menu-screen online' },
-    el('h2', {}, 'RACE A FRIEND'),
+    el('h2', {}, 'PRIVATE LOBBY'),
     el('p', { class: 'blurb' }, 'Head to head, live. Open a room and send the link, or enter a code a friend gave you.'),
     nameField(),
     el('div', { class: 'menu-list' },
       menu.button('OPEN A ROOM', () => menu.show('tracks', { online: true }), 'go big'),
       menu.button('JOIN WITH A CODE', () => menu.show('join'), 'big'),
-      menu.button('◀ BACK', () => menu.show('main'))));
+      menu.button('◀ BACK', () => menu.show('race'))));
 }
 
 /** Type a room code. */

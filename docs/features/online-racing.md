@@ -5,7 +5,7 @@ Race a friend live, on the same track, at the same time. The plan and the reason
 ## Playing
 
 1. Start the race server: `npm run server` (port 8787). For friends over the internet it has to be reachable by them (see *Hosting* below).
-2. **RACE A FRIEND (ONLINE)** on the menu -> **OPEN A ROOM** -> pick a track -> pick a racer. You are in the **lobby** with a 5-character room code.
+2. **RACE -> PRIVATE LOBBY** on the menu -> **OPEN A ROOM** -> pick a track -> pick a racer. You are in the **lobby** with a 5-character room code.
 3. **COPY INVITE LINK** and send it. The friend opens it, sees "YOU'RE INVITED TO ROOM ABCDE", taps **JOIN**, picks a racer, and lands in the lobby. (Or choose **JOIN WITH A CODE** and type it.)
 4. Each player's game **loads the room's track and song**, then shows READY. The host's **START RACE** lights up when there are at least two racers and everyone is ready.
 5. A shared **GET READY, 3, 2, 1, GO** counts down to the same instant for everyone, and the song starts on GO.
@@ -37,7 +37,7 @@ The test deployment (https://acidracer.mullark.ie, behind basic auth) serves the
 
 ## Public lobby
 
-**PUBLIC LOBBY (ONLINE)** on the main menu matches strangers. Pick a racer; the client sends `quick` with the library song ids it has, and the server (`server/matchmaking.js`) puts you in the **fullest open public lobby** that races one of those tracks, or opens a new public room on a random one.
+**RACE -> PUBLIC LOBBY** matches strangers (the button shows how many people have the game open). Pick a racer; the client sends `quick` with the library song ids it has, and the server (`server/matchmaking.js`) puts you in the **fullest open public lobby** that races one of those tracks, or opens a new public room on a random one.
 
 * **Nobody is host.** The lobby starts itself `PUBLIC_START_DELAY_MS` (8 s) after two racers are ready; the lobby shows "RACE STARTS IN n". If a racer is still loading when it ends, they watch that race instead of holding it up.
 * After the results (`PUBLIC_REMATCH_MS`, 20 s) the room returns to its lobby on a **different track** from its pool, and everyone loads it.

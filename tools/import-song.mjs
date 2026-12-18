@@ -37,6 +37,7 @@ import { packEvents } from './lib/events.mjs';
 import { generateFromEvents } from './lib/generateFromEvents.mjs';
 import { measureTiming } from './lib/align.mjs';
 import { exportBoostSample } from './lib/sample.mjs';
+import { upsertIndexEntry } from './lib/songIndex.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const USAGE = 'usage: import-song.mjs --als <set.als> --audio <mix.mp3|wav> --id <slug> [--name "Title"] [--cue kind=clipName ...] [--role "track=role" ...] [--boost-sample file] [--samples-dir dir] [--bpm n] [--beats n] [--offset s] [--keep-bpm] [--theme acid|ice|inferno|toxic|mono]';
@@ -73,7 +74,7 @@ function updateIndex(id, name, extra = {}) {
   const file = path.join(ROOT, 'public', 'songs', 'index.json');
   let index = [];
   try { index = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* first song */ }
-  fs.writeFileSync(file, JSON.stringify(index.filter((e) => e.id !== id).concat({ id, name, ...extra }), null, 1));
+  fs.writeFileSync(file, JSON.stringify(upsertIndexEntry(index, { id, name, ...extra }), null, 1));
 }
 
 const args = parseArgs(process.argv);

@@ -46,6 +46,8 @@ public/songs/john-b-keane/
 public/songs/index.json   the library list        (commit this)
 ```
 
+To link the song to SoundCloud, add `"soundcloud": "https://soundcloud.com/..."` to its entry in `index.json`; it shows on THE MUSIC screen and the results card, and survives a re-import. Credit anything you sample in `"samples": ["..."]`, and say so in `"ai": "..."` if any part is AI-generated; both show under the song. The song is covered by `MUSIC-LICENSE.md`.
+
 Reload the page and pick the song from **LIBRARY**. The first time you choose it the layout replaces your current track.
 
 ## Instrument roles

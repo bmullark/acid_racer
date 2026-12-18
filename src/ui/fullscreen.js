@@ -29,13 +29,20 @@ export async function toggleFullscreen() {
   } catch (e) { /* the browser said no: nothing useful to tell the player */ }
 }
 
-/** A ready-made ⛶ button that toggles fullscreen and keeps its label in step. Null where unsupported. */
-export function fullscreenButton() {
+/**
+ * A ready-made ⛶ button that toggles fullscreen and keeps its label in step. Null where unsupported.
+ * `iconOnly` drops the word (the menu puts it in a corner); the title still names it.
+ */
+export function fullscreenButton({ iconOnly = false } = {}) {
   if (!fullscreenSupported()) return null;
   const button = document.createElement('button');
-  button.className = 'fs-btn';
-  button.title = 'Fullscreen';
-  const sync = () => { button.textContent = isFullscreen() ? '✕ FULLSCREEN' : '⛶ FULLSCREEN'; };
+  button.className = iconOnly ? 'fs-btn icon' : 'fs-btn';
+  const sync = () => {
+    const on = isFullscreen();
+    button.textContent = iconOnly ? (on ? '✕' : '⛶') : on ? '✕ FULLSCREEN' : '⛶ FULLSCREEN';
+    button.title = on ? 'Leave fullscreen' : 'Fullscreen';
+    button.setAttribute('aria-label', button.title);
+  };
   button.addEventListener('click', () => toggleFullscreen());
   document.addEventListener('fullscreenchange', sync);
   document.addEventListener('webkitfullscreenchange', sync);

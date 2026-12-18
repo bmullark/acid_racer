@@ -10,6 +10,7 @@ It shares the Hetzner box with indy-kitty, the wedding site and n8n.
 | `/api/`, `/ws` | nginx proxies to :3200 (WebSocket upgrade headers on `/ws`) |
 | nginx site | `deploy/nginx.conf` → `/etc/nginx/sites-available/acidracer` |
 | Password | `/etc/nginx/acidracer.htpasswd` |
+| AI / TDM opt-out | `tdm-reservation` header in `deploy/nginx.conf`; `robots.txt` and `.well-known/tdmrep.json` ship in `dist/` ([decision 032](decisions/032-music-licence.md)) |
 
 The client picks `wss://<host>/ws` automatically on https, so no build setting is needed.
 

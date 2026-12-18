@@ -18,3 +18,6 @@ export function roomLink(location, code) {
   const server = new URLSearchParams(location.search).get('server');
   return `${location.origin}${location.pathname}${server ? `?server=${encodeURIComponent(server)}` : ''}#room=${code}`;
 }
+
+/** The presence heartbeat lives on the same server as the rooms: ws://host:8787/ws -> http://host:8787/api/presence. */
+export const presenceUrl = (wsUrl) => wsUrl.replace(/^ws/, 'http').replace(/\/ws$/, '') + '/api/presence';

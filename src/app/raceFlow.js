@@ -2,6 +2,9 @@ import { $, el, setHidden } from '../util/dom.js';
 import { CHARACTERS } from '../sim/characters.js';
 import { formatRaceTime } from '../util/format.js';
 import { copyChallengeLink } from './challengeLink.js';
+import { libraryEntries } from './songLibrary.js';
+import { soundcloudUrl } from './credits.js';
+import { listenLink } from '../ui/menu/musicScreen.js';
 
 /**
  * What happens when a race ends: league points, a verdict against a friend's challenge time, and
@@ -18,9 +21,12 @@ export function bindRaceFlow(app) {
   };
 }
 
-/** League progress and the challenge verdict. */
+/** League progress, the challenge verdict, and where to hear the song. */
 function extras(app, setup, player) {
   const out = [];
+  const song = libraryEntries().find((e) => e.id === setup.course.songId);
+  const href = song && soundcloudUrl(song);
+  if (href) out.push(el('div', { class: 'note' }, `♫ ${song.name.toUpperCase()} `, listenLink(href)));
   if (setup.online) {
     const waiting = app.race.ships.some((s) => !s.finished && !(app.race.spectating && s === app.race.player));
     out.push(el('div', { class: 'note' }, waiting ? `ROOM ${setup.online.code} · WAITING FOR THE OTHERS TO FINISH…` : `ROOM ${setup.online.code} · RACE OVER`));

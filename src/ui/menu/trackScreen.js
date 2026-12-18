@@ -28,5 +28,5 @@ export function trackScreen(menu, props = {}) {
         ? [menu.button('◀ BACK', () => menu.show('online'))]
         : [menu.button(`LEAGUE · ALL ${ids.length} TRACKS`, () => menu.startLeague(ids, 'LEAGUE'), 'go'),
           menu.button(`SPRINT LEAGUE · ${SPRINT} SHORTEST`, () => menu.startLeague(ids.slice(0, SPRINT), 'SPRINT LEAGUE')),
-          menu.button('◀ BACK', () => menu.show('main'))])));
+          menu.button('◀ BACK', () => menu.show('race'))])));
 }

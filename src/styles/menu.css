@@ -6,7 +6,12 @@
 .menu-screen h2 { margin: 0 0 12px; font-weight: normal; letter-spacing: 6px; color: var(--mag); font-size: 40px; }
 .logo.big { font-size: 112px; line-height: 1; margin-bottom: 32px; }
 .menu-list { display: flex; flex-direction: column; gap: 14px; align-items: center; }
-.menu-foot { margin-top: 28px; color: var(--muted); letter-spacing: 3px; }
+.menu-foot { margin-top: 28px; color: var(--muted); letter-spacing: 3px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.foot-link { font: inherit; font-size: 14px; letter-spacing: 3px; color: var(--muted); background: none; border: 0; box-shadow: none; padding: 2px 4px; cursor: pointer; opacity: 0.7; text-shadow: none; }
+.foot-link:hover { background: none; color: var(--cyan); opacity: 1; }
+.fs-btn.icon { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); font-size: 26px; line-height: 1; padding: 6px 10px; }
+.online-count { display: block; font-size: 18px; letter-spacing: 3px; color: var(--cyan); }
+.online-count:empty { display: none; }
 
 .menu-btn { font: inherit; font-size: 26px; letter-spacing: 3px; padding: 6px 22px; color: var(--acid); background: var(--button); border: 3px solid var(--line); cursor: pointer; }
 .menu-btn:hover { border-color: var(--acid); }
@@ -78,3 +83,14 @@
 .chat-input { flex: 1; font: inherit; font-size: 22px; padding: 4px 10px; color: var(--white); background: var(--well); border: 3px solid var(--line); min-width: 0; }
 .chat-send { font-size: 20px; }
 .lobby-watchers { color: var(--muted); letter-spacing: 3px; font-size: 18px; margin: 6px 0; }
+
+/* the music: credits, licence, SoundCloud links */
+.listen-link { color: var(--cyan); letter-spacing: 2px; text-decoration: none; border-bottom: 2px solid var(--line); }
+.listen-link:hover { color: var(--acid); border-color: var(--acid); }
+.music-list { list-style: none; padding: 0; margin: 8px auto 14px; max-width: 640px; font-size: 26px; }
+.music-list li { padding: 4px 0; text-align: left; }
+.music-title { display: flex; justify-content: space-between; gap: 16px; }
+.music-list small { display: block; color: var(--muted); font-size: 16px; text-shadow: none; }
+.music-list small.ai { color: var(--yellow); }
+.music-list b { font-weight: normal; color: var(--acid); letter-spacing: 2px; }
+.music .licence { color: var(--muted); font-size: 16px; max-width: 640px; margin: 18px auto 12px; text-shadow: none; }
