@@ -15,6 +15,7 @@ export const COLORS = {
   pipe: [1.0, 0.17, 0.85],
   rail: [0.5, 1.0, 0.1],
   whoop: [0.0, 0.9, 0.75],            // the crest bands on a pump track
+  smash: [0.5, 1.0, 1.0],             // sparks of an obstacle an orb shot breaks (not themed)
 };
 
 /** Hex colours for solid meshes. */
@@ -24,6 +25,7 @@ export const HEX = {
   obstacle: 0x8a1030,
   obstacleEdge: 0xffe600,
   orb: 0x00f0ff,
+  bolt: 0x7dfcff,                // an orb shot in flight
   wallPad: 0xffe600,
   wallPadAlt: 0xff8a00,
   wallPadEdge: 0xffffff,

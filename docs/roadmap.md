@@ -12,7 +12,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 | Songs | Six: John B Keane (hand-built), Oro Mo Bhadin, Yu Ming Lush, Well Below Remix, Mumbro Top, Drowsie Maggie (generated from their arrangements) |
 | Rhythm | Hat, snare, melody and bass orbs, hurdles and slalom cones, scenery, all timed to the song; a quiet boost |
 | Menu | RACE (quick race, private lobby, public lobby with an online count) / BUILD TRACK, track select, leagues, five racers, challenge links, music credits |
-| Online | Share codes; race API (publish, fetch, browse, run submission, leaderboard); **live head-to-head rooms** (lobby, invite link, shared countdown, interpolated ships, relayed weapons, finish times). Not yet: replays and verified times, production hosting (a test box exists), accounts |
+| Online | Share codes; race API (publish, fetch, browse, run submission, leaderboard); **live head-to-head rooms** (lobby, invite link, shared countdown, interpolated ships, relayed weapons, finish times). Accounts (sign in, admins edit the default tracks). Not yet: replays and verified times, production hosting (a test box exists) |
 | Quality | Lint clean, 105 tests, production build; browser checks by script, not by hand |
 
 ## Known limitations

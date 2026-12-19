@@ -1,8 +1,8 @@
-import { BOLT_COST } from '../sim/constants.js';
 import { BOLT_ID } from '../sim/weapons.js';
+import { COLORS } from '../gfx/palette.js';
 
 /**
- * The player pressing FIRE: check the charge, apply the weapon through the
+ * The player pressing F + BACK (the rear weapon): check the charge, apply the weapon through the
  * WeaponSystem, then give it a sound, particles and a HUD callout.
  * `race` supplies { weapons, player, ships, track, audio, hud, camera, effects }.
  */
@@ -24,17 +24,16 @@ export function fireWeapon(race) {
   race.online?.onLocalFire(def.id);
 }
 
-/** The player pressing ORB: spend 3 orbs on a bolt that flies ahead and slows the first racer it reaches. */
+/** The player tapping F: one orb, one bolt, straight out of the nose. */
 export function fireBolt(race) {
-  const { weapons, player, audio, hud, camera } = race;
+  const { weapons, player, track, audio, hud, camera } = race;
   if (!weapons.canFireBolt(player)) {
-    if (!player.finished && player.orbs < BOLT_COST) hud.flash(`${BOLT_COST - player.orbs} MORE ORBS TO FIRE`, 0.9);
+    if (!player.finished && player.orbs < 1) hud.flash('NO ORBS · COLLECT SOME TO FIRE', 0.9);
     return;
   }
-  weapons.fireBolt(player);
-  audio.sfx.exhaust();
-  camera.kick(0.25);
-  hud.flash('ORB SHOT!', 0.9);
+  weapons.fireBolt(player, track);
+  audio.sfx.laser();
+  camera.kick(0.2);
   race.online?.onLocalFire(BOLT_ID);
 }
 
@@ -44,10 +43,22 @@ export function hazardTripped({ ship }, race) {
   if (ship === race.player) race.hud.flash('SLICKED!', 1);
 }
 
-/** A bolt hit a ship. */
-export function boltHit({ ship }, race) {
-  race.effects.puff(ship, race.track, 8);
-  if (ship === race.player) race.hud.flash('ORB SHOT!', 1);
+/**
+ * A bolt struck a racer (the player's HUD message comes from its 'slowed' event) or smashed an obstacle.
+ * Contact sounds like a crash, when the player is in it: their shot, or them being hit.
+ */
+export function boltEvent(e, race) {
+  const { effects, track, hud, player, audio } = race;
+  const mine = e.bolt.owner === player;
+  if (e.type === 'smash') {
+    const o = e.obstacle;
+    effects.burst({ s: o.s, x: o.x, y: track.height(track.sample(o.s), o.x) + 1.5 }, track, COLORS.smash, 20);
+    if (mine) audio.sfx.crash(1);
+    return;
+  }
+  if (mine || e.ship === player) audio.sfx.crash(1);
+  effects.puff(e.ship, track, e.stalled ? 16 : 6);
+  if (e.bolt.owner === player) hud.flash(e.stalled ? `${e.ship.name} STALLED!` : 'HIT!', e.stalled ? 1.2 : 0.6);
 }
 
 /**
@@ -57,7 +68,7 @@ export function boltHit({ ship }, race) {
 export function handleRemoteFire(race, message, shooter) {
   if (!shooter) return;
   const { weapons, player, track, effects, audio } = race;
-  if (message.weapon === BOLT_ID) { weapons.launchBolt({ s: message.s, x: message.x, vs: shooter.vs, id: shooter.id }); audio.sfx.exhaust(); return; }
+  if (message.weapon === BOLT_ID) { weapons.launchBolt({ s: message.s, x: message.x, vs: shooter.vs, heading: message.h ?? shooter.heading, id: shooter.id }, track); audio.sfx.laser(0.5); return; }
   const state = { s: message.s, x: message.x, y: shooter.y, vs: shooter.vs, heading: shooter.heading };
   if (weapons.def.effect === 'blast') effects.blast(shooter, track);
   else if (weapons.def.effect === 'pulse') effects.pulse(shooter, track, weapons.def.color);

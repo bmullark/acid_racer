@@ -2,13 +2,15 @@
 
 Everything here lives in `src/sim/` and has no browser dependencies. It runs under `node --test`.
 
-## Tempo sync: one beat = 10 units
+## Tempo sync: one beat of the song = 17.5 units
 
-The central idea. `BEAT_UNITS = 10` and cruise speed `V0 = 20` units per sim-second at 120 BPM, so a ship at cruise covers **10 units per beat**. Every piece length is a multiple of 10 (`pieces.js`), so a piece always lasts a whole number of beats.
+`BEAT_UNITS = 10` and cruise speed `V0 = 20` units per sim-second at 120 BPM, so a ship at cruise covers **10 units per beat**. Every piece length is a multiple of 10 (`pieces.js`).
 
-The race advances the sim by `dt * (bpm / 120)`. A track is therefore geometrically identical at any tempo, and "beat 144 of the song" is always about `s = 2 + 144 * 10` along the track (`beatToTrackS`).
+Nobody races at cruise, though. A racer holding the throttle and boosting goes about `RACE_PACE = 1.75` times as fast, so the song is laid along the track at **`UNITS_PER_BEAT = 17.5` units per beat** ([decision 034](../decisions/034-race-pace.md)). Convert with `sim/tempo.js` (`unitsToSeconds`, `secondsToUnits`, `unitsToBeats`); never with a bare 10.
 
-Boosts make you arrive early; crashes make you late. Pints sit at the *nominal* position, so they drift against the song if you drive very differently from cruise.
+The race advances the sim by `dt * (bpm / 120)`. A track is therefore geometrically identical at any tempo, and "beat 144 of the song" is always about `s = 2 + 144 * 17.5` along the track (`beatToTrackS`).
+
+Racing harder than that makes you arrive early; crashing makes you late. Pints sit at the *nominal* position, so they drift against the song if you drive very differently from race pace. Rhythm orbs don't: they are placed ahead of you from your actual speed (`rhythm.js`).
 
 ## The track (`track.js`)
 

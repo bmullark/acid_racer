@@ -1,18 +1,22 @@
 import { PIECES } from './pieces.js';
 import { clamp } from '../util/math.js';
+import { THROTTLE, AI_BOOST_BEATS, AI_BOOST } from './constants.js';
 
 const LANES = [-5.5, -2.5, 0, 2.5, 5.5];
 
 /**
  * A lane-picking driver that produces the same inputs a player would:
  * dodges obstacles, centres for jumps and pads, rides outer walls when skilled,
- * spins in the air, and rubber-bands toward the player.
+ * spins in the air, and rubber-bands toward the player. Like a player it holds the throttle and boosts
+ * every couple of beats (the rhythm orbs are the player's alone, so this stands in for collecting them).
  */
 export class AIDriver {
   constructor(ship, rng) {
     this.ship = ship;
     this.laneBias = (rng() - 0.5) * 4;
     this.wanderPhase = rng() * 10;
+    this.boostPhase = rng() * AI_BOOST_BEATS;
+    this.lastBoost = -1;
   }
 
   control(track, playerS, dt, time) {
@@ -34,12 +38,15 @@ export class AIDriver {
 
     // rubber band: lag behind -> a little faster, lead -> a little slower
     const gap = playerS - sh.s;
-    let speedMul = sh.skill * (1 + clamp(gap / 220, -0.1, 0.16));
+    let speedMul = THROTTLE * sh.skill * (1 + clamp(gap / 220, -0.1, 0.16));
     if (kind === 'jump' || jumpAhead) speedMul = Math.max(speedMul, 1.0);
 
     const trick = !sh.grounded && sh.airTime > 0.3 && sh.skill > 0.97 && sh.spin < 6.4 && sh.airTime < 1.5;
     void dt;
-    return { steer, speedMul, trick };
+    const beat = Math.floor((time * 2 + this.boostPhase) / AI_BOOST_BEATS);      // race seconds, counted as beats at 120 BPM (two a second)
+    const boost = beat !== this.lastBoost ? AI_BOOST * sh.skill : 0;
+    this.lastBoost = beat;
+    return { steer, speedMul, trick, boost };
   }
 
   /** Pick the free lane furthest from the obstacles ahead. */

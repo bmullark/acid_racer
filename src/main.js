@@ -12,6 +12,10 @@ import { toast } from './ui/toast.js';
 import { Menu } from './ui/menu/menu.js';
 import { bindRaceFlow } from './app/raceFlow.js';
 import { PresenceClient } from './net/presence.js';
+import { MenuRadio } from './audio/menuRadio.js';
+import { SoundSettings } from './app/soundSettings.js';
+import { Account } from './net/account.js';
+import { loadDefaultTracks, bindDefaultTrackControls } from './app/defaultTracks.js';
 
 /**
  * Bootstrap: build the app context, wire the controls, load a song, start the frame loop.
@@ -21,8 +25,12 @@ const app = createApp();
 bindSongControls(app);
 bindProjectControls(app);
 bindWorldPanel(app);
+app.account = new Account();
+const refreshDefaultTrackControls = bindDefaultTrackControls(app);
 app.presence = new PresenceClient();
 app.presence.start();
+app.radio = new MenuRadio();
+app.sound = new SoundSettings(app);
 app.menu = new Menu(app);
 bindRaceFlow(app);
 
@@ -40,9 +48,12 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-/** The project remembers its song; fall back to the built-in demo. */
+/** The project remembers its song; fall back to the built-in demo. Edited default tracks are fetched first, so every song load sees them. */
 async function loadStartingSong() {
+  await app.account.restore();
+  await loadDefaultTracks(app.account);
   await initSongLibrary(app);
+  refreshDefaultTrackControls();
   const restored = app.project.songId ? await loadLibrarySong(app, app.project.songId, { applyLayout: false }) : false;
   if (restored) return;
   try { await app.audio.loadDemo(); } catch (e) { console.error('demo render failed', e); }

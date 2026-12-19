@@ -1,5 +1,6 @@
 import { Track } from '../../src/sim/track.js';
 import { findSections, arpRuns, BAR } from './sections.mjs';
+import { RACE_PACE } from '../../src/sim/constants.js';
 
 /**
  * Build a track from a song's own instrument events, so the road follows the arrangement:
@@ -127,9 +128,11 @@ export function closestApproach(layout) {
 
 /** @returns {{type:string, zone:string}[]} a track that follows the song, and never crosses itself. */
 export function generateFromEvents({ events, totalBeats }) {
+  // the song is raced at RACE_PACE, so stretch its arrangement to the track's cruise-beat timeline
+  const paced = { ...events, tick: events.tick * RACE_PACE }, length = totalBeats * RACE_PACE;
   let best = null, bestGap = -1;
   for (let seed = 1; seed <= 60; seed++) {
-    const layout = build(events, totalBeats, seed);
+    const layout = build(paced, length, seed);
     const gap = closestApproach(layout);
     if (gap > bestGap) { best = layout; bestGap = gap; }
     if (gap > MIN_GAP + 10) break;

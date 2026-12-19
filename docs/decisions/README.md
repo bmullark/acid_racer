@@ -8,7 +8,7 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 |---|---|---|
 | [001](001-vanilla-stack.md) | Vanilla JavaScript, Three.js and Web Audio on Vite | Accepted |
 | [002](002-track-space-simulation.md) | Ships live in track space (s, x, y) | Accepted |
-| [003](003-beat-time.md) | Time is beats: 10 track units per beat, piece lengths in whole beats | Accepted |
+| [003](003-beat-time.md) | Time is beats: 10 track units per beat, piece lengths in whole beats (the song's pace along the track: [034](034-race-pace.md)) | Accepted |
 | [004](004-pure-sim-layering.md) | A pure `sim/` layer; dependencies point downward | Accepted |
 | [005](005-songs-from-ableton.md) | Songs come from the author's Ableton projects; audio is never committed | Accepted |
 | [006](006-layout-generation.md) | Tracks are hand-built per song, with a generator as a fallback | Accepted |
@@ -38,3 +38,7 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [030](030-hetzner-test-deployment.md) | Test deployment on the existing Hetzner box, behind basic auth | Accepted |
 | [031](031-calmer-tracks-orb-shots-craft.md) | Producer-style track generation, thinned orbs, the orb shot, five craft designs | Accepted |
 | [032](032-music-licence.md) | Code is MIT; the music is all rights reserved with a free-listening permission and an AI/TDM opt-out | Accepted |
+| [033](033-menu-radio.md) | The menu radio plays through its own `<audio>` element, not the AudioEngine | Accepted |
+| [034](034-race-pace.md) | Songs are laid along the track at race pace (throttle + boosting), not cruise pace; the AI throttles and boosts too | Accepted |
+| [035](035-accounts.md) | Accounts on the race server (PBKDF2, hashed session tokens in their own header); admins named in server config; admins edit the default tracks | Accepted |
+| [036](036-straight-orb-shots.md) | One orb, one straight shot on F; F + back is the rear weapon; three hits stall; R only retries from the results | Accepted |

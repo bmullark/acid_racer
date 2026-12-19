@@ -8,7 +8,7 @@ import { AIDriver } from '../src/sim/aiDriver.js';
 import { RhythmSpawner } from '../src/sim/rhythm.js';
 import { ReactiveMix } from '../src/audio/reactiveMix.js';
 import { classifyBreak, arpRuns } from '../tools/lib/sections.mjs';
-import { BEAT_UNITS } from '../src/sim/constants.js';
+import { UNITS_PER_BEAT } from '../src/sim/constants.js';
 import { pieces, runShip, cruise } from './helpers.mjs';
 
 const root = new URL('../public/songs/', import.meta.url);
@@ -49,7 +49,7 @@ for (const { id } of library) {
   test(`${id}: the track is as long as the song, the AI laps it without falling, and it has sharp corners`, () => {
     const song = load(id);
     const track = new Track(song.layout, { cues: song.cues });
-    assert.ok(Math.abs(track.length / BEAT_UNITS - song.beats) <= 2, 'the track is as long as the song (to within a bar)');
+    assert.ok(Math.abs(track.length / UNITS_PER_BEAT - song.beats) <= 2, 'the track lasts as long as the song at race pace (to within a bar)');
     assert.ok(song.layout.filter((p) => /^sharp/.test(p.type)).length >= 4, 'sharp corners');
     const driver = new AIDriver(new Ship('ai', { skill: 1 }), () => 0.5);
     const r = runShip(track, (ship, t) => { driver.ship = ship; return driver.control(track, ship.s, 1 / 60, t); }, { bpm: song.bpm, maxSeconds: 900 });

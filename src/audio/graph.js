@@ -1,14 +1,16 @@
 /**
  * Builds the Web Audio node graph. Returns a plain object of named nodes.
  *
- *   song -> musicGain -> highpass -> lowpass -> level -> master -> compressor -> out
- *                                        \-> echoSend -> delay(feedback) -> master
- *   synth effects (wind, scrape, rivals, tension, riser, one-shots) -> fx -> master
+ *   song -> musicGain -> musicVolume -> highpass -> lowpass -> level -> master -> compressor -> out
+ *                                                       \-> echoSend -> delay(feedback) -> master
+ *   synth effects (scrape, rivals, tension, riser, one-shots) -> fx -> master
+ *   the boost sound and the wind -> boostBus -> fx
  *
- * The reactive layer (reactiveMix.js) moves the filter / gain parameters;
- * nothing in here changes after construction.
+ * The reactive layer (reactiveMix.js) moves the filter / gain parameters. The player's volume
+ * settings (app/soundSettings.js) set musicVolume, fx and boostBus; nothing else changes after construction.
  */
 const RIVAL_VOICES = 4;
+export const FX_LEVEL = 0.7;          // the effects bus at full volume, under the music
 
 export function buildGraph(ctx, beatDur) {
   const filter = (type, freq = 1000, q = 0.7) => {
@@ -28,7 +30,8 @@ export function buildGraph(ctx, beatDur) {
   const hp = filter('highpass', 25);
   const lp = filter('lowpass', 20000);
   const level = ctx.createGain();
-  musicGain.connect(hp); hp.connect(lp); lp.connect(level); level.connect(master);
+  const musicVolume = gain(1);
+  musicGain.connect(musicVolume); musicVolume.connect(hp); hp.connect(lp); lp.connect(level); level.connect(master);
 
   // beat-synced echo, fed from the filtered music
   const echoSend = gain(0.08);
@@ -40,8 +43,10 @@ export function buildGraph(ctx, beatDur) {
   echoTone.connect(master);
 
   // sound effects bus
-  const fx = gain(0.7);
+  const fx = gain(FX_LEVEL);
   fx.connect(master); fx.connect(echoSend);
+  const boostBus = gain(1);
+  boostBus.connect(fx);
 
   // shared noise
   const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -50,7 +55,7 @@ export function buildGraph(ctx, beatDur) {
   const loopNoise = () => { const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true; n.start(); return n; };
 
   const wind = { filter: filter('bandpass', 800, 0.8), gain: gain(0) };
-  loopNoise().connect(wind.filter); wind.filter.connect(wind.gain); wind.gain.connect(fx);
+  loopNoise().connect(wind.filter); wind.filter.connect(wind.gain); wind.gain.connect(boostBus);
 
   const scrape = { filter: filter('bandpass', 2400, 3), gain: gain(0) };
   loopNoise().connect(scrape.filter); scrape.filter.connect(scrape.gain); scrape.gain.connect(fx);
@@ -59,7 +64,7 @@ export function buildGraph(ctx, beatDur) {
   loopNoise().connect(riser.filter); riser.filter.connect(riser.gain); riser.gain.connect(fx);
 
   return {
-    master, musicGain, hp, lp, level, echoSend, delay, fx, noiseBuf,
+    master, musicGain, musicVolume, hp, lp, level, echoSend, delay, fx, boostBus, noiseBuf,
     wind, scrape, riser,
     rivals: Array.from({ length: RIVAL_VOICES }, () => buildRivalVoice(ctx, filter, fx)),
     tension: buildTensionVoice(ctx, filter, fx),

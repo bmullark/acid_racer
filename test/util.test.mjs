@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { unitsToSeconds, secondsToUnits } from '../src/sim/tempo.js';
+import { UNITS_PER_BEAT, RACE_PACE, BEAT_UNITS } from '../src/sim/constants.js';
 import { formatClock, formatRaceTime } from '../src/util/format.js';
 import { clamp, lerp, seededRandom, smooth, boxBlur } from '../src/util/math.js';
 
 test('tempo conversion round-trips', () => {
-  assert.equal(unitsToSeconds(10, 120), 0.5);                  // one beat at 120 BPM
+  assert.equal(unitsToSeconds(UNITS_PER_BEAT, 120), 0.5);      // one beat at 120 BPM, raced at RACE_PACE
+  assert.equal(UNITS_PER_BEAT, BEAT_UNITS * RACE_PACE);
+  assert.ok(RACE_PACE > 1.4 && RACE_PACE < 2.1, 'a racer holding throttle and boosting goes about this much faster than cruise');
   assert.ok(Math.abs(secondsToUnits(unitsToSeconds(137, 93), 93) - 137) < 1e-9);
 });
 

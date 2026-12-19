@@ -40,12 +40,12 @@ export class SoundEffects {
     n.start(t); n.stop(t + dur + 0.1);
   }
 
-  tone(t, type, f0, f1, dur, peak) {
-    const { ctx, graph } = this;
+  tone(t, type, f0, f1, dur, peak, bus = this.graph.fx) {
+    const { ctx } = this;
     const o = ctx.createOscillator(); o.type = type;
     o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
     const g = ctx.createGain(); this.envelope(g, t, peak, 0.005, dur);
-    o.connect(g); g.connect(graph.fx);
+    o.connect(g); g.connect(bus);
     o.start(t); o.stop(t + dur + 0.05);
   }
 
@@ -68,7 +68,7 @@ export class SoundEffects {
     else this.softSwell(t);
   }
 
-  /** Play a decoded sample through a gentle low-pass with a soft attack, into the effects bus (so it shares the echo). */
+  /** Play a decoded sample through a gentle low-pass with a soft attack, into the boost bus (inside the effects, so it shares the echo). */
   sampleSwell(buffer, t, peak, maxSeconds) {
     const { ctx, graph } = this;
     const src = ctx.createBufferSource(); src.buffer = buffer;
@@ -78,12 +78,12 @@ export class SoundEffects {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(peak, t + 0.08);
     g.gain.setTargetAtTime(0.0001, t + Math.max(0.12, length - 0.4), 0.1);
-    src.connect(lp); lp.connect(g); g.connect(graph.fx);
+    src.connect(lp); lp.connect(g); g.connect(graph.boostBus);
     src.start(t); src.stop(t + length + 0.2);
   }
 
   softSwell(t) {
-    this.tone(t, 'sine', 110, 165, 0.5, 0.07);
+    this.tone(t, 'sine', 110, 165, 0.5, 0.07, this.graph.boostBus);
   }
 
   /** A tiny closed-hat style tick for hitting a snare tap. */
@@ -178,6 +178,15 @@ export class SoundEffects {
     this.noiseBurst(t, 0.9, 'lowpass', 3200, 140, 0.7);
     this.tone(t, 'sawtooth', 90, 38, 0.6, 0.45);
     this.tone(t + 0.05, 'square', 60, 28, 0.5, 0.25);
+  }
+
+  /** The orb shot: a bright laser "pew", a fast square zap falling over a detuned saw. `level` is quieter for other racers' shots. */
+  laser(level = 1) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.tone(t, 'square', 2200, 240, 0.13, 0.2 * level);
+    this.tone(t, 'sawtooth', 1650, 190, 0.16, 0.1 * level);
+    this.tone(t + 0.012, 'sine', 3300, 900, 0.07, 0.08 * level);
   }
 
   /** Entering a portal: a rising whoosh. */

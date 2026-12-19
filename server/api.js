@@ -1,5 +1,6 @@
 import { validateRaceCode, cleanName, LIMITS } from './validate.js';
 import { Presence } from './presence.js';
+import { createAccountRoutes } from './accountRoutes.js';
 
 const ID_LENGTH = 12;
 const MAX_LIST = 50;
@@ -26,12 +27,15 @@ const publicRace = (r) => ({ id: r.id, code: r.code, name: r.name, songId: r.son
  *   POST /races/:id/runs          { name, timeMs }               submit a time
  *   GET  /races/:id/leaderboard                                  best time per name
  *   POST /presence                { id }                        an open tab's heartbeat: { online }
+ *   /auth/..., /tracks/...                                       accounts and the default tracks (server/accountRoutes.js)
  *
  * Paths may carry an /api prefix (nginx forwards /api/... unchanged).
  *
  * See docs/architecture/online.md for the plan this is stage 2 of.
  */
-export function createApi(store, { now = () => Date.now(), presence = new Presence({ now }) } = {}) {
+export function createApi(store, { now = () => Date.now(), presence = new Presence({ now }), admins = [] } = {}) {
+  const accountRoutes = createAccountRoutes(store, { now, admins, json, fail });
+
   async function publish(request) {
     const body = await request.json().catch(() => null);
     let race;
@@ -87,10 +91,12 @@ export function createApi(store, { now = () => Date.now(), presence = new Presen
     const parts = url.pathname.split('/').filter(Boolean);
     if (parts[0] === 'api') parts.shift();
     if (parts[0] === 'presence') return request.method === 'POST' ? ping(request) : fail(405, 'method not allowed');
-    if (parts[0] !== 'races') return fail(404, 'not found');
     const [, id, sub] = parts;
     const { method } = request;
     try {
+      const answered = await accountRoutes(request, parts);
+      if (answered) return answered;
+      if (parts[0] !== 'races') return fail(404, 'not found');
       if (!id) return method === 'POST' ? await publish(request) : method === 'GET' ? await browse(url) : fail(405, 'method not allowed');
       if (!sub) return method === 'GET' ? await fetchOne(id) : fail(405, 'method not allowed');
       if (sub === 'runs') return method === 'POST' ? await submitRun(id, request) : fail(405, 'method not allowed');

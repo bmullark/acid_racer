@@ -1,3 +1,5 @@
+import { THROTTLE, BRAKE } from '../sim/constants.js';
+
 /**
  * Keyboard (or on-screen touch buttons) -> ship input.
  *
@@ -5,12 +7,18 @@
  *   SPACE          hop (on the ground). Press again in the air to spin.
  *   SHIFT / Z      spin in the air (hold); on the ground, hold while steering to DRIFT (release for a boost)
  *   SPACE on the whoops: pump on the crests
- *   F              fire the weapon (once you hold enough pints)
- *   E              fire an orb shot ahead (once you hold 3 orbs)
+ *   F              tap: an orb shot straight ahead (one orb each)
+ *   F + BACK       the track's rear weapon (the pint exhaust ...), either key first
+ *   R              retry, only once the race is over (mid-race it was too easy to hit by accident)
  *
  * The air spin needs a *fresh* press so the same SPACE press that started a
  * hop doesn't also start a (crash-prone) spin.
+ *
+ * A tap of F fires on release, so that pressing BACK while F is still down can turn it into the rear weapon
+ * instead; with BACK already held, F fires the rear weapon at once.
  */
+const BACK_KEYS = ['ArrowDown', 'KeyS'];
+
 export class PlayerInput {
   /** @param {{onExit: () => void, onRestart: () => void, isAirborne: () => boolean}} handlers */
   constructor(handlers) {
@@ -19,6 +27,7 @@ export class PlayerInput {
     this.hopQueued = false;
     this.fireQueued = false;
     this.boltQueued = false;
+    this.fPending = false;
     this.spaceFresh = false;
     this.onKey = (e) => this.handleKey(e);
   }
@@ -27,7 +36,7 @@ export class PlayerInput {
   detach() { window.removeEventListener('keydown', this.onKey); window.removeEventListener('keyup', this.onKey); }
 
   /** Forget held keys and queued presses (new race). */
-  reset() { this.keys = {}; this.hopQueued = false; this.fireQueued = false; this.boltQueued = false; this.spaceFresh = false; }
+  reset() { this.keys = {}; this.hopQueued = false; this.fireQueued = false; this.boltQueued = false; this.fPending = false; this.spaceFresh = false; }
 
   handleKey(e) {
     this.setKey(e.code, e.type === 'keydown', e.repeat);
@@ -40,12 +49,20 @@ export class PlayerInput {
    */
   setKey(code, down, repeat = false) {
     this.keys[code] = down;
-    if (!down) return;
+    if (!down) {
+      if (code === 'KeyF' && this.fPending) { this.fPending = false; this.boltQueued = true; }
+      return;
+    }
     if (code === 'Escape') this.handlers.onExit();
     if (code === 'KeyR') this.handlers.onRestart();
     if (repeat) return;
-    if (code === 'KeyF') this.fireQueued = true;
-    if (code === 'KeyE') this.boltQueued = true;
+    const backHeld = BACK_KEYS.some((k) => this.keys[k]);
+    if (code === 'RearFire') this.fireQueued = true;
+    if (code === 'KeyF') {
+      if (backHeld) this.fireQueued = true;
+      else this.fPending = true;
+    }
+    if (BACK_KEYS.includes(code) && this.fPending) { this.fPending = false; this.fireQueued = true; }
     if (code === 'Space') {
       this.hopQueued = true;
       this.spaceFresh = this.handlers.isAirborne();
@@ -65,7 +82,7 @@ export class PlayerInput {
     this.boltQueued = false;
     return {
       steer: (right ? 1 : 0) - (left ? 1 : 0),
-      speedMul: 1 + (up ? 0.25 : 0) - (down ? 0.45 : 0),
+      speedMul: (up ? THROTTLE : 1) - (down ? BRAKE : 0),
       trick: !!((k.Space && this.spaceFresh) || k.ShiftLeft || k.ShiftRight),
       drift: !!(k.ShiftLeft || k.ShiftRight || k.KeyZ),
       hop,

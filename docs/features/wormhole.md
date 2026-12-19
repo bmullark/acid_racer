@@ -22,7 +22,7 @@ Uniforms: `uTime`, `uBeat`, `uAlpha`. In the builder `uAlpha` is 0.22 so you can
 
 ## Cockpit camera
 
-`CameraRig` computes a chase position and a cockpit position (0.5 units ahead of the ship, 0.55 up). While the player is in a `worm` piece the blend eases to 1 over about a quarter of a second; leaving eases out a little faster. At full blend the camera snaps tightly to the cockpit, the FOV widens by 22 degrees, the ship mesh is hidden and a CSS cockpit frame (pillars and dashboard) fades in.
+`CameraRig` computes a chase position and a cockpit position (0.5 units ahead of the ship, 0.55 up). While the player is in a `worm` piece the blend eases to 1 over about a quarter of a second; leaving eases out a little faster. At full blend the camera snaps tightly to the cockpit, the FOV widens by 22 degrees, the ship mesh is hidden and a CSS cockpit frame (pillars and dashboard) fades in. An air spin rolls the view with the craft (`player.spin`, weighted by the blend), so a flip in the tube turns the world around you; the cockpit frame stays put, as it would around a real pilot. The chase cam does not roll with a spin.
 
 ## Music
 

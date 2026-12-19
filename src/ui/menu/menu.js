@@ -10,6 +10,8 @@ import { characterScreen } from './characterScreen.js';
 import { standingsScreen } from './standingsScreen.js';
 import { musicScreen } from './musicScreen.js';
 import { raceScreen } from './raceScreen.js';
+import { soundScreen } from './soundScreen.js';
+import { accountScreen } from './accountScreen.js';
 import { onlineScreen, joinScreen, lobbyScreen } from './onlineScreens.js';
 import { ChatPanel } from './chatPanel.js';
 import { OnlineSession } from '../../net/session.js';
@@ -17,7 +19,7 @@ import { raceServerUrl } from '../../net/serverUrl.js';
 import { getPlayerName } from './playerName.js';
 import { courseShareCode } from '../../race/course.js';
 
-const SCREENS = { main: mainScreen, race: raceScreen, tracks: trackScreen, character: characterScreen, standings: standingsScreen, music: musicScreen, online: onlineScreen, join: joinScreen, lobby: lobbyScreen };
+const SCREENS = { main: mainScreen, race: raceScreen, tracks: trackScreen, character: characterScreen, standings: standingsScreen, music: musicScreen, sound: soundScreen, account: accountScreen, online: onlineScreen, join: joinScreen, lobby: lobbyScreen };
 
 /**
  * The landing menu: RACE / BUILD TRACK, then a track (or a league), then a character. Each screen is a

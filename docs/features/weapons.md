@@ -1,6 +1,6 @@
 # Weapons
 
-Pints aren't only a boost: each one adds a **charge**. When you hold enough (3 by default) press **F** to fire the track's weapon. The HUD shows ●●○ pips and the weapon's name; it lights up when you're ready.
+Pints aren't only a boost: each one adds a **charge**. When you hold enough (3 by default) press **F + Down** (Down first or F first, either works; **REAR** on touch) to fire the track's rear weapon. The HUD shows ●●○ pips and the weapon's name; it lights up when you're ready.
 
 | Weapon | Effect | Default |
 |---|---|---|
@@ -16,9 +16,15 @@ Pints aren't only a boost: each one adds a **charge**. When you hold enough (3 b
 
 ## The orb shot
 
-Every orb you collect (hats, taps, notes, bass and trail orbs; not wall pads or pints) is a round, up to 9. Press **E** (the **ORB** button on touch) with 3 to fire a **bolt** ahead of you. It flies faster than any ship, follows your lane, and slows the first racer it reaches (to half speed for 2 s) with a small skid; it fizzles out after 180 units. The ORBS box in the HUD shows ●●○ and goes green when a shot is ready. It is the same on every track (the track's own weapon, the pint exhaust by default, still needs 3 pints and **F**).
+Every orb you collect (hats, taps, notes, bass and trail orbs; not wall pads or pints) is **one shot**, and you carry up to **5**. **Tap F** (the **ORB** button on touch) to fire a **bolt**. The shot goes off when you let go of F, so that pressing Down while F is still held can turn it into the rear weapon instead.
 
-Online it is relayed as a `fire` with weapon `bolt` (`SHOT_IDS` in `src/sim/weapons.js`); each receiver launches the bolt from the shooter's position and only a bolt that reaches *them* slows them. Rules: `src/sim/weaponSystem.js` (`fireBolt`, `launchBolt`, `updateBolts`); constants `BOLT_*` in `src/sim/constants.js`.
+* It flies **straight**, the way your nose points, faster than any ship. It does not follow the road: on a bend the road turns away under it and it ends in the wall. Aim down the straights, or lead a corner.
+* It **smashes the first obstacle** it touches (cones, hurdles, gauntlet blocks), which stays gone for the rest of the race. The shot is spent.
+* A racer it reaches is **jolted** (a skid and 80% speed for half a second). The **third hit** on the same racer **stalls** them: they keep a fifth of their speed and crawl for 1.4 s, and their count starts again.
+* It sounds like a laser (`sfx.laser`, quieter for other racers' shots); contact with an obstacle or a racer plays the crash sound when it is your shot or you are the one hit.
+* Shots are 0.35 s apart; a bolt fizzles out after 180 units. The ORBS box shows ●●●○○ and goes green while you hold one.
+
+Online it is relayed as a `fire` with weapon `bolt` (`SHOT_IDS` in `src/sim/weapons.js`) and the shooter's heading `h`; each receiver launches the bolt from the shooter's position and heading, and only a bolt that reaches *them* strikes them, so each player counts the hits on their own ship. Rules: `src/sim/orbShot.js` (flight, obstacles, hits and the stall) used by `src/sim/weaponSystem.js` (`fireBolt`, `launchBolt`, `updateBolts`); constants `BOLT_*` and `MAX_ORBS` in `src/sim/constants.js`. See [decision 036](../decisions/036-straight-orb-shots.md).
 
 ## Customising
 

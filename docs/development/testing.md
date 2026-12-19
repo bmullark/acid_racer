@@ -37,7 +37,7 @@ Rendering and audio aren't unit tested (brittle, and they need a GPU/audio devic
 1. `npm run dev`, load the page: no console errors, the loading screen clears in a few seconds.
 2. Pick a library song: pieces, timeline cues and the pint count appear; the track is as long as the song.
 3. Select pieces from the palette, timeline and the 3D view; undo/redo; export and re-import.
-4. Race: countdown on the beat, music starts on GO, rivals move, HUD updates, finish shows results, `R` restarts, `Esc` exits.
+4. Race: countdown on the beat, music starts on GO, rivals move, HUD updates, finish shows results, `R` retries only from the results card (not mid-race), `Esc` exits. Tap `F` with orbs: a bolt flies straight; `F` + Down with 3 pints: the rear weapon.
 5. Exercise what you changed: a jump (and a hop), a wall ride, a corner wall, a pint, a wormhole (cockpit view, filter sweep opening at the exit).
 
 ## The `window.__acid` hook

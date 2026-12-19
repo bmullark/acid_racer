@@ -13,6 +13,7 @@
     "check": "npm run lint && npm test && npm run build",
     "import-song": "node tools/import-song.mjs",
     "regenerate-layouts": "node tools/regenerate-layouts.mjs",
+    "radio-entries": "node tools/radio-entries.mjs",
     "server": "node server/dev.mjs"
   },
   "dependencies": {

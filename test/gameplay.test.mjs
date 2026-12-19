@@ -71,7 +71,7 @@ test('collecting pints charges the weapon', () => {
   const sh = new Ship('p', { isPlayer: true });
   sh.reset(4, 0);
   const lane = (ship) => ({ steer: Math.max(-1, Math.min(1, (T.pickupsNear(ship.s, ship.s + 30).find((q) => q.kind === 'pint' && !ship.got.has(q.id))?.x ?? 0) - ship.x)), speedMul: 1, trick: false });
-  for (let i = 0; i < 60 * 80 && sh.charge < 3; i++) { sh.step(1 / 60, lane(sh), T); sh.events.length = 0; }
+  for (let i = 0; i < 60 * 160 && sh.charge < 3; i++) { sh.step(1 / 60, lane(sh), T); sh.events.length = 0; }
   assert.equal(sh.charge, 3);
 });
 

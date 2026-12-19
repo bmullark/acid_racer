@@ -9,12 +9,14 @@ Code: `src/race/` (the loop) over `src/sim/` (the physics). Press **RACE** or `E
 | Left / Right (A / D) | Steer |
 | Up / Down (W / S) | Throttle / brake |
 | `Space` | **Hop** (on the ground). Press again in the air, or hold `Shift`, to spin |
-| `R` | Restart |
+| `F` (tap) | **Orb shot** straight ahead, one orb a shot ([weapons](weapons.md#the-orb-shot)) |
+| `F` + Down / `S` | The track's **rear weapon** (pint exhaust, oil slick, shockwave), either key first |
+| `R` | Retry, on the results card only (mid-race it was too easy to hit by accident). Not in a league or online |
 | `Esc` | Back to the builder |
 
 ## Flow
 
-`countdown` -> `racing` -> `finished`. The countdown is **3-2-1-GO, one number per beat**, and the song starts exactly on GO, so the first beat lands with the green light. After you cross the line the music fades out over four seconds and the results card appears 1.6 s later.
+`countdown` -> `racing` -> `finished`. The countdown is **3-2-1-GO, one number per beat**, and the song starts exactly on GO, so the first beat lands with the green light. After you cross the line the song plays on to its end (it stops looping) and the results card appears 1.6 s later; the music stops when you choose what to do next.
 
 ## Boosts
 
@@ -41,11 +43,15 @@ Hitting an obstacle, a bad landing or colliding hard costs speed, dips the music
 
 ## Rivals
 
-Three AI pilots (NEON, VOLT, CHROME) with slightly different skill. They rubber-band toward you, dodge obstacles, ride walls, and spin in the air. Their proximity drives the engine voices and the tension tone; being chased sounds worse than chasing.
+Three AI pilots (NEON, VOLT, CHROME) with slightly different skill. They hold the throttle like you and boost every beat (standing in for the orbs only you can collect), rubber-band toward you, dodge obstacles, ride walls, and spin in the air. Their proximity drives the engine voices and the tension tone; being chased sounds worse than chasing.
+
+## Sound
+
+**SOUND** on the landing page has three volumes, saved in the browser: **MUSIC** (the race and the radio), **EFFECTS** (every racing sound) and **BOOST & WIND** (the boost sound and the rush of speed, which sit inside the effects). The boost starts at half. `src/app/soundSettings.js`; the graph is in `src/audio/graph.js`.
 
 ## HUD
 
-Position, pints collected, song progress with a dot per ship, time, speed, boost bar, a callout for the next special piece, and messages (BOOST!, CRASH!, DRINK!, IN MODERATION). Inside a wormhole a cockpit frame fades in.
+Position, pints collected, song progress with a dot per ship, time, speed, boost bar, a callout for the next special piece, messages (BOOST!, CRASH!, DRINK!, IN MODERATION), and the ACID FM card naming the song, which links to it on SoundCloud ([the radio](menu-and-leagues.md#the-radio)). Inside a wormhole a cockpit frame fades in.
 
 ## Code map
 
@@ -61,6 +67,6 @@ Position, pints collected, song progress with a dot per ship, time, speed, boost
 
 ## Newer controls
 
-`Shift` / `Z` on the ground while steering: **drift** (release for a boost; see [Drift and pump](drift-and-pump.md)). `Space` on a pump track: **pump** on the crests. `F`: fire the weapon. `Esc`: leave the race (to the menu, builder or room).
+`Shift` / `Z` on the ground while steering: **drift** (release for a boost; see [Drift and pump](drift-and-pump.md)). `Space` on a pump track: **pump** on the crests. `F`: an orb shot; `F` with Down: the rear weapon. `Esc`: leave the race (to the menu, builder or room).
 
 On phones and tablets the same controls are on-screen buttons: see [Touch controls](touch-controls.md).

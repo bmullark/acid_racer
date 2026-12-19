@@ -2,10 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { unrollMidiClip } from '../tools/lib/tracks.mjs';
 import { trackRole, classifyDrumPads, onsetsByRole } from '../tools/lib/roles.mjs';
-import { packEvents, TICK } from '../tools/lib/events.mjs';
+import { packEvents, TICK, borrowEvents } from '../tools/lib/events.mjs';
 import { findSections } from '../tools/lib/sections.mjs';
 import { generateFromEvents, closestApproach, LEN } from '../tools/lib/generateFromEvents.mjs';
 import { Track } from '../src/sim/track.js';
+import { RACE_PACE } from '../src/sim/constants.js';
 
 const note = (time, pitch = 60) => ({ time, duration: 0.25, velocity: 100, pitch });
 const range = (n, step, from = 0) => Array.from({ length: n }, (_, i) => from + i * step);
@@ -92,17 +93,29 @@ test('a breakdown is found where the instruments drop out, and the drop where th
 test('a generated track is exactly as long as the song, uses real pieces and never crosses itself', () => {
   const ev = song();
   const layout = generateFromEvents({ events: ev, totalBeats: 112 });
-  assert.equal(layout.reduce((a, p) => a + LEN[p.type], 0), 112);
+  assert.ok(Math.abs(layout.reduce((a, p) => a + LEN[p.type], 0) - 112 * RACE_PACE) <= 2, 'the song is raced at RACE_PACE, so the track has 112 x RACE_PACE cruise beats');
   assert.ok(layout.every((p) => LEN[p.type]));
   assert.ok(closestApproach(layout) > 45);
   assert.ok(new Track(layout).length > 0);
 });
 
-test('the generated track follows the arrangement: a special zone in the breakdown (tunnel, echo or wormhole), a riser before the drop, a boost or jump on it', () => {
+test('the generated track follows the arrangement: a special zone in the breakdown (tunnel, echo or wormhole), a riser or launch before the drop, a boost or jump on it', () => {
   const layout = generateFromEvents({ events: song(), totalBeats: 112 });
   let beat = 0;
-  const at = layout.map((p) => { const row = { ...p, start: beat }; beat += LEN[p.type]; return row; });
-  assert.ok(at.some((p) => p.start >= 32 && p.start < 48 && ['tunnel', 'echo', 'worm'].includes(p.zone)), 'a zone in the break');
-  assert.ok(at.some((p) => p.start >= 40 && p.start < 48 && p.zone === 'hype'), 'riser before the drop');
-  assert.ok(at.some((p) => p.start >= 44 && p.start <= 48 && ['booster', 'jump'].includes(p.type)), 'booster or jump on the drop');
+  const at = layout.map((p) => { const row = { ...p, start: beat / RACE_PACE }; beat += LEN[p.type]; return row; });   // start in song beats
+  const BAR_SLACK = 4 / RACE_PACE;                     // the paced arrangement snaps to the track's own bars
+  assert.ok(at.some((p) => p.start >= 32 - BAR_SLACK && p.start < 48 && ['tunnel', 'echo', 'worm'].includes(p.zone)), 'a zone in the break');
+  assert.ok(at.some((p) => p.start >= 40 - BAR_SLACK && p.start < 48 && (p.zone === 'hype' || ['leap', 'jump'].includes(p.type))), 'a riser (or a launch) before the drop');
+  assert.ok(at.some((p) => p.start >= 44 - BAR_SLACK && p.start <= 48 + BAR_SLACK && ['booster', 'jump'].includes(p.type)), 'booster or jump on the drop');
+});
+
+test('a song with no Ableton set borrows another song\'s events: cut to length, looped by whole phrases when short', () => {
+  const source = { tick: 0.25, kick: [0, 4, 8], snare: [], hat: [], perc: [], bass: [[0, 40], [16, 43]], synth: [], vocal: [] };
+  const cut = borrowEvents(source, 1);                          // one beat long: only what starts in it
+  assert.deepEqual(cut.kick, [0]);
+  assert.deepEqual(cut.bass, [[0, 40]]);
+  const looped = borrowEvents(source, 130);                     // the source is under a 64-beat phrase, so it repeats every 64 beats
+  assert.deepEqual(looped.kick, [0, 4, 8, 256, 260, 264, 512, 516]);       // ticks; 130 beats = 520 ticks, the end
+  assert.deepEqual(looped.bass.map((b) => b[0]), [0, 16, 256, 272, 512]);
+  assert.equal(looped.tick, 0.25);
 });

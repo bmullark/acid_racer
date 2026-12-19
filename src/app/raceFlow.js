@@ -55,7 +55,7 @@ function buttons(app, setup, player) {
       el('button', { onclick: () => app.exitRace() }, 'LEAVE ROOM'),
     ];
   }
-  const list = [el('button', { class: 'go', onclick: () => app.race.start() }, 'RETRY (R)')];
+  const list = [el('button', { class: 'go', onclick: () => app.race.start() }, 'RETRY (R)')];       // R works here only, once the race is over
   if (setup.league) {
     list.unshift(setup.league.done
       ? el('button', { class: 'go', onclick: () => menu.open('standings') }, 'FINAL STANDINGS ▶')

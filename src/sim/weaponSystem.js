@@ -1,5 +1,6 @@
 import { resolveWeapon, SLICK_LIFETIME, SLICK_ARM_TIME } from './weapons.js';
-import { BOLT_COST, BOLT_SPEED, BOLT_RANGE, BOLT_SLOW, BOLT_SECONDS, V0 } from './constants.js';
+import { BOLT_COOL, BOLT_RANGE } from './constants.js';
+import { newBolt, moveBolt, obstacleInPath, shipInPath, smashObstacle, strikeShip } from './orbShot.js';
 
 /**
  * The race's weapon rules: who can fire, who gets hit, and the hazards left lying
@@ -12,7 +13,7 @@ export class WeaponSystem {
   constructor(spec) {
     this.def = resolveWeapon(spec);
     this.hazards = [];                  // { s, x, radius, age, owner }
-    this.bolts = [];                    // orb shots in flight: { s, x, speed, travelled, owner }
+    this.bolts = [];                    // orb shots in flight (orbShot.js newBolt)
   }
 
   canFire(ship) { return !ship.finished && ship.fireCool <= 0 && ship.charge >= this.def.cost; }
@@ -80,40 +81,44 @@ export class WeaponSystem {
     return caught;
   }
 
-  // ------------------------------------------------------------------ the orb shot
-  canFireBolt(ship) { return !ship.finished && ship.boltCool <= 0 && ship.orbs >= BOLT_COST; }
+  // ------------------------------------------------------------------ the orb shot (sim/orbShot.js)
+  canFireBolt(ship) { return !ship.finished && ship.boltCool <= 0 && ship.orbs >= 1; }
 
-  /** Spend orbs and send a bolt down the track ahead of the shooter. */
-  fireBolt(shooter) {
-    shooter.orbs -= BOLT_COST;
-    shooter.boltCool = 0.5;
-    this.launchBolt(shooter);
+  /** Spend one orb and send a bolt straight out of the shooter's nose. */
+  fireBolt(shooter, track) {
+    shooter.orbs -= 1;
+    shooter.boltCool = BOLT_COOL;
+    this.launchBolt(shooter, track);
   }
 
-  /** Put a bolt on the track at a shooter's position (also used for other players' shots, online). */
-  launchBolt(shooter) {
-    this.bolts.push({ s: shooter.s + 3, x: shooter.x, speed: Math.max(shooter.vs || 0, V0) + BOLT_SPEED, travelled: 0, owner: shooter });
-  }
+  /** Put a bolt on the track at a shooter's position and heading (also used for other players' shots, online). */
+  launchBolt(shooter, track) { this.bolts.push(newBolt(shooter, track)); }
 
-  /** Move the bolts and slow the first of `ships` each one reaches. Returns [{ ship, bolt }]. */
-  updateBolts(dt, ships) {
-    const hits = [];
+  /**
+   * Move the bolts: each smashes the first obstacle or strikes the first of `ships` in its path, or ends in a wall.
+   * Returns events: { type: 'hit', ship, bolt, stalled } and { type: 'smash', obstacle, bolt }.
+   */
+  updateBolts(dt, ships, track) {
+    const events = [];
     for (const b of this.bolts) {
       const step = b.speed * dt;
-      for (const ship of ships) {
-        if (b.dead || ship === b.owner || ship.finished || ship.warp > 0) continue;
-        const ahead = ship.s - b.s;
-        if (ahead > -2 && ahead < step + 2 && Math.abs(ship.x - b.x) < 3.4) {
-          ship.applySlow(BOLT_SLOW, BOLT_SECONDS);
-          ship.vx += (ship.x >= b.x ? 1 : -1) * 6;
-          b.dead = true;
-          hits.push({ ship, bolt: b });
-        }
+      const obstacle = obstacleInPath(b, step, track);
+      if (obstacle) {
+        smashObstacle(obstacle);
+        b.dead = true;
+        events.push({ type: 'smash', obstacle, bolt: b });
+        continue;
       }
-      b.s += step; b.travelled += step;
+      const ship = ships.find((sh) => shipInPath(b, step, sh));
+      if (ship) {
+        b.dead = true;
+        events.push({ type: 'hit', ship, bolt: b, stalled: strikeShip(ship, b) });
+        continue;
+      }
+      if (!moveBolt(b, dt, track)) b.dead = true;
     }
     this.bolts = this.bolts.filter((b) => !b.dead && b.travelled < BOLT_RANGE);
-    return hits;
+    return events;
   }
 
   clear() { this.hazards = []; this.bolts = []; }

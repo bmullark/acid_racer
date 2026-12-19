@@ -29,7 +29,7 @@ Code: `src/ui/editor.js` composes `orbitCamera.js`, `piecePalette.js`, `inspecto
 
 ## Building against a song
 
-Every piece is a whole number of beats, so the timeline shows exactly which part of the song each piece covers. The inspector shows the track length against the song length (green within 4 s). **FILL TO SONG** appends straights; **TRIM TO SONG** removes pieces from the end. Click the waveform to preview from that point.
+The timeline lays the song along the track at **race pace**: the speed of a racer holding the throttle and boosting often, 1.75 times cruise ([decision 034](../decisions/034-race-pace.md)). So it shows which part of the song you will hear on each piece in a real race, and a track that fills the song lasts about as long as it. The palette and inspector give each piece's length in song beats at that pace. The inspector shows the track length against the song length (green within 4 s). **FILL TO SONG** appends straights; **TRIM TO SONG** removes pieces from the end. Click the waveform to preview from that point.
 
 Changing the BPM re-times the timeline, not the track: the track keeps its beat lengths.
 

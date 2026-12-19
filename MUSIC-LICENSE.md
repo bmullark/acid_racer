@@ -4,6 +4,8 @@ Copyright © 2026 Brian Mullarkey. **All rights reserved.**
 
 This covers every song in Acid Racer: the recordings, the compositions and arrangements by Brian Mullarkey, the cue and boost samples cut from them, and the song data derived from them (`public/songs/`: `song.json`, `events.json` and the audio). Several songs sample other people's recordings, films and texts; the samples are credited on THE MUSIC screen in the game. Where a song samples, remixes or arranges someone else's work, that material belongs to its owners and nothing here grants rights in it. If you own something sampled here and want it credited differently or removed, get in touch and it will be done promptly.
 
+*Double Dropping Yokes (rework)* is The Rubberbandits' song "Double Dropping Yokes with Eamon de Valera", lightly reworked and included as a tribute. The recording and the song are theirs; only the rework's changes are Brian Mullarkey's, and this licence gives no rights in their work.
+
 ## You may, for free
 
 * Listen to the songs while playing Acid Racer, and build and share tracks raced to them in the game.
