@@ -1,7 +1,7 @@
 import { decodeRace } from '../src/share/trackCodec.js';
 import { Track } from '../src/sim/track.js';
 
-export const LIMITS = { maxCodeLength: 4000, maxPieces: 400, maxLength: 12000, maxNameLength: 24, maxTimeMs: 3600_000 };
+export const LIMITS = { maxCodeLength: 4000, maxPieces: 400, maxLength: 20000, maxNameLength: 24, maxTimeMs: 3600_000 };
 
 /** Strip anything that isn't plain printable text, trim and cap the length (names are shown in the UI). */
 export const cleanName = (name, max = LIMITS.maxNameLength) =>

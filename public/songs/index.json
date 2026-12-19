@@ -2,7 +2,7 @@
  {
   "id": "john-b-keane",
   "name": "John B Keane",
-  "bpm": 129.998,
+  "bpm": 129.9938,
   "beats": 724,
   "theme": "acid",
   "samples": [
@@ -12,8 +12,8 @@
  {
   "id": "oro-mo-bhadin",
   "name": "Oro Mo Bhadin",
-  "bpm": 132.0249,
-  "beats": 839,
+  "bpm": 131.9921,
+  "beats": 820,
   "theme": "inferno",
   "samples": [
    "Óró Mo Bháidín (traditional), sung by Mary Keane"
@@ -22,8 +22,8 @@
  {
   "id": "yu-ming-lush",
   "name": "Yu Ming Lush",
-  "bpm": 131.9588,
-  "beats": 848,
+  "bpm": 131.9412,
+  "beats": 822,
   "theme": "ice",
   "samples": [
    "Yu Ming Is Ainm Dom (short film, 2003)"
@@ -42,8 +42,8 @@
  {
   "id": "mumbro-top",
   "name": "Mumbro Top",
-  "bpm": 131.997,
-  "beats": 448,
+  "bpm": 131.9929,
+  "beats": 480,
   "theme": "mono",
   "samples": [
    "Words from a Leaving Certificate reading passage (Sliocht 1)"
@@ -56,5 +56,15 @@
   "bpm": 131.9975,
   "beats": 866,
   "theme": "acid"
+ },
+ {
+  "id": "double-dropping-yokes",
+  "name": "Double Dropping Yokes (rework)",
+  "bpm": 130.0269,
+  "beats": 596,
+  "theme": "toxic",
+  "samples": [
+   "\"Double Dropping Yokes with Eamon de Valera\" by The Rubberbandits: their song, lightly reworked (a tribute; the recording is theirs)"
+  ]
  }
 ]

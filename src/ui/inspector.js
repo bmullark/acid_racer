@@ -1,7 +1,7 @@
 import { PIECES } from '../sim/pieces.js';
 import { ZONES, ZONE_IDS } from '../sim/zones.js';
 import { ITEMS } from '../sim/pieces.js';
-import { unitsToSeconds } from '../sim/tempo.js';
+import { unitsToSeconds, unitsToBeats } from '../sim/tempo.js';
 import { formatClock } from '../util/format.js';
 import { $ } from '../util/dom.js';
 import { zoneCss } from './zoneColors.js';
@@ -38,7 +38,7 @@ export class Inspector {
     return `
       <div class="sel-title" style="--c:${def.color}"><span class="glyph">${def.glyph}</span> ${def.name.toUpperCase()}<small>#${this.editor.selected + 1}</small></div>
       ${kv('STARTS', formatClock(offset + unitsToSeconds(a, bpm)))}
-      ${kv('LENGTH', `${def.len / 10} beats / ${unitsToSeconds(def.len, bpm).toFixed(1)}s`)}
+      ${kv('LENGTH', `${+unitsToBeats(def.len).toFixed(2)} beats / ${unitsToSeconds(def.len, bpm).toFixed(1)}s`)}
       <div class="sub">MUSIC ZONE</div><div class="zones">${zoneButtons}</div>
       <div class="note">${ZONES[piece.zone].note}</div>
       <div class="sub">ITEMS</div><div class="zones">${itemButtons}</div>

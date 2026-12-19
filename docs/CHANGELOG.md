@@ -2,6 +2,33 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Straight orb shots, F + back for the rear weapon, accounts  (branch `feat/radio-entry-points`)
+
+* **Orb shot sounds**: firing is a laser "pew" (`SoundEffects.laser`); a shot that hits an obstacle or a racer sounds the crash.
+* **Flips in the cockpit**: in a wormhole's first-person view, an air spin rolls the view with the craft.
+* **R no longer restarts mid-race**: it only retries from the results card (not in a league, not online).
+* **Fire is one key.** Tap **F** for an orb shot; **F + Down** (either first) fires the track's rear weapon, the pint exhaust by default. Touch has **ORB** and **REAR** buttons; `E` is gone ([decision 036](decisions/036-straight-orb-shots.md)).
+* **Orb shots**: one orb is one shot, you carry up to five. A shot flies straight out of the nose instead of following the road, smashes the first obstacle it touches, and jolts the racer it hits; the third hit on the same racer stalls them.
+* **Fix:** the orb shot's cooldown never ran out, so only one orb shot could be fired per race.
+* **Accounts**: SIGN IN on the landing page, to create an account or sign in (name + password). Admins, named on the server in `ADMIN_USERS`, get **SAVE AS DEFAULT** and **SHIPPED TRACK** in the builder for library songs: the edited track is what everyone races for that song, in quick races, leagues and online ([decision 035](decisions/035-accounts.md), [deployment](deployment.md#admins)).
+* **acidracer.ie**: `deploy/nginx-acidracer-ie.conf` serves the same site under the new domain (www redirects to it); setup in [deployment](deployment.md#acidracerie). `ADMIN_USERS` has a slot in `deploy/ecosystem.config.cjs`, and deploys reload PM2 with `--update-env`.
+* The server accepts tracks up to 20,000 units long (the library's own tracks had outgrown the old 12,000 limit).
+
+## Race pace, volume controls, a Rubberbandits track  (branch `feat/radio-entry-points`)
+
+* **Races last as long as their songs.** The song is now laid along the track at the pace of a racer holding the throttle and boosting (1.75 times cruise, `RACE_PACE`), not at cruise, so a race no longer ends halfway through the song. The builder's timeline and FILL / TRIM TO SONG use it too, and every generated track was rebuilt to fit. John B Keane's hand-built track (made at cruise pace) was retired for a generated one ([decision 034](decisions/034-race-pace.md)).
+* **Bots race harder**: they hold the throttle and boost every beat, as a player collecting orbs would.
+* **The song plays out after the finish**, instead of fading, until you choose what's next.
+* **SOUND** on the landing page: music, effects, and boost & wind volumes, saved in the browser. The boost starts at half volume.
+* **Double Dropping Yokes (rework)**: The Rubberbandits' song, lightly reworked, raced with John B Keane's events for texture. `import-song` can now import a song with no Ableton set (`--events-from <id> --bpm n`). Credited on THE MUSIC screen and in `MUSIC-LICENSE.md`.
+
+## Radio entry points and release edits  (branch `feat/radio-entry-points`)
+
+* **ACID FM, the landing-page radio**: a now-playing card on the landing page that plays the library songs in random order. In a race it shows the race's song. Clicking it opens the song on SoundCloud (or the artist's page) in a new tab. See [the radio](features/menu-and-leagues.md#the-radio) and [decision 033](decisions/033-menu-radio.md).
+* **The radio tunes in just before a drop**, not just anywhere: the importer reads each mix's waveform for the bars where the low end comes back, and stores a point about 3 seconds (whole bars) earlier as `radio` in `song.json`. `npm run radio-entries` finds them for the mixes already in the library.
+* **Release edits in the library**: John B Keane (`moderation`, same arrangement as before, so the hand-built track still fits), Oro Mo Bhadin (`oro_mo_bhadin_5`), Yu Ming Lush (`Mingin`, which starts at bar 5 of the set) and Mumbro Top (`mumbro_top_2`) now race and play on the radio in their release versions, with tracks regenerated to match. The old Oro Mo Bhadin bounce came from an earlier arrangement and its events were out of step with it; the new one lines up with the set. Re-importing no longer moves a song to the end of `index.json`.
+* **Release edits**: `import-song --set-bounce <whole-set bounce>` imports a mix exported from just part of the arrangement. It finds where the edit starts by matching the audio and moves the events and cues to fit, so the set's playground sections never reach players ([adding a song](guides/adding-a-song.md#release-edits)).
+
 ## Music licence and credits, a simpler landing page  (branch `feat/track-flow-and-ships`)
 
 * **Landing page**: only **RACE** and **BUILD TRACK**. RACE opens **QUICK RACE** (track select, as before), **PRIVATE LOBBY** (open a room or join with a code) and **PUBLIC LOBBY**, which shows how many people have the game open (`POST /api/presence` heartbeat; [menu-and-leagues](features/menu-and-leagues.md)). Fullscreen is an icon in the corner; MUSIC & CREDITS is a small footer link.

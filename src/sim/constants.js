@@ -9,10 +9,22 @@
 // ---- track sampling and tempo sync
 export const STEP = 2;            // distance between track samples (units)
 export const V0 = 20;             // cruise speed (units / sim-second at 120 BPM)
-export const BEAT_UNITS = 10;     // track units covered per beat at cruise speed
+export const BEAT_UNITS = 10;     // track units covered per beat at cruise speed (pieces are multiples of it)
+/**
+ * How much faster than cruise a racer really goes: throttle held and boosting often. A song's beats are laid
+ * along the track at this pace, so a race lasts about as long as its song (at cruise it was over in half the song).
+ * A simulated racer holding throttle and picking up an orb every beat or two averages 1.5-1.6 with crashes; play
+ * testing finished nearer 2. See docs/decisions/034-race-pace.md.
+ */
+export const RACE_PACE = 1.75;
+export const UNITS_PER_BEAT = BEAT_UNITS * RACE_PACE;   // track units per beat of the song
 export const RUNOFF_LEN = 60;     // flat run-off after the finish line
 
 // ---- ship physics
+export const THROTTLE = 1.25;     // speed multiplier while holding forward (players and AI alike)
+export const BRAKE = 0.45;        // taken off the multiplier while holding back
+export const AI_BOOST_BEATS = 1;  // the AI picks up a boost every beat (at 120 BPM), as a player does from orbs ...
+export const AI_BOOST = 0.5;      // ... this strong (scaled by its skill; full boost is 1). Much more and bots overshoot jumps
 export const GRAVITY = 9;         // floaty on purpose
 export const HOVER = 1.2;         // ship centre height above the surface
 export const HOP_VY = 7.5;        // vertical launch speed of a hop
@@ -37,9 +49,9 @@ export const JUMP = { rampEnd: 24, gapEnd: 48, up: 0.5, gap: -0.0375, land: -0.3
 export const LEAP_JUMP = { rampEnd: 32, gapEnd: 88, up: 0.9, gap: -0.03, land: -0.5, len: 120, lip: true };
 
 // ---- song sync
-/** Where on the track the player nominally is at a given song beat. */
+/** Where on the track the player nominally is at a given song beat (racing at RACE_PACE). */
 export const PLAYER_START_S = 2;
-export const beatToTrackS = (beat) => PLAYER_START_S + beat * BEAT_UNITS;
+export const beatToTrackS = (beat) => PLAYER_START_S + beat * UNITS_PER_BEAT;
 
 // ---- portals (the "mask": a short invincible speed burst)
 export const WARP_SECONDS = 2.5;      // how long a portal's warp lasts
@@ -52,11 +64,15 @@ export const NOTE_BOOST = 0.5;
 export const HAT_BOOST = 0.3;         // green hat orbs: small, frequent
 export const SUB_BOOST = 0.65;        // orange bass orbs: big and rare
 export const SUB_CHARGE = 0.5;        // weapon charge a bass orb adds (a pint adds 1)
-// ---- the orb shot: orbs you collect are ammunition, fired ahead as a bolt that slows the first racer it hits
-export const BOLT_COST = 3;           // orbs a shot needs (a boost orb pickup of any kind counts as one)
-export const MAX_ORBS = 9;            // the most orbs a ship carries
+// ---- the orb shot: every orb you collect is one shot, fired straight out of the nose (see sim/orbShot.js)
+export const MAX_ORBS = 5;            // the most orbs (shots) a ship carries
+export const BOLT_COOL = 0.35;        // sim-seconds between shots (above the server's FIRE_COOLDOWN_MS at any tempo up to 200 BPM)
 export const BOLT_SPEED = 55;         // how much faster than the shooter the bolt travels (units / sim-second)
 export const BOLT_RANGE = 180;        // it fizzles out after this far
-export const BOLT_SLOW = 0.5;         // speed multiplier on the racer it hits ...
-export const BOLT_SECONDS = 2;        // ... for this long
+export const BOLT_SLOW = 0.8;         // one hit is a jolt: this speed multiplier ...
+export const BOLT_SECONDS = 0.5;      // ... for this long
+export const BOLT_STALL_HITS = 3;     // the hit that stalls a racer (their count starts again after)
+export const BOLT_STALL_KEEP = 0.2;   // a stall keeps this much of the racer's speed ...
+export const BOLT_STALL_SLOW = 0.15;  // ... and holds them near a standstill ...
+export const BOLT_STALL_SECONDS = 1.4;    // ... for this long
 export const MAX_BOOST = 1.3;         // a character who is good at an orb can push boost past full

@@ -12,7 +12,7 @@ BUILD TRACK -> the builder (RACE ▶ in the builder races that track; MENU goes 
 a challenge link -> banner on the menu -> ACCEPT -> choose a racer -> race
 ```
 
-* **The landing page** has only RACE and BUILD TRACK. The fullscreen toggle is an icon in the top-right corner, and **MUSIC & CREDITS** is a small link in the footer (licence, sample credits, SoundCloud links: [decision 032](../decisions/032-music-licence.md)).
+* **The landing page** has only RACE and BUILD TRACK. The fullscreen toggle is an icon in the top-right corner, and **SOUND** (volumes: [racing](racing.md#sound)) and **MUSIC & CREDITS** are small links in the footer (licence, sample credits, SoundCloud links: [decision 032](../decisions/032-music-licence.md)).
 * **Online count.** Every open tab pings `POST /api/presence` with a random id every 30 s while visible (`net/presence.js`); the server (`server/presence.js`) counts ids heard from in the last 75 s and the PUBLIC LOBBY button shows the number once it reaches 3 (fewer reads as an empty room). No IP or name is kept; a server restart resets it. If the server cannot be reached, no number is shown.
 * **Tracks.** One card per song in the library (name, BPM, length, world) plus **YOUR TRACK** (whatever is in the builder). Choosing a track loads its song and shows the track turning behind the menu.
 * **Leagues.** **LEAGUE · ALL TRACKS** races every library track, shortest first; **SPRINT LEAGUE** the three shortest. Each race scores 10 / 7 / 5 / 3 / 2 points by finishing order (`race/league.js`); after each one you get a standings table and **NEXT RACE**. Ties go to the most wins. There is no retry mid-league: the points are banked.
@@ -41,6 +41,14 @@ Each racer has a craft shape (`look.design`, built in `src/gfx/shipDesigns.js`: 
 
 Plus two things to dodge, only for the player: a **hurdle** (a low bar across the road on a snare hit every so often: hop it) and **slalom cones** (a phrase of pylons in the lane opposite each green orb, so the orbs make you weave). Not every hit gets an object; they are spaced out on purpose. See [Rhythm layer](rhythm.md).
 
+## The radio
+
+**ACID FM**, a now-playing card in the style of an in-car game radio, sits in the top-left of the landing page. It plays the library songs in random order. The first song is joined at one of its **drops**, found in the waveform when the song was imported (`radio` in `song.json`; [adding a song](../guides/adding-a-song.md#radio-entry-points)), so every visit lands somewhere different and somewhere good. Each song after that plays from the start; the same song never plays twice in a row. Browsers play sound only after a tap or a key press, so until then the card shows the song with **TAP TO TUNE IN** and the bars stay still. Clicking the card opens the song on SoundCloud in a new tab, or the artist's page ([soundcloud.com/yerrmaan](https://soundcloud.com/yerrmaan)) when the song has no `soundcloud` link yet.
+
+The radio plays only while the menu is showing; it pauses for the builder and for a race and picks up where it was when you come back. It uses its own `<audio>` element, not the game's audio engine: [decision 033](../decisions/033-menu-radio.md).
+
+In a race the same card shows the race's song under the HUD (library songs only; the built-in demo and a file you loaded get no card).
+
 ## Challenge links
 
 **COPY CHALLENGE LINK** (on the racer screen) and **CHALLENGE A FRIEND** (on the results card) copy a link like `https://host/#join=<code>`. The code carries the track (a library song by id, or a builder track as a share code), who is challenging, their racer and, from the results card, their time. A friend who opens it lands on the menu with a banner ("BRIAN CHALLENGES YOU: beat 2:30.00"), accepts, picks a racer, and the results card says whether they beat the time. Old `#race=` links open as challenges too.
@@ -49,4 +57,4 @@ Plus two things to dodge, only for the player: a **hurdle** (a low bar across th
 
 ## Files
 
-`ui/menu/` (menu.js and one module per screen: main, race, tracks, character, standings, online, music) · `net/presence.js` + `server/presence.js` (online count) · `race/course.js` (what a race runs on) · `race/league.js` · `app/raceFlow.js` (results buttons, league and challenge verdicts) · `app/challengeLink.js` · `share/challenge.js` · `sim/characters.js` · `race/rivals.js`.
+`ui/menu/` (menu.js and one module per screen: main, race, tracks, character, standings, online, music) · `net/presence.js` + `server/presence.js` (online count) · `audio/menuRadio.js` + `audio/radioPlaylist.js` (the radio) · `ui/radioDisplay.js` (its card, also in the race HUD) · `race/course.js` (what a race runs on) · `race/league.js` · `app/raceFlow.js` (results buttons, league and challenge verdicts) · `app/challengeLink.js` · `share/challenge.js` · `sim/characters.js` · `race/rivals.js`.

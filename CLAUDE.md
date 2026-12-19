@@ -15,7 +15,7 @@ Full documentation: [`docs/README.md`](docs/README.md) · why it is built this w
 - **The sim is pure:** nothing under `src/sim/` touches the DOM, three.js, Web Audio or `window`. It must run under `node --test`. The renderer and audio read sim state; they never change it.
 - **One context, no prop-drilling:** modules receive the single `app` object (`src/app/context.js`: `world`, `audio`, `project`, `editor`, `race`) or one narrow collaborator. Never pass a pile of values and setters down as arguments.
 - **Component size & composition:** no file over ~300 lines (ESLint warns; treat ~500+ as a defect). Build bottom-up: small single-purpose modules, composed into a class that orchestrates them. When you touch a file near the cap, split it as part of the change rather than adding to it.
-- **Time is beats:** pieces are multiples of `BEAT_UNITS` and the sim runs in beat time (`dt * bpm / 120`). Anything that is "when in the song" is expressed in beats, never seconds-at-a-fixed-tempo.
+- **Time is beats:** pieces are multiples of `BEAT_UNITS` and the sim runs in beat time (`dt * bpm / 120`). A beat of the song is `UNITS_PER_BEAT` of track (`BEAT_UNITS × RACE_PACE`: racing pace, not cruise); convert through `src/sim/tempo.js`. Anything that is "when in the song" is expressed in beats, never seconds-at-a-fixed-tempo.
 - **Audio params are smoothed:** reactive audio changes go through `ReactiveMix` (`smooth()`), never straight onto an `AudioParam` from gameplay code. One-shots go through `SoundEffects`.
 - **Every non-tweak change:** must pass `npm run check` (lint + tests + build), include tests for sim/tool logic, and update the relevant `docs/` file.
 - **Songs are the user's music:** audio files under `public/songs/` are gitignored. Never commit them. `song.json` (cues, layout) can be committed.
@@ -30,18 +30,19 @@ Full documentation: [`docs/README.md`](docs/README.md) · why it is built this w
 
 | What | Where |
 |---|---|
-| Tuning constants (STEP, V0, BEAT_UNITS, gravity, hop, walls...) | `src/sim/constants.js` |
+| Tuning constants (STEP, V0, BEAT_UNITS, RACE_PACE, THROTTLE, AI boost, gravity, hop, walls...) | `src/sim/constants.js` |
 | Piece catalogue / music zones / items | `src/sim/pieces.js` · `src/sim/zones.js` |
 | Track surface model | `src/sim/track.js` (class) + `crossSection.js`, `trackPickups.js` |
 | Ship physics | `src/sim/ship.js` (+ `tricks.js`, `shipInteractions.js`, `loop.js`) |
-| Weapons | `src/sim/weapons.js` (data) · `weaponSystem.js` (rules) · `src/race/weaponEvents.js` (presentation) |
+| Weapons | `src/sim/weapons.js` (data) · `weaponSystem.js` (rules) · `orbShot.js` (the straight orb shot) · `src/race/weaponEvents.js` (presentation) |
 | Themes / worlds | `src/gfx/themes.js` (+ `palette.js` `applyTheme`) · `src/ui/worldPanel.js` |
 | Characters (racers, stats, orb affinities) | `src/sim/characters.js` |
 | Menu / courses / league / challenge links | `src/ui/menu/` · `src/race/course.js` · `src/race/league.js` · `src/app/raceFlow.js` · `src/share/challenge.js` |
 | Share codes | `src/share/trackCodec.js` |
 | Rhythm layer | `src/sim/rhythm.js` (spawner) · `src/race/rhythmTracker.js` · `src/gfx/rhythmScenery.js` |
-| Song import (tracks, roles, events, sections, generator, timing, boost sample) | `tools/import-song.mjs` + `tools/lib/{tracks,roles,events,sections,generateFromEvents,align,sample}.mjs` · whole catalogue: `tools/import-catalogue.sh` |
+| Song import (tracks, roles, events, sections, generator, timing, release edits, boost sample, radio entry points) | `tools/import-song.mjs` + `tools/lib/{tracks,roles,events,sections,generateFromEvents,align,sample,entryPoints}.mjs` · whole catalogue: `tools/import-catalogue.sh` |
 | Race API | `server/api.js` · `validate.js` · `store.js` · `dev.mjs` (`npm run server`) |
+| Accounts / admin-edited default tracks | `server/accounts.js` · `passwords.js` · `accountRoutes.js` · `defaultTracks.js` · `src/net/account.js` · `src/app/defaultTracks.js` · `src/ui/menu/accountScreen.js` |
 | Live rooms | `server/room.js` (rules, pure) · `server/wsServer.mjs` (sockets) · `src/net/` (protocol, clock, snapshots, session) · `src/race/onlineRace.js` |
 | Drift / pump | `src/sim/drift.js` · `src/sim/pump.js` |
 | AI drivers / ship collisions | `src/sim/aiDriver.js` · `src/sim/collisions.js` |
@@ -74,7 +75,7 @@ npm run import-song -- --als <set.als> --audio <mix.mp3> --id <slug> --cue drink
 
 ## Architecture (terse)
 
-`Project` (pieces + zones + items) -> `Track` (sampled surface every 2 units) -> read by `Ship` (sim), `World` (render), `Race`/`Editor` (modes). The song gives `bpm`, `offset`, `cues`; `AudioEngine` plays it and `ReactiveMix` bends filters from race state. One beat = 10 track units at cruise speed, so a piece of N beats lasts N beats of music.
+`Project` (pieces + zones + items) -> `Track` (sampled surface every 2 units) -> read by `Ship` (sim), `World` (render), `Race`/`Editor` (modes). The song gives `bpm`, `offset`, `cues`; `AudioEngine` plays it and `ReactiveMix` bends filters from race state. One beat of the song = 17.5 track units (`UNITS_PER_BEAT`), the distance covered racing with the throttle held and boosting, so a race lasts about as long as its song.
 
 Zones (`none | tunnel | echo | worm | hype`) are per-piece music treatments. `worm` is also a closed shader tube and a cockpit camera.
 
@@ -95,5 +96,5 @@ Zones (`none | tunnel | echo | worm | hype`) are per-piece music treatments. `wo
 ## Prompt context block (paste at session start)
 
 ```
-Acid Racer: vanilla JS + Three.js + Web Audio, Vite. Layers: sim (pure, no DOM) -> gfx/audio/race/ui read it. Rules: constants in src/sim/constants.js · catalogues in sim/pieces.js + sim/zones.js · colours via gfx/palette.js + styles/tokens.css · pass the single `app` context, never prop-drill · files <~300 lines, small composable modules · time is beats (BEAT_UNITS=10) · audio via ReactiveMix/SoundEffects · every change needs `npm run check` + tests (sim/tools) + docs · never commit audio, never push to main.
+Acid Racer: vanilla JS + Three.js + Web Audio, Vite. Layers: sim (pure, no DOM) -> gfx/audio/race/ui read it. Rules: constants in src/sim/constants.js · catalogues in sim/pieces.js + sim/zones.js · colours via gfx/palette.js + styles/tokens.css · pass the single `app` context, never prop-drill · files <~300 lines, small composable modules · time is beats (BEAT_UNITS=10, a song beat = UNITS_PER_BEAT of track) · audio via ReactiveMix/SoundEffects · every change needs `npm run check` + tests (sim/tools) + docs · never commit audio, never push to main.
 ```

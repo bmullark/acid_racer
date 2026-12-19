@@ -15,7 +15,7 @@ import { clamp } from '../util/math.js';
  * step(dt, input, track) advances the sim and pushes gameplay events
  * ('boost', 'crash', 'land', 'scrape', 'trick', 'hop', 'pickup', 'respawn',
  * 'finish') onto `ship.events` for the race layer to turn into sound and UI.
- * input: { steer: -1..1, speedMul: number, trick: boolean, hop?: boolean }
+ * input: { steer: -1..1, speedMul: number, trick: boolean, hop?: boolean, boost?: number (AI only: an orb's worth of boost) }
  */
 export class Ship {
   constructor(name, opts = {}) {
@@ -41,7 +41,8 @@ export class Ship {
     this.pintHold = 0; this.pintCue = null;
     this.charge = this.stats ? this.stats.startCharge : 0;       // pints held for the weapon
     this.fireCool = 0;
-    this.orbs = 0; this.boltCool = 0;             // orbs collected: ammunition for the orb shot (weaponSystem.js)
+    this.orbs = 0; this.boltCool = 0;             // orbs collected: one shot each (orbShot.js)
+    this.boltHits = 0;                            // orb shots taken; the third stalls the ship
     this.slowMul = 1; this.slowT = 0;             // set by weapons
     this.warp = 0;                                // seconds of portal warp left (fast and invincible)
     this.drift = newDrift();                      // the slide and its charge (drift.js)
@@ -65,6 +66,7 @@ export class Ship {
     const S = track.sample(this.s, this._S || (this._S = track.makeSample()));
     if (this._snap) { this.y = track.height(S, this.x) + HOVER; this._snap = false; }
 
+    if (input.boost && !this.isPlayer) this.boostEnv = Math.max(this.boostEnv, input.boost);
     this.driveForward(dt, input, S);
     this.driveSideways(dt, input, S, track);
     this.s += this.vs * dt;
@@ -164,11 +166,11 @@ export class Ship {
     this.events.push({ type: 'warp' });
   }
 
-  /** Slow the ship to `mul` of its speed for `seconds` (weapons). */
-  applySlow(mul, seconds) {
+  /** Slow the ship to `mul` of its speed for `seconds` (weapons). `why` names the weapon, for the HUD. */
+  applySlow(mul, seconds, why = 'smoke') {
     this.slowMul = Math.min(this.slowMul, mul);
     this.slowT = Math.max(this.slowT, seconds);
-    this.events.push({ type: 'slowed', mul, seconds });
+    this.events.push({ type: 'slowed', mul, seconds, why });
   }
 
   /** Side rails bounce you back; riding up a wall gives a passive boost. */
@@ -207,6 +209,7 @@ export class Ship {
   tickTimers(dt) {
     this.invuln -= dt;
     this.fireCool -= dt;
+    this.boltCool -= dt;
     if (this.warp > 0) {
       this.warp = Math.max(0, this.warp - dt);
       this.boostEnv = 1;

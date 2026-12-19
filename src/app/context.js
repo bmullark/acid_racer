@@ -19,6 +19,9 @@ import { $ } from '../util/dom.js';
  *   editor   builder mode
  *   race     race mode
  *   menu     the landing menu (set by main.js)
+ *   radio    the menu's radio (audio/menuRadio.js, set by main.js)
+ *   sound    the player's volume settings (app/soundSettings.js, set by main.js)
+ *   account  the player's account on the race server (net/account.js, set by main.js)
  *   mode     'menu' | 'build' | 'race'
  *   league   the league in progress, or null (race/league.js)
  *   challenge  a challenge link that was opened, or null (share/challenge.js)
@@ -46,6 +49,7 @@ export function createApp() {
     $('view').style.cursor = racing ? 'none' : mode === 'build' ? 'grab' : 'default';
     app.editor.setActive(mode === 'build');
     app.touch.setActive(racing && isTouchDevice() && !app.race.setup?.spectate);
+    app.radio?.setOn(mode === 'menu');
     if (racing) { app.race.attach(); app.race.start(); }
     else {
       if (was === 'race') { app.race.detach(); app.race.stop(); }

@@ -2,9 +2,10 @@
  "id": "yu-ming-lush",
  "name": "Yu Ming Lush",
  "audio": "mix.mp3",
- "bpm": 131.9588,
- "offset": 0.066,
- "beats": 847.7535305268334,
+ "bpm": 131.9412,
+ "offset": 0.073,
+ "beats": 821.6758626345,
+ "setStartBeat": 16,
  "samples": {
   "boost": "boost.wav"
  },
@@ -13,6 +14,12 @@
   "preset": "ice"
  },
  "cues": [],
+ "radio": [
+  171.058,
+  200.162,
+  251.094,
+  287.474
+ ],
  "layout": [
   {
    "type": "straight",
@@ -60,23 +67,23 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "echo"
   },
   {
    "type": "short",
-   "zone": "none"
+   "zone": "echo"
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "echo"
   },
   {
    "type": "short",
-   "zone": "none"
+   "zone": "echo"
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "echo"
   },
   {
    "type": "right45",
@@ -92,6 +99,42 @@
   },
   {
    "type": "leap",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "hype"
+  },
+  {
+   "type": "short",
    "zone": "hype"
   },
   {
@@ -99,7 +142,159 @@
    "zone": "none"
   },
   {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
    "type": "loopL",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
    "zone": "none"
   },
   {
@@ -124,26 +319,6 @@
   },
   {
    "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "gauntlet",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
    "zone": "none"
   },
   {
@@ -159,50 +334,10 @@
    "zone": "none"
   },
   {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
    "type": "loopL",
    "zone": "none"
   },
   {
-   "type": "pump",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "gauntlet",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
    "type": "sharpR",
    "zone": "none"
   },
@@ -215,7 +350,7 @@
    "zone": "none"
   },
   {
-   "type": "pump",
+   "type": "booster",
    "zone": "none"
   },
   {
@@ -223,15 +358,35 @@
    "zone": "none"
   },
   {
-   "type": "gauntlet",
+   "type": "sharpL",
    "zone": "none"
   },
   {
-   "type": "straight",
+   "type": "short",
    "zone": "none"
   },
   {
-   "type": "pump",
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
    "zone": "none"
   },
   {
@@ -243,7 +398,7 @@
    "zone": "none"
   },
   {
-   "type": "pump",
+   "type": "gauntlet",
    "zone": "none"
   },
   {
@@ -256,6 +411,30 @@
   },
   {
    "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
    "zone": "none"
   },
   {
@@ -271,15 +450,63 @@
    "zone": "none"
   },
   {
-   "type": "sharpR",
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "hillup",
+   "zone": "echo"
+  },
+  {
+   "type": "leap",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "hype"
+  },
+  {
+   "type": "short",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
    "zone": "none"
   },
   {
    "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
    "zone": "none"
   },
   {
@@ -288,30 +515,6 @@
   },
   {
    "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "steepup",
-   "zone": "none"
-  },
-  {
-   "type": "steepdown",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "hype"
-  },
-  {
-   "type": "jump",
-   "zone": "none"
-  },
-  {
-   "type": "sweepR",
    "zone": "none"
   },
   {
@@ -319,6 +522,14 @@
    "zone": "none"
   },
   {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
    "type": "pump",
    "zone": "none"
   },
@@ -327,11 +538,175 @@
    "zone": "none"
   },
   {
-   "type": "loopL",
+   "type": "loopR",
    "zone": "none"
   },
   {
    "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
    "zone": "none"
   },
   {
@@ -347,7 +722,43 @@
    "zone": "none"
   },
   {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
    "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
    "zone": "none"
   },
   {
@@ -379,15 +790,11 @@
    "zone": "none"
   },
   {
-   "type": "loopL",
+   "type": "steepup",
    "zone": "none"
   },
   {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
+   "type": "steepdown",
    "zone": "none"
   },
   {
@@ -407,7 +814,227 @@
    "zone": "none"
   },
   {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "hillup",
+   "zone": "echo"
+  },
+  {
+   "type": "leap",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "leap",
+   "zone": "echo"
+  },
+  {
+   "type": "leap",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "leap",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "leap",
+   "zone": "hype"
+  },
+  {
    "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "pump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
+  },
+  {
+   "type": "hilldown",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "loopR",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
    "zone": "none"
   },
   {
@@ -443,6 +1070,18 @@
    "zone": "none"
   },
   {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
    "type": "booster",
    "zone": "none"
   },
@@ -451,7 +1090,7 @@
    "zone": "none"
   },
   {
-   "type": "booster",
+   "type": "pump",
    "zone": "none"
   },
   {
@@ -483,6 +1122,22 @@
    "zone": "none"
   },
   {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
    "type": "hillup",
    "zone": "none"
   },
@@ -495,272 +1150,99 @@
    "zone": "none"
   },
   {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "steepup",
+   "zone": "none"
+  },
+  {
+   "type": "steepdown",
+   "zone": "none"
+  },
+  {
+   "type": "wallride",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
    "type": "pump",
    "zone": "none"
   },
   {
    "type": "straight",
-   "zone": "echo"
+   "zone": "none"
   },
   {
-   "type": "leap",
-   "zone": "echo"
+   "type": "sweepL",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
   },
   {
    "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "leap",
-   "zone": "echo"
+   "zone": "none"
   },
   {
    "type": "straight",
-   "zone": "echo"
+   "zone": "worm"
   },
   {
    "type": "straight",
-   "zone": "echo"
+   "zone": "worm"
+  },
+  {
+   "type": "right45",
+   "zone": "worm"
+  },
+  {
+   "type": "left45",
+   "zone": "worm"
   },
   {
    "type": "straight",
-   "zone": "hype"
+   "zone": "worm"
+  },
+  {
+   "type": "right45",
+   "zone": "worm"
+  },
+  {
+   "type": "left45",
+   "zone": "worm"
+  },
+  {
+   "type": "straight",
+   "zone": "worm"
+  },
+  {
+   "type": "right45",
+   "zone": "worm"
+  },
+  {
+   "type": "left45",
+   "zone": "worm"
   },
   {
    "type": "jump",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "pump",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "loopR",
-   "zone": "none"
-  },
-  {
-   "type": "gauntlet",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "gauntlet",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
-   "zone": "none"
-  },
-  {
-   "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
-   "zone": "none"
-  },
-  {
-   "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "loopL",
-   "zone": "none"
-  },
-  {
-   "type": "pump",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "hillup",
-   "zone": "none"
-  },
-  {
-   "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "pump",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "hype"
-  },
-  {
-   "type": "straight",
-   "zone": "hype",
-   "items": "orbs"
-  },
-  {
-   "type": "short",
-   "zone": "hype"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "worm"
-  },
-  {
-   "type": "right45",
-   "zone": "worm"
-  },
-  {
-   "type": "straight",
-   "zone": "worm"
-  },
-  {
-   "type": "straight",
-   "zone": "worm"
-  },
-  {
-   "type": "left45",
-   "zone": "worm"
-  },
-  {
-   "type": "right45",
-   "zone": "worm"
-  },
-  {
-   "type": "right45",
-   "zone": "worm"
-  },
-  {
-   "type": "left45",
-   "zone": "worm"
-  },
-  {
-   "type": "straight",
-   "zone": "worm"
-  },
-  {
-   "type": "straight",
-   "zone": "worm"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "short",
    "zone": "none"
   }
  ]

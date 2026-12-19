@@ -4,6 +4,7 @@ import { Track } from '../src/sim/track.js';
 import { Ship } from '../src/sim/ship.js';
 import { AIDriver } from '../src/sim/aiDriver.js';
 import { pieces, runShip, cruise } from './helpers.mjs';
+import { THROTTLE, AI_BOOST, AI_BOOST_BEATS } from '../src/sim/constants.js';
 
 const course = new Track(pieces('straight', 'booster', 'left45', 'left45', 'straight', 'hillup', 'jump', 'straight', 'right90', 'gauntlet', 'wallride', 'hilldown', 'right45', 'right45', 'jump', 'short', 'booster'));
 
@@ -86,4 +87,26 @@ test('a respawn never puts you on a jump piece', () => {
   ship.reset(T.pieceStart[1] + 5, 0);
   ship.step(1 / 60, cruise(), T);
   assert.equal(ship.checkpoint, T.pieceStart[0]);
+});
+
+// ---------------------------------------------------------------- the AI races like a player: throttle held, boosting
+test('the AI holds the throttle and picks up a boost once every AI_BOOST_BEATS beats', () => {
+  const T = new Track(pieces(...Array(20).fill('straight')));
+  const ship = new Ship('ai', { skill: 1 });
+  ship.reset(4, 0);
+  const driver = new AIDriver(ship, () => 0);
+  const inputs = [];
+  for (let i = 0; i < 240; i++) inputs.push(driver.control(T, ship.s, 1 / 60, i / 60));     // four seconds = eight beats at 120 BPM
+  assert.ok(inputs.every((c) => c.speedMul >= THROTTLE * 0.9), 'throttle held');
+  const boosts = inputs.filter((c) => c.boost > 0);
+  assert.equal(boosts.length, Math.round(8 / AI_BOOST_BEATS));
+  assert.ok(boosts.every((c) => c.boost === AI_BOOST));
+});
+
+test('an AI boost raises its boost envelope; the same input does nothing for the player (theirs comes from orbs)', () => {
+  const T = new Track(pieces('straight', 'straight', 'straight'));
+  const ai = new Ship('ai', { skill: 1 }), me = new Ship('me', { isPlayer: true });
+  for (const s of [ai, me]) { s.reset(4, 0); s.step(1 / 60, { steer: 0, speedMul: 1, trick: false, boost: 0.5 }, T); }
+  assert.ok(ai.boostEnv > 0.45);
+  assert.equal(me.boostEnv, 0);
 });

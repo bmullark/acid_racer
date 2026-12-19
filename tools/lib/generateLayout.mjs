@@ -3,7 +3,8 @@
  * arrangement is denser, calmer around the pints. A hand-built layout in
  * tools/layouts/<id>.mjs always wins over this.
  */
-const BEAT_UNITS = 10;
+import { UNITS_PER_BEAT } from '../../src/sim/constants.js';
+
 const BIN_BEATS = 8;
 const PIECE_LEN = { straight: 40, short: 20, left45: 40, right45: 40, left90: 60, right90: 60, hillup: 40, hilldown: 40, jump: 80, booster: 40, wallride: 60, gauntlet: 40 };
 
@@ -41,11 +42,11 @@ export function generateLayout({ clips, cues, totalBeats }) {
   let seed = 1234567;
   const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
 
-  const targetUnits = Math.round((totalBeats * BEAT_UNITS) / 20) * 20;
+  const targetUnits = Math.round((totalBeats * UNITS_PER_BEAT) / 20) * 20;
   const layout = [];
   let units = 0, heading = 0, rise = 0, sinceJump = 99;
   while (units < targetUnits) {
-    const beat = units / BEAT_UNITS;
+    const beat = units / UNITS_PER_BEAT;                     // song beats, like the clips and cues
     const d = density[Math.min(density.length - 1, Math.floor(beat / BIN_BEATS))];
     const nearPints = beat > firstDrink - 12 && beat < lastDrink + 6;
     const remaining = targetUnits - units;

@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateFromEvents, closestApproach } from './lib/generateFromEvents.mjs';
+import { handLayout } from './lib/handLayout.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SONGS = path.join(ROOT, 'public', 'songs');
@@ -23,8 +24,7 @@ for (const id of ids) {
   const file = path.join(SONGS, id, 'song.json');
   const song = JSON.parse(fs.readFileSync(file, 'utf8'));
   const events = JSON.parse(fs.readFileSync(path.join(SONGS, id, song.events || 'events.json'), 'utf8'));
-  const handmade = path.join(ROOT, 'tools', 'layouts', id + '.mjs');
-  const layout = fs.existsSync(handmade) ? (await import(handmade)).default : generateFromEvents({ events, totalBeats: song.beats });
+  const layout = (await handLayout(ROOT, id, song.beats)) ?? generateFromEvents({ events, totalBeats: song.beats });
   song.layout = layout;
   fs.writeFileSync(file, JSON.stringify(song, null, 1));
   const count = (t) => layout.filter((p) => p.type === t).length;

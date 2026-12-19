@@ -6,6 +6,7 @@ import { clamp } from '../util/math.js';
 /**
  * The race camera: a chase cam that shakes on hits and widens with speed, and a
  * driver's-eye cockpit view it blends into while the player is inside a wormhole.
+ * In the cockpit an air spin rolls the view with the craft (the chase cam stays level, so a flip reads from outside).
  */
 export class CameraRig {
   constructor(world) {
@@ -59,7 +60,7 @@ export class CameraRig {
     look.addScaledVector(normal, 1 + clamp(player.vy * 0.25, -3, 3) * 0.3);
     cam.up.lerp(normal, 1 - Math.exp(-dt * 10)).normalize();
     cam.lookAt(look);
-    cam.rotateZ(-player.roll * 0.35 + -player.vx * 0.004);
+    cam.rotateZ(-player.roll * 0.35 + -player.vx * 0.004 + player.spin * blend);        // spin is the craft's roll about the same forward axis (gfx/shipMesh.js)
     cam.fov = 66 + 16 * speed01 + 14 * player.boostEnv + 22 * blend + 26 * player.warpLevel;
     cam.updateProjectionMatrix();
   }

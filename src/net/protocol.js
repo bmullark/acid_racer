@@ -21,7 +21,7 @@
  *           (someone who joins after the lobby is a spectator until the next lobby, when they become a racer)
  *   start   { startAt, slots: { id: [s, x] } }       startAt is server time (ms); a spectator who joins mid-race is sent it too
  *   snap    { now, players: [{ id, at, s, x, y, vs, vx, vy, pitch, heading, roll, spin, boost, drift }] }
- *   fire    { from, weapon, s, x }
+ *   fire    { from, weapon, s, x, h }              h: the shooter's heading (an orb shot flies straight along it)
  *   finish  { id, ms }
  *   results { order: [{ id, ms }] }
  *   chat    { messages: [{ id, name, text, at }] }   new line(s); a joiner first gets the recent history (private rooms only: a public lobby has no chat)
@@ -44,7 +44,7 @@ export const CHAT_MIN_INTERVAL_MS = 600;    // a player may not chat faster than
 export const CHAT_HISTORY = 40;             // lines kept for people who join later
 export const MAX_SPEED = 95;                // units per second a ship can plausibly cover (cruise is 20; a stacked boost about 60)
 export const MIN_RACE_MS = 15000;           // no finish counts if it is faster than this
-export const FIRE_COOLDOWN_MS = 400;
+export const FIRE_COOLDOWN_MS = 200;
 export const PRESENCE_PING_MS = 30000;      // an open tab tells the server it is there this often ...
 export const PRESENCE_EXPIRE_MS = 75000;    // ... and drops off the online count after this long silent
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no I, L, O, 0, 1

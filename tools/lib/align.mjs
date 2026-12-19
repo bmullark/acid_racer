@@ -64,3 +64,44 @@ export function measureTiming(audioFile, kickBeats, bpm) {
   if (Math.abs(slope) > MAX_TEMPO_FIX) return { offset: round(whole.offset), bpm, confidence: whole.confidence };
   return { offset: round(intercept), bpm: round(bpm / (1 + slope), 10000), confidence: whole.confidence };
 }
+
+const ENV_RATE = 50;             // loudness frames per second for matching one mix against another
+const MATCH_SECONDS = 90;        // how much of the edit is matched (enough to be unique, quick to slide)
+
+/** Log loudness of a mix at ENV_RATE frames a second, or null when ffmpeg can't read it. */
+function loudnessEnvelope(audioFile) {
+  const run = spawnSync('ffmpeg', ['-v', 'error', '-i', audioFile, '-ac', '1', '-ar', String(SR), '-f', 's16le', '-'], { maxBuffer: 1 << 30 });
+  if (run.status !== 0 || !run.stdout?.length) return null;
+  const pcm = new Int16Array(run.stdout.buffer, run.stdout.byteOffset, Math.floor(run.stdout.length / 2));
+  const hop = SR / ENV_RATE, env = new Float32Array(Math.floor(pcm.length / hop));
+  for (let i = 0; i < env.length; i++) { let s = 0; for (let k = 0; k < hop; k++) s += pcm[i * hop + k] ** 2; env[i] = Math.log10(1 + Math.sqrt(s / hop)); }
+  return env;
+}
+
+/** The lag (frames) at which `part` best matches inside `whole`, by normalised correlation. Pure, for tests. */
+export function bestLag(whole, part) {
+  const n = part.length;
+  let pm = 0; for (const v of part) pm += v; pm /= n;
+  let pv = 0; for (const v of part) pv += (v - pm) ** 2;
+  let best = 0, bestScore = -Infinity;
+  for (let lag = 0; lag + n <= whole.length; lag++) {
+    let wm = 0; for (let i = 0; i < n; i++) wm += whole[lag + i]; wm /= n;
+    let cov = 0, wv = 0;
+    for (let i = 0; i < n; i++) { const d = whole[lag + i] - wm; cov += d * (part[i] - pm); wv += d * d; }
+    const score = cov / Math.sqrt(wv * pv || 1);
+    if (score > bestScore) { bestScore = score; best = lag; }
+  }
+  return { lag: best, score: bestScore };
+}
+
+/**
+ * Where a release edit starts in the set, in beats, by finding its audio inside a bounce of the whole
+ * arrangement (`setBounce`, exported from bar 1 with the same tempo). Rounded to the nearest beat;
+ * measureTiming then fine-tunes the offset.
+ */
+export function startBeatFromBounce(audioFile, setBounce, bpm) {
+  const whole = loudnessEnvelope(setBounce), edit = loudnessEnvelope(audioFile);
+  if (!whole || !edit) throw new Error('ffmpeg could not read the mix or the set bounce');
+  const { lag, score } = bestLag(whole, edit.subarray(0, Math.min(edit.length, MATCH_SECONDS * ENV_RATE)));
+  return { startBeat: Math.round((lag / ENV_RATE) * bpm / 60), score };
+}

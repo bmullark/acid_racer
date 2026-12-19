@@ -65,9 +65,12 @@ Unknown piece types are dropped when a `Track` is built. Songs themselves are ne
 | `samples.boost` | Optional. The race's boost sound; without it a soft synth swell plays |
 | `theme` | Optional `{ "preset": "inferno" }`: the world this song races in. The index repeats `bpm`, `beats` and `theme` for the menu's track cards |
 | `events` | Optional. File of instrument events (below); without it there is no rhythm layer |
-| `beats` | Length of the exported mix in beats; the track layout sums to `round(beats)` |
+| `beats` | Length of the exported mix in beats; the track layout lasts that many beats at race pace (`beats × UNITS_PER_BEAT` units) |
 | `cues[].kind` | `drink` places a pint; `moderation` ends the pint boost. Other kinds are stored and ignored |
 | `layout` | Applied to the project the **first** time the song is chosen; your later edits are kept |
+| `radio` | Optional. Seconds where the menu radio may tune in: a bar-aligned lead-in about 3 s before each drop found in the waveform. Without it the radio picks a random point in the first 70% |
+| `eventsFrom` | Present when the song had no Ableton set: the library song whose events it borrowed |
+| `setStartBeat` | Present when the mix is a release edit: the beat of the Ableton set where it starts. Events, cues and layout are already relative to the mix |
 
 Cue `beat` is the clip's start position in the Ableton arrangement (beats from the start of the bounce). It is relative to the song, not the track; `beatToTrackS(beat)` maps it onto the track.
 

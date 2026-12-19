@@ -15,17 +15,18 @@ test('setKey drives steering and pedals exactly like the keyboard', () => {
   assert.equal(input.read().steer, 0);
 });
 
-test('a touch tap on HOP queues one hop; FIRE queues one shot', () => {
+test('a touch tap on HOP queues one hop; ORB queues one shot when let go', () => {
   const input = make();
   input.setKey('Space', true);
   input.setKey('Space', false);
   input.setKey('KeyF', true);
+  input.setKey('KeyF', false);
   const first = input.read();
   assert.equal(first.hop, true);
-  assert.equal(first.fire, true);
+  assert.equal(first.bolt, true);
   const second = input.read();
   assert.equal(second.hop, false);
-  assert.equal(second.fire, false);
+  assert.equal(second.bolt, false);
 });
 
 test('DRIFT held on the ground drifts; HOP pressed in the air spins', () => {

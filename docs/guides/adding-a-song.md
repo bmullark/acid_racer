@@ -5,7 +5,7 @@ You can import any of your own Ableton projects. The importer reads the tempo an
 ## You need
 
 1. The Ableton project (`.als`).
-2. A **bounce** of the finished track (`.mp3` or `.wav`) from the same arrangement.
+2. A **bounce** of the finished track (`.mp3` or `.wav`) from the same arrangement. It can be a **release edit** that covers only part of the arrangement (see [Release edits](#release-edits)).
 3. The one-shot samples your cues use (for example `johnbkeandrink.wav`), findable by clip name next to the project folder.
 
 ## Run it
@@ -30,8 +30,9 @@ npm run import-song -- \
 | `--boost-sample file` | Slice the race's **boost sound** from one of your samples. `--boost-start s` (or `auto` for the loudest stretch) and `--boost-len s` (default 1.5) |
 | `--bpm`, `--beats` | Override the tempo or length if the project or bounce misleads |
 | `--offset s`, `--keep-bpm` | Force the beat-grid offset, or stop the importer correcting the tempo |
+| `--set-bounce file` | For a release edit: a bounce of the **whole** arrangement from bar 1, used to find where the edit starts. `--start-beat n` gives the start by hand instead |
 
-It prints the tempo, the number of cues per kind, which role each instrument track got, how many events each role has, the measured beat-grid offset and tempo (with a lock confidence), the song length in beats (measured from the bounce, because an arrangement can run past it), and which layout it used.
+It prints the tempo, the number of cues per kind, which role each instrument track got, how many events each role has, the measured beat-grid offset and tempo (with a lock confidence), the song length in beats (measured from the bounce, because an arrangement can run past it), which layout it used, and the radio's entry points.
 
 ## What you get
 
@@ -65,13 +66,45 @@ Check the printed list; anything wrong is fixed with `--role`. The result is `ev
 
 An MP3 starts a little late (encoder padding) and a bounce can run a hair fast or slow against the set's tempo. Over six minutes that is enough to make a tap feel off. The importer slides the set's kick positions over the low-passed mix in 120-beat windows and fits a line: the intercept becomes `offset`, the slope a corrected `bpm` (limited to 0.2%). The **lock confidence** says how sharp the match is: under 1.5 it warns that this probably isn't the right bounce for this `.als`. See [decision 019](../decisions/019-timing-alignment.md).
 
+## Release edits
+
+An arrangement often has sketches and jams past (or before) the part you would release.
+
+* **A bounce of the set as it is now, from bar 1** (you rearranged the set, then exported): import it as `--audio` like any bounce. Nothing else is needed.
+* **A section cut from a bounce** (exported from a later bar, or trimmed afterwards): pass the whole-set bounce it was cut from as `--set-bounce`:
+
+```bash
+npm run import-song -- --als "~/Documents/tunes/mumbro Project/mumbro_top.als" \
+  --audio "~/Documents/tunes/mumbro_top (release).mp3" --set-bounce "~/Documents/tunes/mumbro_top.mp3" \
+  --id mumbro-top --name "Mumbro Top" ...
+```
+
+The importer finds the edit's audio inside the whole-set bounce (the loudness curves match almost exactly: it prints an **audio match** near 1.00, and warns under 0.8). It then moves every instrument event, cue and clip back by that many beats, drops whatever falls outside the edit, and stores the start as `setStartBeat` in `song.json`. The races, the radio and the downloads then carry only the release edit. A hand-built layout (`tools/layouts/<id>.mjs`) was written for the whole set, so the importer warns: check that it still lines up.
+
+The events come from the `.als`, so the mix must be a bounce of **that version** of the set. If you rearranged a copy of the set, or the bounce came from an older save, point `--als` at the matching file (Ableton keeps old saves in the project's `Backup/` folder). Check the **lock confidence** after an import: a mix that matches its set locks well above 1.5 (the release edits imported in December 2026 locked at 4 to 7).
+
+## A song with no Ableton set
+
+A track you only have as audio (a rework, an edit made in a DJ set) can still be raced:
+
+```bash
+npm run import-song -- --audio "~/Documents/tunes/double drop edit.mp3" --events-from john-b-keane --bpm 130 \
+  --theme toxic --id double-dropping-yokes --name "Double Dropping Yokes (rework)"
+```
+
+`--bpm` is required. The beat grid is found from the mix, assuming a kick on every beat (check the lock confidence). With no instrument tracks to read, it **borrows another library song's events** (`--events-from`) for the orbs and the road's texture: cut to length, or looped by whole 16-bar phrases if that song is shorter. They follow the other song's arrangement, not this one's, which is fine for texture. `song.json` records `eventsFrom`.
+
+## Radio entry points
+
+The importer also reads the mix's waveform for places the menu radio can tune in to: the bars where the low end comes back after a breakdown (the drops), in the first 80% of the song, at least 16 bars apart. When a song has fewer than three drops, loud phrase starts fill in. The radio tunes in about 3 seconds early, in whole bars (2 bars at 132 BPM), so a listener hears the build and then the drop. They are stored as `radio` (seconds, lead-in included) in `song.json`. `npm run radio-entries [ids]` finds them again for mixes already in `public/songs/`, without the Ableton set (`tools/lib/entryPoints.mjs`).
+
 ## The boost sound
 
 `--boost-sample` slices a short piece of one of your own samples (reversed chops make natural swells; pads and vocals work too), fades the ends, trims the top end, normalises the loudness and writes `boost.wav`. The game plays it softly on the next 16th. Without one it falls back to a gentle synth swell. See [Rhythm layer](../features/rhythm.md).
 
 ## Layouts
 
-* If `tools/layouts/<id>.mjs` exists, it is used. See [Hand-building a layout](hand-building-a-layout.md).
+* If `tools/layouts/<id>.mjs` exists and lasts the song at race pace (within 8 beats; [decision 034](../decisions/034-race-pace.md)), it is used. One that doesn't fit gets a warning and a generated track instead. See [Hand-building a layout](hand-building-a-layout.md).
 * Otherwise, if the song has instrument events, `tools/lib/generateFromEvents.mjs` builds the track from the arrangement: see [Generating a track from a song](../features/generated-tracks.md).
 * With no events, `tools/lib/generateLayout.mjs` makes one: as long as the song, calmer where the arrangement is sparse and busier where it is dense, no gauntlets near the pints, circuit balanced so it doesn't spiral.
 

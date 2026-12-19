@@ -1,6 +1,6 @@
 import { analyze } from './analysis.js';
 import { renderDemo, DEMO_BPM } from './demo.js';
-import { buildGraph } from './graph.js';
+import { buildGraph, FX_LEVEL } from './graph.js';
 import { ReactiveMix } from './reactiveMix.js';
 import { SoundEffects } from './soundEffects.js';
 
@@ -26,6 +26,7 @@ export class AudioEngine {
     this.startOffset = 0;
     this.playing = false;
     this.listeners = new Set();
+    this.volumes = { music: 1, effects: 1, boost: 1 };
     this.mix = new ReactiveMix();
     this.sfx = new SoundEffects(() => this.ctx, () => this.graph, this.mix.params, { samples: () => this.samples, grid: (beats) => this.secondsToGrid(beats), clock: () => ({ beat: this.playing ? this.songBeat() : null, beatSeconds: this.beatDur }) });
   }
@@ -95,9 +96,22 @@ export class AudioEngine {
     if (!this.ctx) {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
       this.graph = buildGraph(this.ctx, this.beatDur);
+      this.setVolumes(this.volumes, { now: true });
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
     return this.ctx;
+  }
+
+  /** The player's volume settings, 0..1 each: { music, effects, boost } (app/soundSettings.js). */
+  setVolumes(volumes, { now = false } = {}) {
+    this.volumes = { ...this.volumes, ...volumes };
+    if (!this.graph) return;
+    const t = this.ctx.currentTime, { music, effects, boost } = this.volumes;
+    // a fresh graph takes the settings at once (a ramp would not move while the context waits for a gesture); a slider glides
+    const set = (param, value) => { if (now) param.value = value; else param.setTargetAtTime(value, t, 0.03); };
+    set(this.graph.musicVolume.gain, music);
+    set(this.graph.fx.gain, FX_LEVEL * effects);
+    set(this.graph.boostBus.gain, boost);
   }
 
   // ---------------------------------------------------------------- transport
@@ -127,19 +141,16 @@ export class AudioEngine {
     if (this.ctx) { this.mix.reset(); this.mix.apply(this.graph, false); }
   }
 
-  fadeOut(seconds = 2) {
-    if (!this.ctx || !this.src) return;
-    const t = this.ctx.currentTime, gain = this.graph.musicGain.gain;
-    gain.cancelScheduledValues(t);
-    gain.setValueAtTime(gain.value, t);
-    gain.linearRampToValueAtTime(0, t + seconds);
+  /** Let a looping song play on to its end and stop there, instead of going round again. */
+  playOut() {
+    if (this.src) this.src.loop = false;
   }
 
   /** Seconds into the song (loop aware). */
   songTime() {
     if (!this.ctx || !this.playing) return this.startOffset || 0;
     let t = this.startOffset + (this.ctx.currentTime - this.startedAt);
-    if (this.src && this.src.loop && this.song) t %= this.song.duration;
+    if (this.song) t %= this.song.duration;               // still right after playOut() stops a song that already went round
     return t;
   }
 

@@ -11,7 +11,7 @@ import { handlePlayerEvent } from './playerEvents.js';
 import { buildAudioState } from './audioState.js';
 import { spawnRivals, spawnPlayer } from './rivals.js';
 import { DEFAULT_CHARACTER } from '../sim/characters.js';
-import { fireWeapon, fireBolt, hazardTripped, boltHit } from './weaponEvents.js';
+import { fireWeapon, fireBolt, hazardTripped, boltEvent } from './weaponEvents.js';
 import { BoltMeshes } from '../gfx/boltMeshes.js';
 import { WeaponSystem } from '../sim/weaponSystem.js';
 import { RhythmSpawner } from '../sim/rhythm.js';
@@ -50,13 +50,16 @@ export class Race {
     $('spec-exit').onclick = () => onExit();
     this.input = new PlayerInput({
       onExit,
-      onRestart: () => { if (!this.online) this.start(); },
+      onRestart: () => { if (this.canRetry) this.start(); },
       isAirborne: () => !!this.player && !this.player.grounded,
     });
   }
 
   attach() { this.input.attach(); }
   detach() { this.input.detach(); setHidden($('spectate-bar'), true); }
+
+  /** R retries only from the results card, and not in a league (its points are banked) or online. */
+  get canRetry() { return !!this.results && !this.online && !this.setup?.league; }
 
   /** Real seconds -> sim seconds. */
   get tempoScale() { return this.audio.bpm / 120; }
@@ -87,7 +90,7 @@ export class Race {
     this.spawnShips();
     this.input.reset();
     this.camera.reset();
-    this.hud.reset();
+    this.hud.reset(audio.song);
     this.moderation.reset(audio.song);
     this.pints = { count: 0, active: false, total: this.track.pickups.filter((q) => q.kind === 'pint').length };
 
@@ -238,7 +241,7 @@ export class Race {
     this.online?.afterStep(player);
     if (!this.online) for (let i = 0; i < this.ships.length; i++) for (let j = i + 1; j < this.ships.length; j++) collideShips(this.ships[i], this.ships[j], dt);
     for (const caught of this.weapons.update(dt, this.ships)) hazardTripped(caught, this);
-    for (const hit of this.weapons.updateBolts(dt, this.online ? [player] : this.ships)) boltHit(hit, this);     // online, victims apply a shot to themselves
+    for (const e of this.weapons.updateBolts(dt, this.online ? [player] : this.ships, track)) boltEvent(e, this);     // online, victims apply a shot to themselves
 
     for (const ship of this.ships) {
       for (const e of ship.events) {
@@ -275,7 +278,7 @@ export class Race {
     this.state = 'finished';
     this.finishedAt = this.time;
     this.audio.sfx.finishFanfare();
-    this.audio.fadeOut(4);
+    this.audio.playOut();                              // the song carries on to its end while the results are up
     this.hud.flash('FINISH!', 3);
   }
 

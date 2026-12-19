@@ -1,15 +1,15 @@
 import * as THREE from 'three';
+import { HEX } from './palette.js';
 
-const BOLT_COLOR = 0x7dfcff;
 const BOLT_HEIGHT = 1.6;            // above the road
 
-/** Draws the orb shots in flight: a bright glowing orb that slides down the track ahead of the shooter. */
+/** Draws the orb shots in flight: a bright glowing orb flying straight out of the shooter's nose. */
 export class BoltMeshes {
   constructor(scene) {
     this.scene = scene;
     this.meshes = new Map();
     this.geometry = new THREE.IcosahedronGeometry(0.9, 1);
-    this.material = new THREE.MeshBasicMaterial({ color: BOLT_COLOR, fog: false });
+    this.material = new THREE.MeshBasicMaterial({ color: HEX.bolt, fog: false });
   }
 
   /** Add meshes for new bolts, move the rest, drop the gone ones. */

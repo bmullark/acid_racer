@@ -1,5 +1,6 @@
 import { $, setHidden } from '../util/dom.js';
 import { toast } from '../ui/toast.js';
+import { withDefaultTrack } from './defaultTracks.js';
 
 /**
  * The song library: songs imported with tools/import-song.mjs live in
@@ -32,7 +33,7 @@ export async function loadSongAssets(app, id) {
   if (!entry) return null;
   const { audio } = app;
   const base = `songs/${entry.id}/`;
-  const meta = await fetchJson(base + 'song.json');
+  const meta = withDefaultTrack(await fetchJson(base + 'song.json'), entry.id);        // an admin's edit of the track, if any
   const bytes = await fetchBytes(base + meta.audio);
   const events = meta.events ? await fetchJson(base + meta.events) : null;
   audio.clearSamples();
@@ -58,6 +59,7 @@ export async function loadLibrarySong(app, id, { applyLayout = true } = {}) {
     project.events = events;
     project.bpmOverride = null;
     if (meta.theme && applyLayout && firstTime) project.theme = { preset: meta.theme.preset, custom: meta.theme.custom || {} };
+    if (meta.weapon && applyLayout && firstTime) project.weapon = { ...meta.weapon };
 
     project.songId = entry.id;
     project.songName = meta.name || entry.name;

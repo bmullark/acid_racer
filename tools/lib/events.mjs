@@ -34,3 +34,26 @@ export function countsPerBin(events, role, bin, totalBeats) {
   }
   return counts;
 }
+
+/**
+ * Another song's packed events, for a song with no Ableton set: they give its orbs and road some texture,
+ * though they follow the other song's arrangement. Looped (by whole 16-bar phrases) if it is shorter, cut to length.
+ */
+export function borrowEvents(source, totalBeats) {
+  const out = { tick: source.tick };
+  const sourceBeats = Math.max(...ROLES.flatMap((r) => (source[r] || []).map((e) => (Array.isArray(e) ? e[0] : e) * source.tick)), 0);
+  const period = Math.max(64, Math.ceil(sourceBeats / 64) * 64) / source.tick;        // in ticks
+  const last = totalBeats / source.tick;
+  for (const role of ROLES) {
+    const list = source[role] || [];
+    const looped = [];
+    for (let base = 0; base < last; base += period) {
+      for (const e of list) {
+        const t = (Array.isArray(e) ? e[0] : e) + base;
+        if (t < last) looped.push(Array.isArray(e) ? [t, e[1]] : t);
+      }
+    }
+    out[role] = looped;
+  }
+  return out;
+}

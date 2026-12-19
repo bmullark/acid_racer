@@ -55,7 +55,7 @@ test('pickup ids follow track order', () => {
 
 test('one pint per drink cue, placed at its beat', () => {
   const cues = [{ beat: 20, kind: 'drink' }, { beat: 30, kind: 'drink' }, { beat: 33, kind: 'moderation' }];
-  const T = new Track(pieces(...Array(12).fill('straight')), { cues });
+  const T = new Track(pieces(...Array(24).fill('straight')), { cues });
   const pints = T.pickups.filter((q) => q.kind === 'pint');
   assert.equal(pints.length, 2);
   assert.equal(pints[0].s, beatToTrackS(20));

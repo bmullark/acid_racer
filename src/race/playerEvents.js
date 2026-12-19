@@ -3,6 +3,7 @@ import { clamp } from '../util/math.js';
 const PINT_COLOR = [0.96, 0.9, 0.8];
 const CRASH_COLOR = [1, 0.3, 0.2];
 const PORTAL_COLOR = [0.5, 0.9, 1];
+const SLOWED_BY = { bolt: 'ORB HIT!', stall: 'STALLED!' };
 
 /**
  * Turn the player's sim events (boost, crash, pickup ...) into sound, HUD
@@ -28,7 +29,7 @@ export function handlePlayerEvent(e, race) {
     case 'driftTier': sfx.driftTier(e.tier); break;
     case 'driftBoost': sfx.boost(); hud.flash(`DRIFT BOOST ${'I'.repeat(e.tier)}`, 0.9); break;
     case 'pump': sfx.pump(e.good, e.streak); hud.flash(e.good ? `PUMP x${e.streak}` : 'MISSED THE CREST', e.good ? 0.7 : 0.6); break;
-    case 'slowed': sfx.slowed(); hud.flash('SMOKED!', 1); break;
+    case 'slowed': if (!SLOWED_BY[e.why]) sfx.slowed(); hud.flash(SLOWED_BY[e.why] ?? 'SMOKED!', 1); break;       // an orb hit already sounds its crash (weaponEvents.js)
     case 'bump': sfx.bump(); camera.kick(0.4); break;
     case 'trick': sfx.trick(e.spins); hud.flash(`TRICK x${e.spins}  +BOOST`, 1.5); break;
     default: break;
@@ -41,7 +42,7 @@ function handlePickup(e, race) {
     pints.count++;
     pints.active = true;
     audio.playSample('drink', 1);               // the song's own "drink" vocal
-    hud.flash(player.charge === race.weapons.def.cost ? `${race.weapons.def.name} READY - PRESS F` : '🍺 DRINK!  +BOOST', 1.2);
+    hud.flash(player.charge === race.weapons.def.cost ? `${race.weapons.def.name} READY - F + ↓` : '🍺 DRINK!  +BOOST', 1.2);
     effects.burst(player, track, PINT_COLOR, 18);
   } else if (e.kind === 'tap') {
     audio.sfx.tap();

@@ -158,7 +158,7 @@ export class Room {
     const p = this.players.get(id);
     if (!p || p.spectator || this.phase !== 'racing' || !p.state || now - p.lastFire < FIRE_COOLDOWN_MS) return;
     p.lastFire = now;
-    this.broadcast({ t: 'fire', from: id, weapon: SHOT_IDS.includes(weapon) ? weapon : SHOT_IDS[0], s: p.state.s, x: p.state.x }, id);
+    this.broadcast({ t: 'fire', from: id, weapon: SHOT_IDS.includes(weapon) ? weapon : SHOT_IDS[0], s: p.state.s, x: p.state.x, h: p.state.heading }, id);
   }
 
   finish(id, ms, now) {

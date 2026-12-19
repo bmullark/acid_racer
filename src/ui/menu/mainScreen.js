@@ -3,6 +3,8 @@ import { CHARACTERS } from '../../sim/characters.js';
 import { formatRaceTime } from '../../util/format.js';
 import { fullscreenButton } from '../fullscreen.js';
 import { isTouchDevice } from '../touchControls.js';
+import { radioDisplay, showOnRadio } from '../radioDisplay.js';
+import { accountLink } from './accountScreen.js';
 
 /** The landing page: RACE or BUILD TRACK, plus a banner if a friend's challenge or room link was opened. */
 export function mainScreen(menu) {
@@ -26,9 +28,25 @@ export function mainScreen(menu) {
     menu.button('BUILD TRACK', () => app.setMode('build'), 'big'));
   return el('div', { class: 'menu-screen main' },
     fullscreenButton({ iconOnly: true }),
+    landingRadio(app.radio),
     el('div', { class: 'logo big' }, 'ACID', el('span', {}, 'RACER')),
     el('div', { class: 'menu-list' }, ...items),
     el('div', { class: 'menu-foot' },
-      el('div', {}, isTouchDevice() ? 'TOUCH BUTTONS STEER, HOP, DRIFT AND FIRE · TURN YOUR PHONE SIDEWAYS' : 'ARROWS STEER · SPACE HOP · F FIRE · ESC MENU'),
-      el('button', { class: 'foot-link', onclick: () => menu.show('music') }, 'MUSIC & CREDITS')));
+      el('div', {}, isTouchDevice() ? 'TOUCH BUTTONS STEER, HOP, DRIFT AND FIRE · TURN YOUR PHONE SIDEWAYS' : 'ARROWS STEER · SPACE HOP · F ORB SHOT · F+↓ REAR WEAPON · ESC MENU'),
+      el('div', { class: 'foot-links' },
+        accountLink(menu),
+        el('button', { class: 'foot-link', onclick: () => menu.show('sound') }, 'SOUND'),
+        el('button', { class: 'foot-link', onclick: () => menu.show('music') }, 'MUSIC & CREDITS'))));
+}
+
+/** The radio card, following the menu radio until the landing page is left. */
+function landingRadio(radio) {
+  const node = radioDisplay('landing');
+  let shown = false;                                          // the first call comes before the card is on the page
+  const unwatch = radio.watch((r) => {
+    if (shown && !node.isConnected) { unwatch(); return; }
+    shown = true;
+    showOnRadio(node, r.now, { playing: r.playing, hint: r.blocked ? 'TAP TO TUNE IN' : '' });
+  });
+  return node;
 }

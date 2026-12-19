@@ -3,7 +3,7 @@
  * "all rights reserved" with a free-listening permission (MUSIC-LICENSE.md); the code is MIT.
  */
 export const ARTIST = 'Brian Mullarkey';
-export const ARTIST_URL = '';                 // the artist's SoundCloud profile, once there is one
+export const ARTIST_URL = 'https://soundcloud.com/yerrmaan';
 export const COPYRIGHT_YEAR = 2026;
 
 /**
@@ -29,3 +29,6 @@ export function songCredits(entry) {
   const ai = typeof entry?.ai === 'string' && entry.ai.trim() ? entry.ai.trim() : null;
   return { samples, ai };
 }
+
+/** Where "listen" goes for a song: its own SoundCloud page, or the artist's when it has none. */
+export const listenUrl = (entry) => soundcloudUrl(entry) ?? ARTIST_URL;

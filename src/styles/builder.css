@@ -54,3 +54,4 @@
 .swatch { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 16px; letter-spacing: 2px; }
 .swatch input { width: 28px; height: 22px; padding: 0; border: 2px solid var(--line); background: none; }
 .cost { margin-left: auto; color: var(--yellow); white-space: nowrap; }
+button.admin { border-color: var(--mag); color: var(--mag); }                        /* the builder's admin-only buttons (app/defaultTracks.js) */

@@ -21,6 +21,6 @@ rsync -az --delete --exclude node_modules --exclude dev-data.json --exclude '.DS
   package.json package-lock.json dist server src deploy "$SERVER:$APP_DIR/"
 
 echo "→ Installing dependencies and restarting"
-ssh "$SERVER" "cd $APP_DIR && npm ci --omit=dev && pm2 startOrReload deploy/ecosystem.config.cjs && pm2 save"
+ssh "$SERVER" "cd $APP_DIR && npm ci --omit=dev && pm2 startOrReload deploy/ecosystem.config.cjs --update-env && pm2 save"
 
 echo "✓ Deployed"

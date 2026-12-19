@@ -1,9 +1,10 @@
 import { PIECES } from '../sim/pieces.js';
 import { DRIFT_TIERS } from '../sim/drift.js';
 import { clamp } from '../util/math.js';
-import { BOLT_COST } from '../sim/constants.js';
+import { MAX_ORBS } from '../sim/constants.js';
 import { formatRaceTime } from '../util/format.js';
 import { $, setHidden } from '../util/dom.js';
+import { radioDisplay, showOnRadio, songOnRadio } from '../ui/radioDisplay.js';
 
 const WARN_AHEAD = 90;           // units: how far ahead we announce the next feature
 const WARN_KINDS = ['jump', 'pipe', 'obst', 'pad'];
@@ -13,10 +14,13 @@ export class Hud {
   constructor() {
     this.message = { text: '', seconds: 0 };
     this.dotsBuilt = false;
+    this.radio = radioDisplay('in-race');
+    $('race-ui').append(this.radio);
   }
 
-  /** Clear state for a new race. */
-  reset() {
+  /** Clear state for a new race, and put the race's song on the radio card. */
+  reset(song) {
+    showOnRadio(this.radio, songOnRadio(song));
     this.message = { text: '', seconds: 0 };
     this.dotsBuilt = false;
     $('hud-dots').replaceChildren();
@@ -56,17 +60,16 @@ export class Hud {
   updateWeapon(def, player) {
     const held = Math.min(Math.floor(player.charge), def.cost);
     const ready = player.charge >= def.cost;
-    $('hud-weapon-name').textContent = ready ? `${def.name}  [F]` : def.name;
+    $('hud-weapon-name').textContent = ready ? `${def.name}  [F+↓]` : def.name;
     $('hud-weapon').textContent = '●'.repeat(held) + '○'.repeat(def.cost - held);
     $('hud-weapon-box').classList.toggle('ready', ready);
   }
 
-  /** Orb pips toward the orb shot: ● held, ○ still needed; more than a shot's worth shows as a count. */
+  /** Orb shots held: one ● per orb, up to MAX_ORBS. */
   updateOrbs(player) {
-    const held = Math.min(Math.floor(player.orbs), BOLT_COST);
-    const ready = player.orbs >= BOLT_COST;
-    $('hud-orbs').textContent = '●'.repeat(held) + '○'.repeat(BOLT_COST - held) + (player.orbs > BOLT_COST ? ` +${Math.floor(player.orbs) - BOLT_COST}` : '');
-    $('hud-orbs-box').classList.toggle('ready', ready);
+    const held = Math.min(Math.floor(player.orbs), MAX_ORBS);
+    $('hud-orbs').textContent = '●'.repeat(held) + '○'.repeat(MAX_ORBS - held);
+    $('hud-orbs-box').classList.toggle('ready', held > 0);
   }
 
   /** The drift meter fills toward the third tier; its colour is the tier you would release at. */

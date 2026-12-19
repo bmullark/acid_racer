@@ -13,12 +13,17 @@
  * - copies the exported mix and the cue samples into public/songs/<id>/
  * - reads every instrument track (kick, snare, hats, bass, synths ...) into public/songs/<id>/events.json,
  *   which the race turns into road texture, passing objects and tap-along pickups
+ * - the mix can be a release edit exported from part of the arrangement: --set-bounce <whole-set bounce from bar 1>
+ *   finds where it starts by matching the audio (or --start-beat n), and what lies outside it is left out of the game
  * - measures how late the mp3 starts the beat grid (encoder padding) and any tempo drift, stores `offset` and a
  *   corrected `bpm` (--keep-bpm to leave the tempo alone, --offset to force a value)
  * - --boost-sample file [--boost-start s --boost-len s]: slices the race's boost sound from one of your samples
+ * - finds where the menu radio may tune in (the drops, from the waveform) and stores them as `radio`
  * - --theme preset: the world's look for this song in the menu and race (see src/gfx/themes.js)
  * - --role "Track name=kick|snare|hat|perc|bass|synth|vocal" fixes a track the rules misread (repeatable)
- * - uses tools/layouts/<id>.mjs as the track if it exists; otherwise builds one from the events (or, with no
+ * - no Ableton set? --events-from <library id> --bpm n imports the audio on its own and borrows that song's instrument
+ *   events for the orbs and the road's texture (the beat grid is found from the mix, assuming a kick on every beat)
+ * - uses tools/layouts/<id>.mjs as the track if it exists and fits; otherwise builds one from the events (or, with no
  *   events, from clip density)
  *
  * The audio files under public/songs are gitignored (your music, your call); song.json can be committed.
@@ -33,14 +38,16 @@ import { audioSeconds } from './lib/audioFile.mjs';
 import { generateLayout } from './lib/generateLayout.mjs';
 import { readTracks } from './lib/tracks.mjs';
 import { onsetsByRole } from './lib/roles.mjs';
-import { packEvents } from './lib/events.mjs';
+import { packEvents, borrowEvents } from './lib/events.mjs';
 import { generateFromEvents } from './lib/generateFromEvents.mjs';
-import { measureTiming } from './lib/align.mjs';
+import { measureTiming, startBeatFromBounce } from './lib/align.mjs';
+import { radioEntryPoints } from './lib/entryPoints.mjs';
 import { exportBoostSample } from './lib/sample.mjs';
 import { upsertIndexEntry } from './lib/songIndex.mjs';
+import { handLayout } from './lib/handLayout.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: import-song.mjs --als <set.als> --audio <mix.mp3|wav> --id <slug> [--name "Title"] [--cue kind=clipName ...] [--role "track=role" ...] [--boost-sample file] [--samples-dir dir] [--bpm n] [--beats n] [--offset s] [--keep-bpm] [--theme acid|ice|inferno|toxic|mono]';
+const USAGE = 'usage: import-song.mjs --als <set.als> --audio <mix.mp3|wav> --id <slug> [--name "Title"] [--cue kind=clipName ...] [--role "track=role" ...] [--boost-sample file] [--samples-dir dir] [--bpm n] [--beats n] [--offset s] [--set-bounce full.mp3 | --start-beat n] [--keep-bpm] [--theme acid|ice|inferno|toxic|mono]\n   or: import-song.mjs --audio <mix.mp3> --events-from <library id> --bpm n --id <slug> [...] (no Ableton set)';
 const AUDIO_EXTENSIONS = ['.wav', '.mp3', '.aif', '.aiff', '.ogg', '.flac'];
 
 function parseArgs(argv) {
@@ -50,7 +57,8 @@ function parseArgs(argv) {
     const key = argv[i].slice(2), value = argv[++i];
     if (key === 'cue') args.cue.push(value); else if (key === 'role') args.role.push(value); else args[key] = value;
   }
-  if (!args.als || !args.audio || !args.id) { console.error(USAGE); process.exit(1); }
+  const source = args.als || (args['events-from'] && args.bpm);
+  if (!source || !args.audio || !args.id) { console.error(USAGE); process.exit(1); }
   return args;
 }
 
@@ -79,21 +87,20 @@ function updateIndex(id, name, extra = {}) {
 
 const args = parseArgs(process.argv);
 const alsPath = expand(args.als), audioPath = expand(args.audio);
-const { tempo, clips } = readLiveSet(alsPath);
+const { tempo, clips } = alsPath ? readLiveSet(alsPath) : { tempo: 0, clips: [] };
 const bpm = Number(args.bpm) || tempo;
 if (!bpm) throw new Error('could not read tempo from the .als; pass --bpm');
 console.log(`tempo ${bpm} BPM, ${clips.length} clips`);
 
 const wanted = Object.fromEntries(args.cue.map((spec) => spec.split('=')));
-const cues = Object.entries(wanted).flatMap(([kind, clipName]) => cuesFromClips(clips, kind, clipName)).sort((a, b) => a.beat - b.beat);
-for (const kind of Object.keys(wanted)) console.log(`  ${kind}: ${cues.filter((c) => c.kind === kind).length} cues`);
-if (args.cue.length && !cues.length) throw new Error('no clips matched your --cue names. Clip names seen: ' + [...new Set(clips.map((c) => c.name))].filter(Boolean).slice(0, 40).join(', '));
+const allCues = Object.entries(wanted).flatMap(([kind, clipName]) => cuesFromClips(clips, kind, clipName)).sort((a, b) => a.beat - b.beat);
+if (args.cue.length && !allCues.length) throw new Error('no clips matched your --cue names. Clip names seen: ' + [...new Set(clips.map((c) => c.name))].filter(Boolean).slice(0, 40).join(', '));
 
 const outDir = path.join(ROOT, 'public', 'songs', args.id);
 fs.mkdirSync(outDir, { recursive: true });
 const audioFile = 'mix' + path.extname(audioPath).toLowerCase();
 fs.copyFileSync(audioPath, path.join(outDir, audioFile));
-const samples = copySamples(wanted, expand(args['samples-dir']) || path.resolve(path.dirname(alsPath), '..'), outDir);
+const samples = alsPath ? copySamples(wanted, expand(args['samples-dir']) || path.resolve(path.dirname(alsPath), '..'), outDir) : {};
 
 // the arrangement can run past the bounce, so measure the exported mix itself
 const seconds = audioSeconds(audioPath);
@@ -102,15 +109,30 @@ console.log(`song length: ${seconds ? seconds.toFixed(1) + 's' : 'unknown (using
 
 // ---- the instruments: what plays when, per role
 const overrides = Object.fromEntries(args.role.map((spec) => spec.split('=')));
-const { byRole, used } = onsetsByRole(readTracks(alsPath), overrides);
+const roles = alsPath ? onsetsByRole(readTracks(alsPath), overrides) : { byRole: {}, used: [`(none: events borrowed from ${args['events-from']})`] };
+const { used } = roles;
+
+// ---- where the mix starts in the arrangement: 0 for a bounce of the whole set, later for a release edit
+const start = args['set-bounce'] ? startBeatFromBounce(audioPath, expand(args['set-bounce']), bpm) : { startBeat: Number(args['start-beat']) || 0 };
+const startBeat = start.startBeat;
+if (startBeat || start.score !== undefined) console.log(`the mix starts at beat ${startBeat} (bar ${startBeat / 4 + 1}) of the set${start.score !== undefined ? `, audio match ${start.score.toFixed(2)}` : ''}`);
+if (start.score < 0.8) console.warn('  ! the mix barely matches the set bounce: is it a bounce of this set from bar 1? (pass --start-beat to force)');
+const shift = (beat) => beat - startBeat;
+const byRole = Object.fromEntries(Object.entries(roles.byRole).map(([role, onsets]) => [role, onsets.map((o) => ({ ...o, beat: shift(o.beat) })).filter((o) => o.beat >= 0)]));
+const cues = allCues.map((c) => ({ ...c, beat: shift(c.beat) })).filter((c) => c.beat >= 0 && c.beat < totalBeats);
+for (const kind of Object.keys(wanted)) console.log(`  ${kind}: ${cues.filter((c) => c.kind === kind).length} cues`);
+const songClips = clips.map((c) => ({ ...c, start: shift(c.start), end: shift(c.end) })).filter((c) => c.end > 0);
+
 // raw kick beats, not the packed ticks (those are quantised to 16ths)
-const timing = args.offset !== undefined ? { offset: Number(args.offset), bpm, confidence: NaN } : measureTiming(audioPath, byRole.kick.map((o) => o.beat), bpm);
+const gridKicks = alsPath ? byRole.kick.map((o) => o.beat) : Array.from({ length: Math.floor(totalBeats) }, (_, i) => i);   // no set: four to the floor
+const timing = args.offset !== undefined ? { offset: Number(args.offset), bpm, confidence: NaN } : measureTiming(audioPath, gridKicks, bpm);
 const offset = timing.offset;
 const songBpm = args['keep-bpm'] ? bpm : timing.bpm;
 console.log(`beat grid: starts ${offset}s in, tempo ${songBpm} (set says ${bpm}), lock confidence ${Number.isNaN(timing.confidence) ? 'n/a' : timing.confidence.toFixed(1)}`);
 if (timing.confidence < 1.5) console.warn('  ! the kicks barely line up with this mix: is it the right bounce for this .als? (pass --offset to force)');
 const songBeats = seconds ? (seconds * songBpm) / 60 : totalBeats;          // the corrected tempo changes the length slightly
-const events = packEvents(byRole, songBeats);
+const borrowed = args['events-from'] && !alsPath ? JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'songs', args['events-from'], 'events.json'), 'utf8')) : null;
+const events = borrowed ? borrowEvents(borrowed, songBeats) : packEvents(byRole, songBeats);
 console.log('instrument tracks:\n  ' + used.join('\n  '));
 console.log('  events: ' + Object.entries(events).filter(([k]) => k !== 'tick').map(([k, v]) => `${k} ${v.length}`).join(', '));
 fs.writeFileSync(path.join(outDir, 'events.json'), JSON.stringify(events));
@@ -120,20 +142,22 @@ if (args['boost-sample']) {
   if (ok) samples.boost = 'boost.wav';
 }
 
-const handmade = path.join(ROOT, 'tools', 'layouts', args.id + '.mjs');
-let layout;
-if (fs.existsSync(handmade)) {
-  layout = (await import(handmade)).default;
+let layout = await handLayout(ROOT, args.id, songBeats);
+if (layout) {
   console.log(`using hand-built layout tools/layouts/${args.id}.mjs (${layout.length} pieces)`);
+  if (startBeat) console.warn(`  ! that layout was built for the whole set; this mix starts ${startBeat} beats in, so check it still lines up`);
 } else if (events.kick.length + events.snare.length + events.hat.length + events.perc.length > 50) {
   layout = generateFromEvents({ events, totalBeats: songBeats });
   console.log(`built a track from the instrument events: ${layout.length} pieces`);
 } else {
-  layout = generateLayout({ clips, cues, totalBeats });
+  layout = generateLayout({ clips: songClips, cues, totalBeats });
   console.log(`generated layout from clip density: ${layout.length} pieces`);
 }
 
+const radio = radioEntryPoints(audioPath, { bpm: songBpm, offset });
+console.log(`radio entry points: ${radio.map((s) => s.toFixed(1) + 's').join(', ') || 'none'}`);
+
 const name = args.name || args.id;
-fs.writeFileSync(path.join(outDir, 'song.json'), JSON.stringify({ id: args.id, name, audio: audioFile, bpm: songBpm, offset, beats: songBeats, samples, events: 'events.json', ...(args.theme ? { theme: { preset: args.theme } } : {}), cues, layout }, null, 1));
+fs.writeFileSync(path.join(outDir, 'song.json'), JSON.stringify({ id: args.id, name, audio: audioFile, bpm: songBpm, offset, beats: songBeats, ...(startBeat ? { setStartBeat: startBeat } : {}), ...(borrowed ? { eventsFrom: args['events-from'] } : {}), samples, events: 'events.json', ...(args.theme ? { theme: { preset: args.theme } } : {}), cues, radio, layout }, null, 1));
 updateIndex(args.id, name, { bpm: songBpm, beats: Math.round(songBeats), ...(args.theme ? { theme: args.theme } : {}) });      // what the menu shows on a track card
 console.log('wrote', path.relative(ROOT, outDir));
