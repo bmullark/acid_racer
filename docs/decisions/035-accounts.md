@@ -1,6 +1,6 @@
 # 035: Accounts on the race server; admins edit the default tracks
 
-Status: accepted
+Status: accepted; admins and storage changed by [037](037-sqlite-database.md) (admin is now a database flag set with `npm run admin`, data is in SQLite)
 
 ## Context
 

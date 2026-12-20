@@ -6,12 +6,13 @@ What changed and when, newest first. Dates are approximate for the earlier items
 
 * **Orb shot sounds**: firing is a laser "pew" (`SoundEffects.laser`); a shot that hits an obstacle or a racer sounds the crash.
 * **Flips in the cockpit**: in a wormhole's first-person view, an air spin rolls the view with the craft.
+* **A real database**: users, races, times and edited tracks are in SQLite (better-sqlite3, server only) in `/var/lib/acidracer`, outside the folder a deploy syncs. Admin is a flag on the account, set on the server with `npm run admin -- grant <name>` (also `revoke`, `list`, `backup`). The old JSON file is imported on first start ([decision 037](decisions/037-sqlite-database.md)).
 * **R no longer restarts mid-race**: it only retries from the results card (not in a league, not online).
 * **Fire is one key.** Tap **F** for an orb shot; **F + Down** (either first) fires the track's rear weapon, the pint exhaust by default. Touch has **ORB** and **REAR** buttons; `E` is gone ([decision 036](decisions/036-straight-orb-shots.md)).
 * **Orb shots**: one orb is one shot, you carry up to five. A shot flies straight out of the nose instead of following the road, smashes the first obstacle it touches, and jolts the racer it hits; the third hit on the same racer stalls them.
 * **Fix:** the orb shot's cooldown never ran out, so only one orb shot could be fired per race.
-* **Accounts**: SIGN IN on the landing page, to create an account or sign in (name + password). Admins, named on the server in `ADMIN_USERS`, get **SAVE AS DEFAULT** and **SHIPPED TRACK** in the builder for library songs: the edited track is what everyone races for that song, in quick races, leagues and online ([decision 035](decisions/035-accounts.md), [deployment](deployment.md#admins)).
-* **acidracer.ie**: `deploy/nginx-acidracer-ie.conf` serves the same site under the new domain (www redirects to it); setup in [deployment](deployment.md#acidracerie). `ADMIN_USERS` has a slot in `deploy/ecosystem.config.cjs`, and deploys reload PM2 with `--update-env`.
+* **Accounts**: SIGN IN on the landing page, to create an account or sign in (name + password). Admins get **SAVE AS DEFAULT** and **SHIPPED TRACK** in the builder for library songs: the edited track is what everyone races for that song, in quick races, leagues and online ([decision 035](decisions/035-accounts.md), [deployment](deployment.md#admins)).
+* **acidracer.ie**: `deploy/nginx-acidracer-ie.conf` serves the same site under the new domain (www redirects to it); setup in [deployment](deployment.md#acidracerie). Deploys reload PM2 with `--update-env`.
 * The server accepts tracks up to 20,000 units long (the library's own tracks had outgrown the old 12,000 limit).
 
 ## Race pace, volume controls, a Rubberbandits track  (branch `feat/radio-entry-points`)
