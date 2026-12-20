@@ -2,6 +2,12 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Two-thumb touch controls  (branch `feat/mobile-thumb-controls`)
+
+* **Touch steering is a left-thumb stick**: it floats to wherever the thumb lands on the left half and steers by degrees; pull down to brake ([decision 037](decisions/037-two-thumb-touch.md)).
+* **The right thumb has the actions**: DRIFT, HOP, ORB and REAR, smaller and see-through, in the corner. The throttle is held for you on touch.
+* The touch HUD is slimmer so the road stays in view, and the fullscreen button no longer sits on top of EXIT.
+
 ## Straight orb shots, F + back for the rear weapon, accounts  (branch `feat/radio-entry-points`)
 
 * **Orb shot sounds**: firing is a laser "pew" (`SoundEffects.laser`); a shot that hits an obstacle or a racer sounds the crash.

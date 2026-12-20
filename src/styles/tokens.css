@@ -30,6 +30,8 @@
   --hud-box: rgba(13, 6, 32, 0.7);
   --scrim: rgba(5, 0, 15, 0.6);
   --vignette: rgba(10, 0, 30, 0.75);
+  --touch-fill: rgba(10, 6, 24, 0.28);   /* on-screen controls: see-through so the road shows */
+  --touch-ring: rgba(255, 255, 255, 0.45);
 
   /* ---- text and lines */
   --muted: #8a7ab8;

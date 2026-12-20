@@ -1,7 +1,7 @@
 import { THROTTLE, BRAKE } from '../sim/constants.js';
 
 /**
- * Keyboard (or on-screen touch buttons) -> ship input.
+ * Keyboard (or the on-screen touch stick and buttons) -> ship input.
  *
  *   arrows / WASD  steer, throttle, brake
  *   SPACE          hop (on the ground). Press again in the air to spin.
@@ -29,6 +29,8 @@ export class PlayerInput {
     this.boltQueued = false;
     this.fPending = false;
     this.spaceFresh = false;
+    this.analogSteer = 0;          // the touch stick, -1..1; arrow keys win when held
+    this.autoThrottle = false;     // touch races hold the throttle for you (the right thumb has tricks to do)
     this.onKey = (e) => this.handleKey(e);
   }
 
@@ -36,7 +38,7 @@ export class PlayerInput {
   detach() { window.removeEventListener('keydown', this.onKey); window.removeEventListener('keyup', this.onKey); }
 
   /** Forget held keys and queued presses (new race). */
-  reset() { this.keys = {}; this.hopQueued = false; this.fireQueued = false; this.boltQueued = false; this.fPending = false; this.spaceFresh = false; }
+  reset() { this.keys = {}; this.hopQueued = false; this.fireQueued = false; this.boltQueued = false; this.fPending = false; this.spaceFresh = false; this.analogSteer = 0; }
 
   handleKey(e) {
     this.setKey(e.code, e.type === 'keydown', e.repeat);
@@ -69,6 +71,9 @@ export class PlayerInput {
     }
   }
 
+  /** Analog steering from the touch stick, -1 (full left) .. 1 (full right). */
+  setAnalogSteer(value) { this.analogSteer = Math.max(-1, Math.min(1, value)); }
+
   /** The ship input for this sim step. Consumes a queued hop. */
   read() {
     const k = this.keys;
@@ -81,8 +86,8 @@ export class PlayerInput {
     const bolt = this.boltQueued;
     this.boltQueued = false;
     return {
-      steer: (right ? 1 : 0) - (left ? 1 : 0),
-      speedMul: (up ? THROTTLE : 1) - (down ? BRAKE : 0),
+      steer: left || right ? (right ? 1 : 0) - (left ? 1 : 0) : this.analogSteer,
+      speedMul: (up || (this.autoThrottle && !down) ? THROTTLE : 1) - (down ? BRAKE : 0),
       trick: !!((k.Space && this.spaceFresh) || k.ShiftLeft || k.ShiftRight),
       drift: !!(k.ShiftLeft || k.ShiftRight || k.KeyZ),
       hop,
