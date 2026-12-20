@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build locally, copy the game + server to the Hetzner box, install production deps, restart.
-# Never touches server/dev-data.json (the saved races) on the server.
+# Never touches the database (/var/lib/acidracer, outside the app folder) or the old server/dev-data.json*.
 #
 #   ./deploy/deploy.sh                  # uses root@128.140.106.197
 #   SERVER=deploy@1.2.3.4 ./deploy/deploy.sh
@@ -16,8 +16,8 @@ echo "→ Building"
 npm run build
 
 echo "→ Uploading to $SERVER:$APP_DIR"
-ssh "$SERVER" "mkdir -p $APP_DIR"
-rsync -az --delete --exclude node_modules --exclude dev-data.json --exclude '.DS_Store' \
+ssh "$SERVER" "mkdir -p $APP_DIR /var/lib/acidracer"
+rsync -az --delete --exclude node_modules --exclude 'dev-data.json*' --exclude data --exclude '.DS_Store' \
   package.json package-lock.json dist server src deploy "$SERVER:$APP_DIR/"
 
 echo "→ Installing dependencies and restarting"

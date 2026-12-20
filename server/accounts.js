@@ -21,19 +21,19 @@ export const SESSION_HEADER = 'x-acid-session';
 const bearer = (request) => /^[0-9a-f]{64}$/.exec(request.headers.get(SESSION_HEADER) || '')?.[0] ?? null;
 
 /**
- * Player accounts: register, log in, log out, who am I. A user is { key, name, hash, createdAt }.
- * Who is an admin is not stored: it is the `admins` list (names, from the ADMIN_USERS environment
- * variable), so the role can only be given from the server, never through the API.
+ * Player accounts: register, log in, log out, who am I. A user is { key, name, hash, admin, createdAt }.
+ * `admin` is set only by the admin command on the server (server/admin.mjs); nothing in the API can grant it.
+ * It is read on every request, so a grant or revoke takes effect at once.
  *
  * Failed logins are counted per name; after `maxFailures` the name is locked for `lockoutMs`.
  */
-export function createAccounts(store, { now = () => Date.now(), admins = [] } = {}) {
-  const adminKeys = new Set(admins.map(nameKey).filter(Boolean));
+export function createAccounts(store, { now = () => Date.now() } = {}) {
   const failures = new Map();                     // name key -> { count, until }
 
-  const publicUser = (user) => ({ name: user.name, admin: adminKeys.has(user.key) });
+  const publicUser = (user) => ({ name: user.name, admin: !!user.admin });
 
   async function startSession(user) {
+    await store.deleteExpiredSessions(now());
     const token = newToken();
     await store.putSession({ key: await tokenKey(token), user: user.key, expires: now() + ACCOUNT_LIMITS.sessionDays * DAY_MS });
     return { token, user: publicUser(user) };
@@ -53,7 +53,7 @@ export function createAccounts(store, { now = () => Date.now(), admins = [] } = 
     const c = checkCredentials(body);
     if (c.error) return { error: c.error, status: 400 };
     if (await store.getUser(c.key)) return { error: 'that name is taken', status: 409 };
-    const user = { key: c.key, name: c.name, hash: await hashPassword(c.password), createdAt: now() };
+    const user = { key: c.key, name: c.name, hash: await hashPassword(c.password), admin: false, createdAt: now() };
     await store.putUser(user);
     return startSession(user);
   }

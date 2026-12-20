@@ -14,9 +14,11 @@
     "import-song": "node tools/import-song.mjs",
     "regenerate-layouts": "node tools/regenerate-layouts.mjs",
     "radio-entries": "node tools/radio-entries.mjs",
-    "server": "node server/dev.mjs"
+    "server": "node server/dev.mjs",
+    "admin": "node server/admin.mjs"
   },
   "dependencies": {
+    "better-sqlite3": "^12.11.1",
     "three": "^0.170.0",
     "ws": "^8.23.3"
   },

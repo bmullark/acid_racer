@@ -9,3 +9,6 @@ public/songs/*/*.ogg
 public/songs/*/*.aif*
 
 server/dev-data.json
+
+server/data/
+server/dev-data.json.imported

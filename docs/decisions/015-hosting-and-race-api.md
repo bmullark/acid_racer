@@ -8,7 +8,7 @@ Hosting, sharing built races and multiplayer were requested as architecture cons
 
 ## Decision
 
-The game is a static Vite build on any CDN. A thin race API (`server/api.js`) is written against web-standard `Request`/`Response`, so the same file runs on Node (`server/dev.mjs`) and on Cloudflare Workers. Storage is behind five methods (`MemoryStore`, `FileStore`; a D1/KV adapter is next). A published race is **content-addressed**: its id is the first 12 hex characters of the SHA-256 of its share code, so publishing is idempotent and links are permanent. The server validates a submission the way the browser would: decode it, rebuild the `Track`, enforce limits, clean the name. Songs are referenced by id plus a content hash of the mix; the audio is never uploaded: the host serves it or the player supplies the file.
+The game is a static Vite build on any CDN. A thin race API (`server/api.js`) is written against web-standard `Request`/`Response`, so the same file runs on Node (`server/dev.mjs`) and on Cloudflare Workers. Storage is behind a small store interface (`MemoryStore`; since [037](037-sqlite-database.md) `SqliteStore` replaced the JSON `FileStore`; a D1 adapter is next). A published race is **content-addressed**: its id is the first 12 hex characters of the SHA-256 of its share code, so publishing is idempotent and links are permanent. The server validates a submission the way the browser would: decode it, rebuild the `Track`, enforce limits, clean the name. Songs are referenced by id plus a content hash of the mix; the audio is never uploaded: the host serves it or the player supplies the file.
 
 ## Consequences
 
