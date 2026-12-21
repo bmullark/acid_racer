@@ -1,7 +1,8 @@
 import { hashPassword, verifyPassword, newToken } from './passwords.js';
 import { cleanName } from './validate.js';
+import { AUTH_RULES } from '../src/net/authRules.js';
 
-export const ACCOUNT_LIMITS = { minPassword: 8, maxPassword: 200, minName: 3, sessionDays: 30, maxFailures: 5, lockoutMs: 60_000 };
+export const ACCOUNT_LIMITS = { ...AUTH_RULES, sessionDays: 30, maxFailures: 5, lockoutMs: 60_000 };
 const DAY_MS = 86_400_000;
 
 /** Names are unique whatever their case: "Brian" and "BRIAN" are one account. */

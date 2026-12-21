@@ -2,6 +2,12 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## An open site, LOG IN and SIGN UP  (branch `feat/open-site-accounts`)
+
+* **No site password**: anyone with the link can play ([decision 038](decisions/038-open-site-accounts-for-saving.md)). An account is for saving and sharing tracks, which comes next.
+* **Separate LOG IN and SIGN UP forms** in the menu's style. SIGN UP asks for the password twice and checks the rules before sending (`net/authRules.js`, shared with the server).
+* **Account button**: a quiet LOG IN in the landing page's footer, and one at the top right of the builder, which opens the forms in a dialog over the track. Logged in, both show your name. The builder's opens a LOG OUT menu.
+
 ## Two-thumb touch controls  (branch `feat/mobile-thumb-controls`)
 
 * **Touch steering is a left-thumb stick**: it floats to wherever the thumb lands on the left half and steers by degrees; pull down to brake ([decision 037](decisions/037-two-thumb-touch.md)).

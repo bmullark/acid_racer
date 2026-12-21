@@ -43,3 +43,4 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [035](035-accounts.md) | Accounts on the race server (PBKDF2, hashed session tokens in their own header); admins named in server config; admins edit the default tracks | Accepted |
 | [036](036-straight-orb-shots.md) | One orb, one straight shot on F; F + back is the rear weapon; three hits stall; R only retries from the results | Accepted |
 | [037](037-two-thumb-touch.md) | Touch: a floating left-thumb stick steers (analog) and brakes, the right thumb has the actions, the throttle is held for you | Accepted |
+| [038](038-open-site-accounts-for-saving.md) | The site is open to everyone (no basic auth); an account is only for saving and sharing tracks; separate LOG IN and SIGN UP forms | Accepted |
