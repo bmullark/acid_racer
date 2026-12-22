@@ -14,8 +14,8 @@ import { createDefaultTracks } from './defaultTracks.js';
  *
  * Returns a handler `(request, parts, reply) => Response | null`; null means "not one of mine".
  */
-export function createAccountRoutes(store, { now, admins, json, fail }) {
-  const accounts = createAccounts(store, { now, admins });
+export function createAccountRoutes(store, { now, json, fail }) {
+  const accounts = createAccounts(store, { now });
   const tracks = createDefaultTracks(store, { now });
   const body = (request) => request.json().catch(() => null);
   const answer = (result, ok = 200) => (result.error ? fail(result.status, result.error) : json(result, ok));

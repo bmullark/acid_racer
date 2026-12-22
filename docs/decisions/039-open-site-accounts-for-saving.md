@@ -1,4 +1,4 @@
-# 038: The site is open to everyone; an account is only for saving and sharing tracks
+# 039: The site is open to everyone; an account is only for saving and sharing tracks
 
 Status: accepted (supersedes the "behind basic auth" part of [030](030-hetzner-test-deployment.md))
 

@@ -33,8 +33,8 @@ const publicRace = (r) => ({ id: r.id, code: r.code, name: r.name, songId: r.son
  *
  * See docs/architecture/online.md for the plan this is stage 2 of.
  */
-export function createApi(store, { now = () => Date.now(), presence = new Presence({ now }), admins = [] } = {}) {
-  const accountRoutes = createAccountRoutes(store, { now, admins, json, fail });
+export function createApi(store, { now = () => Date.now(), presence = new Presence({ now }) } = {}) {
+  const accountRoutes = createAccountRoutes(store, { now, json, fail });
 
   async function publish(request) {
     const body = await request.json().catch(() => null);

@@ -1,4 +1,4 @@
-# 037: Two-thumb touch controls; the throttle is held for you
+# 038: Two-thumb touch controls; the throttle is held for you
 
 Status: accepted
 

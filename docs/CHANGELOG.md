@@ -7,17 +7,17 @@ What changed and when, newest first. Dates are approximate for the earlier items
 * **Private rooms race leagues**: LEAGUE and SPRINT LEAGUE when opening a room or from the host's CHANGE TRACK. Points per finishing position, the table in the lobby, NEXT RACE after the results ([online-racing.md](features/online-racing.md#leagues-in-a-room)).
 * **The music is credited to YERRMAAN** on THE MUSIC screen, the radio card and in both licences.
 * **CHANGE TRACK** in a private room, in the lobby or after the results: the room moves on to another track without anyone leaving.
-* **John B Keane races to `moderation.mp3`'s arrangement**: the set's kick and bass came in 5 bars early and broke down 8 bars late compared with the mix, so the generated track's first break was in the wrong place. New `import-song --fit-drums` lets the mix's low end decide ([decision 039](decisions/039-mix-decides-the-drums.md)). The drink / moderation cues were checked against the mix and already lined up.
+* **John B Keane races to `moderation.mp3`'s arrangement**: the set's kick and bass came in 5 bars early and broke down 8 bars late compared with the mix, so the generated track's first break was in the wrong place. New `import-song --fit-drums` lets the mix's low end decide ([decision 040](decisions/040-mix-decides-the-drums.md)). The drink / moderation cues were checked against the mix and already lined up.
 
 ## An open site, LOG IN and SIGN UP  (branch `feat/open-site-accounts`)
 
-* **No site password**: anyone with the link can play ([decision 038](decisions/038-open-site-accounts-for-saving.md)). An account is for saving and sharing tracks, which comes next.
+* **No site password**: anyone with the link can play ([decision 039](decisions/039-open-site-accounts-for-saving.md)). An account is for saving and sharing tracks, which comes next.
 * **Separate LOG IN and SIGN UP forms** in the menu's style. SIGN UP asks for the password twice and checks the rules before sending (`net/authRules.js`, shared with the server).
 * **Account button**: a quiet LOG IN in the landing page's footer, and one at the top right of the builder, which opens the forms in a dialog over the track. Logged in, both show your name. The builder's opens a LOG OUT menu.
 
 ## Two-thumb touch controls  (branch `feat/mobile-thumb-controls`)
 
-* **Touch steering is a left-thumb stick**: it floats to wherever the thumb lands on the left half and steers by degrees; pull down to brake ([decision 037](decisions/037-two-thumb-touch.md)).
+* **Touch steering is a left-thumb stick**: it floats to wherever the thumb lands on the left half and steers by degrees; pull down to brake ([decision 038](decisions/038-two-thumb-touch.md)).
 * **The right thumb has the actions**: DRIFT, HOP, ORB and REAR, smaller and see-through, in the corner. The throttle is held for you on touch.
 * The touch HUD is slimmer so the road stays in view, and the fullscreen button no longer sits on top of EXIT.
 
@@ -25,12 +25,13 @@ What changed and when, newest first. Dates are approximate for the earlier items
 
 * **Orb shot sounds**: firing is a laser "pew" (`SoundEffects.laser`); a shot that hits an obstacle or a racer sounds the crash.
 * **Flips in the cockpit**: in a wormhole's first-person view, an air spin rolls the view with the craft.
+* **A real database**: users, races, times and edited tracks are in SQLite (better-sqlite3, server only) in `/var/lib/acidracer`, outside the folder a deploy syncs. Admin is a flag on the account, set on the server with `npm run admin -- grant <name>` (also `revoke`, `list`, `backup`). The old JSON file is imported on first start ([decision 037](decisions/037-sqlite-database.md)).
 * **R no longer restarts mid-race**: it only retries from the results card (not in a league, not online).
 * **Fire is one key.** Tap **F** for an orb shot; **F + Down** (either first) fires the track's rear weapon, the pint exhaust by default. Touch has **ORB** and **REAR** buttons; `E` is gone ([decision 036](decisions/036-straight-orb-shots.md)).
 * **Orb shots**: one orb is one shot, you carry up to five. A shot flies straight out of the nose instead of following the road, smashes the first obstacle it touches, and jolts the racer it hits; the third hit on the same racer stalls them.
 * **Fix:** the orb shot's cooldown never ran out, so only one orb shot could be fired per race.
-* **Accounts**: SIGN IN on the landing page, to create an account or sign in (name + password). Admins, named on the server in `ADMIN_USERS`, get **SAVE AS DEFAULT** and **SHIPPED TRACK** in the builder for library songs: the edited track is what everyone races for that song, in quick races, leagues and online ([decision 035](decisions/035-accounts.md), [deployment](deployment.md#admins)).
-* **acidracer.ie**: `deploy/nginx-acidracer-ie.conf` serves the same site under the new domain (www redirects to it); setup in [deployment](deployment.md#acidracerie). `ADMIN_USERS` has a slot in `deploy/ecosystem.config.cjs`, and deploys reload PM2 with `--update-env`.
+* **Accounts**: SIGN IN on the landing page, to create an account or sign in (name + password). Admins get **SAVE AS DEFAULT** and **SHIPPED TRACK** in the builder for library songs: the edited track is what everyone races for that song, in quick races, leagues and online ([decision 035](decisions/035-accounts.md), [deployment](deployment.md#admins)).
+* **acidracer.ie**: `deploy/nginx-acidracer-ie.conf` serves the same site under the new domain (www redirects to it); setup in [deployment](deployment.md#acidracerie). Deploys reload PM2 with `--update-env`.
 * The server accepts tracks up to 20,000 units long (the library's own tracks had outgrown the old 12,000 limit).
 
 ## Race pace, volume controls, a Rubberbandits track  (branch `feat/radio-entry-points`)
