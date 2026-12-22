@@ -100,13 +100,13 @@ export class ReactiveMix {
       if (r) {
         const dist = Math.hypot(r.ds, r.dx * 1.5);
         const prox = clamp(1 - dist / 50, 0, 1);
-        level = prox * prox * 0.16;
+        level = prox * prox * 0.07;                                         // a presence close by, never louder than the song
         const closing = r.ds < 0 ? r.vs - s.vs : s.vs - r.vs;                // + = getting closer
         const freq = (70 + 30 * (r.vs / 20)) * (1 + clamp(closing / 120, -0.25, 0.25));
         const t = ctx.currentTime;
         voice.saw.frequency.setTargetAtTime(freq, t, 0.05);
         voice.sub.frequency.setTargetAtTime(freq * 0.5, t, 0.05);
-        voice.filter.frequency.setTargetAtTime(500 + 1200 * prox, t, 0.05);
+        voice.filter.frequency.setTargetAtTime(400 + 900 * prox, t, 0.05);
         voice.pan.pan.setTargetAtTime(clamp(r.dx / 10, -1, 1), t, 0.05);
         tension = Math.max(tension, r.ds < 6 ? prox : prox * 0.45);          // being chased hurts more than chasing
       }
@@ -118,8 +118,8 @@ export class ReactiveMix {
     t.osc.frequency.value = 330 + 900 * p.tension ** 1.5;
     t.filter.frequency.value = 600 + 1800 * p.tension;
     t.tremolo.frequency.value = 5 + 11 * p.tension;
-    t.gain.gain.value = 0.035 * p.tension;
-    t.tremoloDepth.gain.value = 0.03 * p.tension;
+    t.gain.gain.value = 0.02 * p.tension;
+    t.tremoloDepth.gain.value = 0.017 * p.tension;
   }
 
   /** Write the current parameter values to the audio nodes. */

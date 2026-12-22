@@ -24,71 +24,83 @@
    "zone": "echo"
   },
   {
-   "type": "hillup",
+   "type": "straight",
    "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "pump",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "pump",
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
+  },
+  {
+   "type": "hillup",
+   "zone": "none"
   },
   {
    "type": "hilldown",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "echo"
-  },
-  {
-   "type": "right45",
-   "zone": "echo"
-  },
-  {
-   "type": "left45",
-   "zone": "echo"
-  },
-  {
-   "type": "hillup",
-   "zone": "echo"
-  },
-  {
-   "type": "hilldown",
-   "zone": "echo"
+   "zone": "none"
   },
   {
    "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
+   "zone": "none"
   },
   {
    "type": "straight",
    "zone": "none"
   },
   {
-   "type": "right45",
+   "type": "short",
    "zone": "none"
   },
   {
-   "type": "left45",
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {
@@ -100,31 +112,19 @@
    "zone": "none"
   },
   {
-   "type": "straight",
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "short",
    "zone": "none"
   },
   {
    "type": "hillup",
-   "zone": "none"
+   "zone": "hype"
   },
   {
    "type": "hilldown",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "hype"
-  },
-  {
-   "type": "straight",
    "zone": "hype"
   },
   {
@@ -132,46 +132,6 @@
    "zone": "none"
   },
   {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
    "type": "sharpR",
    "zone": "none"
   },
@@ -181,94 +141,6 @@
   },
   {
    "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "pump",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "pump",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "gauntlet",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "pump",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
    "zone": "none"
   },
   {
@@ -276,7 +148,35 @@
    "zone": "none"
   },
   {
-   "type": "sharpL",
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
    "zone": "none"
   },
   {
@@ -285,6 +185,58 @@
   },
   {
    "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "corkR",
+   "zone": "none"
+  },
+  {
+   "type": "short",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
    "zone": "none"
   },
   {
@@ -304,22 +256,6 @@
    "zone": "none"
   },
   {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "gauntlet",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
    "type": "sharpR",
    "zone": "none"
   },
@@ -332,7 +268,11 @@
    "zone": "none"
   },
   {
-   "type": "sharpR",
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "corkTurnR",
    "zone": "none"
   },
   {
@@ -340,7 +280,19 @@
    "zone": "none"
   },
   {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
    "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "gauntlet",
    "zone": "none"
   },
   {
@@ -349,6 +301,38 @@
   },
   {
    "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
    "zone": "none"
   },
   {
@@ -388,7 +372,71 @@
    "zone": "none"
   },
   {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "hype"
+  },
+  {
+   "type": "jump",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "hype"
+  },
+  {
+   "type": "straight",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
    "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
    "zone": "none"
   },
   {
@@ -400,32 +448,28 @@
    "zone": "none"
   },
   {
-   "type": "short",
+   "type": "straight",
    "zone": "none"
   },
   {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "short",
+   "type": "loopR",
    "zone": "none"
   },
   {
    "type": "sharpR",
-   "zone": "none"
+   "zone": "echo"
+  },
+  {
+   "type": "short",
+   "zone": "echo"
   },
   {
    "type": "sharpL",
-   "zone": "none"
+   "zone": "echo"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
   },
   {
    "type": "leap",
@@ -433,6 +477,90 @@
   },
   {
    "type": "straight",
+   "zone": "hype"
+  },
+  {
+   "type": "booster",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "right45",
+   "zone": "none"
+  },
+  {
+   "type": "left45",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "none"
+  },
+  {
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
+   "zone": "echo"
+  },
+  {
+   "type": "sharpR",
    "zone": "echo"
   },
   {
@@ -444,55 +572,47 @@
    "zone": "none"
   },
   {
-   "type": "left45",
+   "type": "loopL",
    "zone": "none"
   },
   {
-   "type": "right45",
+   "type": "sharpL",
    "zone": "none"
   },
   {
-   "type": "right45",
+   "type": "gauntlet",
    "zone": "none"
   },
   {
-   "type": "left45",
+   "type": "straight",
    "zone": "none"
   },
   {
-   "type": "right45",
+   "type": "sharpL",
    "zone": "none"
   },
   {
-   "type": "left45",
+   "type": "gauntlet",
    "zone": "none"
   },
   {
-   "type": "booster",
+   "type": "straight",
    "zone": "none"
   },
   {
-   "type": "right45",
+   "type": "sharpR",
    "zone": "none"
   },
   {
-   "type": "left45",
+   "type": "gauntlet",
    "zone": "none"
   },
   {
-   "type": "booster",
+   "type": "straight",
    "zone": "none"
   },
   {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "hype"
-  },
-  {
-   "type": "jump",
+   "type": "sharpL",
    "zone": "none"
   },
   {
@@ -504,187 +624,7 @@
    "zone": "none"
   },
   {
-   "type": "leap",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "hype"
-  },
-  {
-   "type": "jump",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
    "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
-   "type": "right45",
-   "zone": "tunnel"
-  },
-  {
-   "type": "left45",
-   "zone": "hype"
-  },
-  {
-   "type": "right45",
-   "zone": "hype"
-  },
-  {
-   "type": "booster",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "wallride",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
-  },
-  {
-   "type": "pump",
-   "zone": "none"
-  },
-  {
-   "type": "straight",
-   "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
    "zone": "none"
   },
   {
@@ -700,7 +640,11 @@
    "zone": "none"
   },
   {
-   "type": "sweepR",
+   "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "sharpR",
    "zone": "none"
   },
   {
@@ -708,15 +652,11 @@
    "zone": "none"
   },
   {
-   "type": "right45",
-   "zone": "none"
-  },
-  {
-   "type": "left45",
-   "zone": "none"
-  },
-  {
    "type": "sharpL",
+   "zone": "none"
+  },
+  {
+   "type": "straight",
    "zone": "none"
   },
   {
@@ -728,27 +668,23 @@
    "zone": "none"
   },
   {
-   "type": "sharpL",
-   "zone": "none"
+   "type": "right45",
+   "zone": "worm"
   },
   {
-   "type": "sharpR",
-   "zone": "none"
+   "type": "left45",
+   "zone": "worm"
   },
   {
-   "type": "sharpR",
-   "zone": "none"
-  },
-  {
-   "type": "sharpL",
-   "zone": "none"
+   "type": "left45",
+   "zone": "worm"
   },
   {
    "type": "right45",
    "zone": "worm"
   },
   {
-   "type": "left45",
+   "type": "straight",
    "zone": "worm"
   },
   {
@@ -769,67 +705,12 @@
   },
   {
    "type": "left45",
-   "zone": "worm"
-  },
-  {
-   "type": "straight",
-   "zone": "worm"
-  },
-  {
-   "type": "straight",
-   "zone": "worm"
-  },
-  {
-   "type": "straight",
    "zone": "worm"
   },
   {
    "type": "jump",
    "zone": "none"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "pump",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
-  },
-  {
-   "type": "straight",
-   "zone": "echo"
-  },
-  {
-   "type": "short",
-   "zone": "echo"
   }
- ]
+ ],
+ "finishBeat": 461.94
 }

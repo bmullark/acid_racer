@@ -90,10 +90,10 @@ test('a breakdown is found where the instruments drop out, and the drop where th
   assert.equal(S.outroStart, 96);
 });
 
-test('a generated track is exactly as long as the song, uses real pieces and never crosses itself', () => {
+test('a generated track ends where the outro starts, uses real pieces and never crosses itself', () => {
   const ev = song();
   const layout = generateFromEvents({ events: ev, totalBeats: 112 });
-  assert.ok(Math.abs(layout.reduce((a, p) => a + LEN[p.type], 0) - 112 * RACE_PACE) <= 2, 'the song is raced at RACE_PACE, so the track has 112 x RACE_PACE cruise beats');
+  assert.ok(Math.abs(layout.reduce((a, p) => a + LEN[p.type], 0) - 96 * RACE_PACE) <= 2, 'the song is raced at RACE_PACE and the outro (beat 96 on) plays over the results, so the track has 96 x RACE_PACE cruise beats');
   assert.ok(layout.every((p) => LEN[p.type]));
   assert.ok(closestApproach(layout) > 45);
   assert.ok(new Track(layout).length > 0);
@@ -118,4 +118,14 @@ test('a song with no Ableton set borrows another song\'s events: cut to length, 
   assert.deepEqual(looped.kick, [0, 4, 8, 256, 260, 264, 512, 516]);       // ticks; 130 beats = 520 ticks, the end
   assert.deepEqual(looped.bass.map((b) => b[0]), [0, 16, 256, 272, 512]);
   assert.equal(looped.tick, 0.25);
+});
+
+test('hat-led drops get hairpins (two sharps the same way, a straight between) and the track still never crosses itself', () => {
+  const on = (from, to, step) => range(Math.round((to - from) / step), step / TICK, from / TICK);
+  const ev = { tick: TICK, kick: on(0, 320, 1), snare: on(1, 320, 2), hat: on(0, 320, 0.25), perc: [], bass: [], synth: [], vocal: [] };
+  const layout = generateFromEvents({ events: ev, totalBeats: 336 });
+  const types = layout.map((p) => p.type);
+  const hairpins = types.filter((t, i) => t.startsWith('sharp') && types[i + 1] === 'straight' && types[i + 2] === t).length;
+  assert.ok(hairpins >= 2, `hairpins: ${hairpins}`);
+  assert.ok(closestApproach(layout) > 45);
 });

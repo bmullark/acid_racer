@@ -10,7 +10,7 @@
  * settings (app/soundSettings.js) set musicVolume, fx and boostBus; nothing else changes after construction.
  */
 const RIVAL_VOICES = 4;
-export const FX_LEVEL = 0.7;          // the effects bus at full volume, under the music
+export const FX_LEVEL = 0.45;         // the effects bus at full volume, well under the music: at 0.7 the engines and one-shots muddied the song
 
 export function buildGraph(ctx, beatDur) {
   const filter = (type, freq = 1000, q = 0.7) => {
@@ -44,7 +44,7 @@ export function buildGraph(ctx, beatDur) {
 
   // sound effects bus
   const fx = gain(FX_LEVEL);
-  fx.connect(master); fx.connect(echoSend);
+  fx.connect(master);                                   // no echo on effects: the song's own echo is enough, and echoed engines smear it
   const boostBus = gain(1);
   boostBus.connect(fx);
 
@@ -71,14 +71,18 @@ export function buildGraph(ctx, beatDur) {
   };
 }
 
-/** A rival's engine: detuned saw + sub square through a low-pass, panned by lateral offset. */
+/**
+ * A rival's engine: detuned saw + sub square through a low-pass, panned by lateral offset. A high-pass keeps it
+ * out of the song's kick and bass (the sub square sat at 35-75 Hz, right on top of them).
+ */
 function buildRivalVoice(ctx, filter, fx) {
   const saw = ctx.createOscillator(); saw.type = 'sawtooth'; saw.frequency.value = 90;
   const sub = ctx.createOscillator(); sub.type = 'square'; sub.frequency.value = 45;
-  const f = filter('lowpass', 700, 4);
+  const f = filter('lowpass', 700, 1.2);
+  const clear = filter('highpass', 160);
   const g = ctx.createGain(); g.gain.value = 0;
   const pan = ctx.createStereoPanner();
-  saw.connect(f); sub.connect(f); f.connect(g); g.connect(pan); pan.connect(fx);
+  saw.connect(f); sub.connect(f); f.connect(clear); clear.connect(g); g.connect(pan); pan.connect(fx);
   saw.start(); sub.start();
   return { saw, sub, filter: f, gain: g, pan };
 }

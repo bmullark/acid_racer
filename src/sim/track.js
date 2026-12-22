@@ -3,7 +3,7 @@ import { PIECES } from './pieces.js';
 import { ZONE_IDS } from './zones.js';
 import { wallHeight, wallSlope } from './crossSection.js';
 import { piecePickups, pintPickups } from './trackPickups.js';
-import { markLoop } from './loop.js';
+import { markLoop, markRoll } from './loop.js';
 import { pumpSlope, pumpZone } from './pump.js';
 import { clamp, smoothstep01, boxBlur } from '../util/math.js';
 
@@ -40,6 +40,10 @@ export class Track {
     this.nY = new Float32Array(n).fill(1);                 // road normal, upward part
     this.loopMid = new Float32Array(n);
     this.loopDrift = new Float32Array(n);
+    this.loopRise = new Float32Array(n);
+    this.roll = new Uint8Array(n);                         // 1 inside a corkscrew: the road's sideways axis is rolled (rollS, rollC)
+    this.rollS = new Float32Array(n);
+    this.rollC = new Float32Array(n).fill(1);
     this.pieceStart = [];             // s where each piece begins; last entry = runoff start
     this.obstacles = [];
     this.pickups = [];
@@ -78,7 +82,8 @@ export class Track {
         sum += slope * STEP;
         raw.curv[i] = (d.turn || 0) / d.len;
         raw.bankCurv[i] = raw.curv[i] * (d.bankGain ?? BANK_GAIN);
-        if (d.loop) markLoop(this, i, k, count, d);
+        if (d.roll) markRoll(this, i, k, count, d);
+        else if (d.loop) markLoop(this, i, k, count, d);
         if (d.kind === 'pump') this.pump[i] = pumpZone(u);
         this.zone[i] = zoneId;
         this.pieceOf[i] = pi;
@@ -115,7 +120,7 @@ export class Track {
       const tin = inFromPrev ? 1 : smoothstep01(u / (d.len * 0.25));
       const tout = outToNext ? 1 : smoothstep01((d.len - u) / (d.len * 0.25));
       raw.wallL[i] = raw.wallR[i] = Math.min(tin, tout);
-    } else if (d.turn) {
+    } else if (d.turn && !d.loop) {
       const env = Math.min(smoothstep01(u / (d.len * 0.3)), smoothstep01((d.len - u) / (d.len * 0.3))) * CORNER_WALL;
       if (d.turn > 0) raw.wallR[i] = env; else raw.wallL[i] = env;
     }
@@ -137,7 +142,7 @@ export class Track {
     this.halfWR = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       this.pipe[i] = Math.max(this.pipeL[i], this.pipeR[i]);
-      this.bank[i] = clamp(bankRaw[i], -BANK_MAX, BANK_MAX);
+      this.bank[i] = this.roll[i] ? 0 : clamp(bankRaw[i], -BANK_MAX, BANK_MAX);
       this.halfWL[i] = BASE_HALF_WIDTH + WALL_EXTRA_WIDTH * this.pipeL[i];
       this.halfWR[i] = BASE_HALF_WIDTH + WALL_EXTRA_WIDTH * this.pipeR[i];
       this.halfW[i] = Math.max(this.halfWL[i], this.halfWR[i]);
@@ -152,11 +157,11 @@ export class Track {
     for (let i = 0; i < n - 1; i++) {
       const yawMid = this.yaw[i] + this.curv[i] * STEP * 0.5;
       this.yaw[i + 1] = this.yaw[i] + this.curv[i] * STEP;
-      if (this.loop[i]) {                                       // circle in the vertical plane, plus a sideways drift
+      if (this.loop[i]) {                                       // circle in the vertical plane (or a corkscrew's helix), plus a sideways drift
         const ahead = Math.cos(this.loopMid[i]) * STEP, drift = this.loopDrift[i];
         this.px[i + 1] = this.px[i] - Math.sin(yawMid) * ahead + Math.cos(this.yaw[i]) * drift;
         this.pz[i + 1] = this.pz[i] - Math.cos(yawMid) * ahead - Math.sin(this.yaw[i]) * drift;
-        this.py[i + 1] = this.py[i] + Math.sin(this.loopMid[i]) * STEP;
+        this.py[i + 1] = this.py[i] + Math.sin(this.loopMid[i]) * STEP + this.loopRise[i];
         continue;
       }
       this.px[i + 1] = this.px[i] - Math.sin(yawMid) * STEP;
@@ -167,7 +172,7 @@ export class Track {
 
   // ------------------------------------------------------------------ queries
   makeSample() {
-    return { i: 0, s: 0, x: 0, y: 0, z: 0, yaw: 0, curv: 0, bank: 0, pipe: 0, pipeL: 0, pipeR: 0, halfW: 8, halfWL: 8, halfWR: 8, slope: 0, solid: 1, rails: 1, pad: 0, ramp: 0, zone: 0, piece: 0, loop: 0, nF: 0, nY: 1, pump: 0 };
+    return { i: 0, s: 0, x: 0, y: 0, z: 0, yaw: 0, curv: 0, bank: 0, pipe: 0, pipeL: 0, pipeR: 0, halfW: 8, halfWL: 8, halfWR: 8, slope: 0, solid: 1, rails: 1, pad: 0, ramp: 0, zone: 0, piece: 0, loop: 0, nF: 0, nY: 1, pump: 0, roll: 0, rollS: 0, rollC: 1 };
   }
 
   /**
@@ -193,28 +198,30 @@ export class Track {
     o.ramp = this.ramp[i] & this.ramp[j];
     o.nF = L(this.nF); o.nY = L(this.nY);
     o.loop = this.loop[i] | this.loop[j];
+    o.roll = this.roll[i] | this.roll[j];
+    o.rollS = L(this.rollS); o.rollC = L(this.rollC);
     o.pump = this.pump[i] && this.pump[j] ? this.pump[i] : 0;
     o.zone = this.zone[f < 0.5 ? i : j];
     o.piece = this.pieceOf[i];
     return o;
   }
 
-  /** Surface height of a sample at lateral offset x. */
-  height(o, x) { return o.y + x * o.bank + wallHeight(x, x < 0 ? o.pipeL : o.pipeR); }
-  /** Lateral slope of the surface at x. */
+  /** Surface height of a sample at lateral offset x (a corkscrew's rolled road climbs by x * rollS). */
+  height(o, x) { return o.y + x * (o.bank + o.rollS) + wallHeight(x, x < 0 ? o.pipeL : o.pipeR); }
+  /** Lateral slope of the surface at x. A corkscrew's roll is left out: the ship is glued there, so it never slides off it. */
   dhdx(o, x) { return o.bank + wallSlope(x, x < 0 ? o.pipeL : o.pipeR); }
   /** Same height, straight from the sample arrays (used by the mesh builders). */
-  heightAt(i, x) { return this.py[i] + x * this.bank[i] + wallHeight(x, x < 0 ? this.pipeL[i] : this.pipeR[i]); }
+  heightAt(i, x) { return this.py[i] + x * (this.bank[i] + this.rollS[i]) + wallHeight(x, x < 0 ? this.pipeL[i] : this.pipeR[i]); }
 
   /** World position for track-space coordinates. */
   worldPos(s, x, y, out = { x: 0, y: 0, z: 0 }) {
     const o = this.sample(s, this._tmp);
-    out.x = o.x + Math.cos(o.yaw) * x;
-    out.z = o.z - Math.sin(o.yaw) * x;
+    out.x = o.x + Math.cos(o.yaw) * x * o.rollC;
+    out.z = o.z - Math.sin(o.yaw) * x * o.rollC;
     out.y = y;
-    if (o.loop) {                                                // inside a loop "above the road" leans forward/back
-      out.x -= Math.sin(o.yaw) * HOVER * o.nF;
-      out.z -= Math.cos(o.yaw) * HOVER * o.nF;
+    if (o.loop) {                                                // inside a loop "above the road" leans forward/back, in a corkscrew sideways
+      out.x -= Math.sin(o.yaw) * HOVER * o.nF + Math.cos(o.yaw) * HOVER * o.rollS;
+      out.z -= Math.cos(o.yaw) * HOVER * o.nF - Math.sin(o.yaw) * HOVER * o.rollS;
     }
     return out;
   }

@@ -29,7 +29,7 @@ Code: `src/ui/editor.js` composes `orbitCamera.js`, `piecePalette.js`, `inspecto
 
 ## Building against a song
 
-The timeline lays the song along the track at **race pace**: the speed of a racer holding the throttle and boosting often, 1.75 times cruise ([decision 034](../decisions/034-race-pace.md)). So it shows which part of the song you will hear on each piece in a real race, and a track that fills the song lasts about as long as it. The palette and inspector give each piece's length in song beats at that pace. The inspector shows the track length against the song length (green within 4 s). **FILL TO SONG** appends straights; **TRIM TO SONG** removes pieces from the end. Click the waveform to preview from that point.
+The timeline lays the song along the track at **race pace**: the speed of a racer holding the throttle and boosting often, 1.55 times cruise ([decision 034](../decisions/034-race-pace.md), [042](../decisions/042-song-sync.md)). So it shows which part of the song you will hear on each piece in a real race, and a track that fills the song lasts about as long as it. The palette and inspector give each piece's length in song beats at that pace. The inspector shows the track length against the song length (green within 4 s). **FILL TO SONG** appends straights; **TRIM TO SONG** removes pieces from the end. For a library song both aim at the **FINISH · OUTRO** line on the waveform (`finishBeat`): the finish line goes where the outro starts, so the last peak is the race's finish and the outro plays over the results. A song loaded from a file has no finish line, so they aim at its end. Click the waveform to preview from that point.
 
 Changing the BPM re-times the timeline, not the track: the track keeps its beat lengths.
 
@@ -51,7 +51,7 @@ Every change autosaves to `localStorage`. **EXPORT** downloads JSON, **IMPORT** 
 
 ## Terrain pieces
 
-Beyond the original twelve: **Steep Up / Down** (30 units over 60), **Sweep Left / Right** (long, strongly banked 90s, 12 beats) and **Loop / Loop (L)** (a full vertical circle that drifts to the right / left). See [Terrain](terrain.md).
+Beyond the original twelve: **Steep Up / Down** (30 units over 60), **Sweep Left / Right** (long, strongly banked 90s, 12 beats) and **Loop / Loop (L)** (a full vertical circle that drifts to the right / left) **Corkscrew / Corkscrew (L)** (a barrel roll that carries straight on) and **Turning Cork L / R** (a loop that comes out turned 90 degrees). See [Terrain](terrain.md).
 
 ## World & weapon panel
 

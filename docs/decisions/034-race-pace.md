@@ -1,6 +1,6 @@
 # 034. Songs are laid along the track at race pace, not cruise pace
 
-**Status:** Accepted
+**Status:** Accepted; the pace is now 1.55 and a song pull keeps racers in step ([042](042-song-sync.md))
 
 ## Context
 

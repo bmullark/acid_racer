@@ -18,7 +18,7 @@ song ─► musicGain ─► highpass ─► lowpass ─► level ─► master 
                                     │                  ▲
                                     └─► echoSend ─► delay(+feedback, tone) ─┘
 
-wind / scrape / riser noise, rival engines, tension tone, one-shots ─► fx ─► master (and echoSend)
+wind / scrape / riser noise, rival engines, tension tone, one-shots ─► fx (FX_LEVEL 0.45) ─► master (no echo: echoed engines smeared the song)
 ```
 
 Gameplay never touches nodes directly. It calls `engine.update(dt, state)` (reactive) or `engine.sfx.*` (one-shots).
@@ -59,8 +59,10 @@ Sound effects nudge the same `params` object (a boost briefly raises the high-pa
 * `play(offset, {loop})` starts the song. The race plays with `loop: true`.
 * `songTime()` is loop-aware seconds; `songBeat()` is the position in beats; `beatPhase()` is 0..1 within the beat (drives the track pulse).
 * `fadeOut(seconds)` ramps `musicGain`.
+* `playOut()` lets a looping song run to its end instead of going round.
+* `skipTo(beat)` crossfades a playing song over one beat to the bar of `beat`, at the same place inside the bar. The race uses it to put the outro on the finish line ([decision 042](../decisions/042-song-sync.md)).
 
-The race starts the music on the beat: the countdown is 3-2-1-GO, one number per beat, and the song starts exactly on GO.
+The race starts the music on the beat: the countdown is 3-2-1-GO, a number every two beats, and the song starts exactly on GO.
 
 ## Tempo analysis (`analysis.js`)
 

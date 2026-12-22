@@ -32,7 +32,7 @@ export class AIDriver {
     if (kind === 'jump' || jumpAhead) targetX = 0;
     else if (kind === 'pad' || this.pieceAhead(track, sh.s, 'pad', 25)) targetX = clamp(targetX, -1.5, 1.5);
     else if (kind === 'pipe' && sh.skill > 0.98) targetX = Math.sign(this.laneBias || 1) * 10.5;
-    else if (def && def.turn && sh.skill > 0.97) targetX = Math.sign(def.turn) * 9.6;      // ride the bobsleigh wall
+    else if (def && def.turn && !def.loop && sh.skill > 0.97) targetX = Math.sign(def.turn) * 9.6;      // ride the bobsleigh wall
 
     const steer = clamp((targetX - sh.x) * 0.55 - sh.vx * 0.3, -1, 1);
 

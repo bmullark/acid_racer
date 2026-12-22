@@ -78,6 +78,21 @@ test('a showoff is rewarded for a spin: the trick score and boost scale with the
   assert.ok(pat.boostEnv > paddy.boostEnv);
 });
 
+test('a combo of spins in one air keeps the trick boost at full for longer: the more spins, the longer it lasts', () => {
+  const T = straight();
+  const boostAfter = (spins, seconds) => {
+    const s = shipOf('paddy'); s.spin = Math.PI * 2 * spins; resolveLanding(s, []);
+    for (let t = 0; t < seconds; t += 1 / 60) { s.step(1 / 60, cruise(), T); s.events.length = 0; }
+    return s.boostEnv;
+  };
+  assert.ok(boostAfter(1, 1) < 0.7, 'one spin decays as before');
+  assert.ok(boostAfter(3, 1) > 0.95, 'three spins still at full boost a second later');
+  assert.ok(boostAfter(4, 1.6) > boostAfter(3, 1.6) + 0.1, 'a fourth spin holds it longer still');
+  const crashed = shipOf('paddy'); crashed.spin = Math.PI * 8; resolveLanding(crashed, []); crashed.crash(0.5, [], 'test');
+  crashed.step(1 / 60, cruise(), T);
+  assert.ok(crashed.boostEnv < 0.1, 'a crash ends the hold');
+});
+
 // ---------------------------------------------------------------- rhythm obstacles only hurt the player
 test('rhythm obstacles are for the player: a rival drives straight through', () => {
   const T = straight();

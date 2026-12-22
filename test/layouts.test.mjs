@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Track } from '../src/sim/track.js';
+import { PIECES } from '../src/sim/pieces.js';
 import { UNITS_PER_BEAT } from '../src/sim/constants.js';
 // ---------------------------------------------------------------- the generated catalogue
 const library = JSON.parse(fs.readFileSync(new URL('../public/songs/index.json', import.meta.url)));
@@ -9,11 +10,17 @@ for (const { id } of library) {
   const meta = JSON.parse(fs.readFileSync(new URL(`../public/songs/${id}/song.json`, import.meta.url)));
   const events = JSON.parse(fs.readFileSync(new URL(`../public/songs/${id}/events.json`, import.meta.url)));
 
-  test(`${id}: the generated track is as long as the song, valid, and never crosses itself`, () => {
+  test(`${id}: the generated track runs to the song's finish (where the outro starts), valid, and never crosses itself`, () => {
     const T = new Track(meta.layout);
     assert.equal(meta.layout.length, T.pieces.length, 'every piece is a known piece');
-    assert.ok(Math.abs(T.length / UNITS_PER_BEAT - meta.beats) < 3, `track ${(T.length / UNITS_PER_BEAT).toFixed(1)} beats vs song ${meta.beats.toFixed(1)}`);
+    assert.ok(Math.abs(T.length / UNITS_PER_BEAT - meta.finishBeat) < 0.1, `track ${(T.length / UNITS_PER_BEAT).toFixed(1)} beats vs finish ${meta.finishBeat}`);
+    assert.ok(meta.finishBeat <= meta.beats + 2 && meta.finishBeat >= meta.beats * 0.6, `finish ${meta.finishBeat} of ${meta.beats.toFixed(0)} beats`);
     assert.ok(meta.layout.every((p) => ['none', 'tunnel', 'echo', 'worm', 'hype'].includes(p.zone)));
+    // road between launches, or a fast ship flies off one into the next one's gap (and respawns before it, forever)
+    let since = 99;
+    for (const { type } of meta.layout) {
+      if (type === 'leap' || type === 'jump') { assert.ok(since >= 160, `only ${since} units of road before a ${type}`); since = 0; } else since += PIECES[type].len;
+    }
     for (let i = 0; i < T.n; i += 5) for (let j = i + 90; j < T.n; j += 5) {
       if (Math.abs(T.py[i] - T.py[j]) < 18) assert.ok(Math.hypot(T.px[i] - T.px[j], T.pz[i] - T.pz[j]) > 45, `samples ${i} and ${j}`);
     }

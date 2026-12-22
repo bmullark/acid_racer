@@ -6,8 +6,10 @@
  * `kind` selects the surface profile in track.js; `turn` (radians, + = left) bends it;
  * `rise` is the net height change; `bankGain` overrides how hard a turn banks;
  * `jump` (jump pieces) shapes the launch, see constants.js; `loop` makes a full vertical circle that drifts `drift` units sideways so it never meets itself.
+ * A loop with `roll` (+1 right, -1 left) is a corkscrew: the road rolls a full turn round a helix of `radius` and carries straight on.
+ * A loop with a `turn` is a turning corkscrew: the circle twists round as it climbs, so you come out upright, 90 degrees off.
  */
-import { LOOP_DRIFT, SWEEP_BANK_GAIN, LEAP_JUMP } from './constants.js';
+import { LOOP_DRIFT, CORK_RADIUS, TURN_CORK_DRIFT, SWEEP_BANK_GAIN, LEAP_JUMP } from './constants.js';
 
 const D45 = Math.PI / 4;
 const D90 = Math.PI / 2;
@@ -38,6 +40,12 @@ export const PIECES = {
   sharpR:    { name: 'Sharp Right', len: 40,  kind: 'road', turn: -D90, glyph: '⮣', color: '#00d0ff' },
   // a long, high launch: a big floaty jump (ramp, then a wide gap, then a long landing)
   leap:      { name: 'Leap',        len: 120, kind: 'jump', jump: LEAP_JUMP, glyph: '⤴', color: '#ff7bea' },
+  // the road rolls right over as it runs straight on: a barrel roll round a helix
+  corkR:     { name: 'Corkscrew',     len: 100, kind: 'loop', loop: true, roll:  1, radius: CORK_RADIUS, glyph: '➰', color: '#ff2bd6' },
+  corkL:     { name: 'Corkscrew (L)', len: 100, kind: 'loop', loop: true, roll: -1, radius: CORK_RADIUS, glyph: '➰', color: '#d020b0' },
+  // a loop that turns 90 degrees as it goes over: no bank, no corner wall (both would point the wrong way upside down)
+  corkTurnL: { name: 'Turning Cork L', len: 80, kind: 'loop', loop: true, turn:  D90, drift: -TURN_CORK_DRIFT, bankGain: 0, glyph: '➿', color: '#ff2bd6' },
+  corkTurnR: { name: 'Turning Cork R', len: 80, kind: 'loop', loop: true, turn: -D90, drift:  TURN_CORK_DRIFT, bankGain: 0, glyph: '➿', color: '#d020b0' },
 };
 
 export const PIECE_IDS = Object.keys(PIECES);

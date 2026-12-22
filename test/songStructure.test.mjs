@@ -9,6 +9,7 @@ import { RhythmSpawner } from '../src/sim/rhythm.js';
 import { ReactiveMix } from '../src/audio/reactiveMix.js';
 import { classifyBreak, arpRuns } from '../tools/lib/sections.mjs';
 import { UNITS_PER_BEAT } from '../src/sim/constants.js';
+import { CHARACTERS, CHARACTER_IDS } from '../src/sim/characters.js';
 import { pieces, runShip, cruise } from './helpers.mjs';
 
 const root = new URL('../public/songs/', import.meta.url);
@@ -46,15 +47,18 @@ test('a sharp corner is a 90 in 40 units; a leap is a long high jump that lands'
 });
 
 for (const { id } of library) {
-  test(`${id}: the track is as long as the song, the AI laps it without falling, and it has sharp corners`, () => {
+  test(`${id}: the track reaches the song's finish, every racer laps it without falling, and it has sharp corners`, () => {
     const song = load(id);
     const track = new Track(song.layout, { cues: song.cues });
-    assert.ok(Math.abs(track.length / UNITS_PER_BEAT - song.beats) <= 2, 'the track lasts as long as the song at race pace (to within a bar)');
+    assert.ok(Math.abs(track.length / UNITS_PER_BEAT - song.finishBeat) <= 0.1, 'the track lasts until the song\'s finish at race pace');
     assert.ok(song.layout.filter((p) => /^sharp/.test(p.type)).length >= 4, 'sharp corners');
-    const driver = new AIDriver(new Ship('ai', { skill: 1 }), () => 0.5);
-    const r = runShip(track, (ship, t) => { driver.ship = ship; return driver.control(track, ship.s, 1 / 60, t); }, { bpm: song.bpm, maxSeconds: 900 });
-    assert.ok(r.ship.finished, 'finishes');
-    assert.ok(r.respawn <= 2, `respawns: ${r.respawn}`);
+    // every character, so the fastest find out if a launch flies them into the next one's gap (they used to respawn before it forever)
+    for (const character of CHARACTER_IDS) {
+      const driver = new AIDriver(new Ship('ai', { skill: CHARACTERS[character].ai, character }), () => 0.5);
+      const r = runShip(track, (ship, t) => driver.control(track, ship.s, 1 / 60, t), { bpm: song.bpm, maxSeconds: 900, ship: driver.ship });
+      assert.ok(r.ship.finished, `${character} finishes`);
+      assert.ok(r.respawn <= 2, `${character} respawns: ${r.respawn}`);
+    }
   });
 }
 

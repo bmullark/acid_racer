@@ -2,6 +2,22 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Race intro, songs in step with the race, combo tricks, a cleaner mix  (branch `feat/room-leagues`)
+
+* **Aerial intro**: a new race opens with a quick look at the whole circuit from above, then swoops down to the grid for the countdown. Any key or tap skips it; not on a retry or online ([racing](features/racing.md#flow)).
+* **The race keeps in step with the song** ([decision 042](decisions/042-song-sync.md)): `RACE_PACE` 1.75 -> 1.55 (what racers really average); fall behind the song and a **song pull** speeds you up a little until you catch up; the finish line is where the outro starts, and an early finisher's music crossfades to the outro. The builder fills to that finish and marks it on the timeline. All shipped tracks regenerated.
+* **Slower countdown**: 3-2-1-GO now steps every two beats (about a second each), not every beat.
+* **Spin combos**: each spin past the first in one air holds the trick boost at full for 0.6 s more.
+* **Quieter effects**: the effects bus 0.7 -> 0.45, rival engines less than half as loud, high-passed out of the kick and bass, and no echo on effects; the tension tone is softer.
+* **Fixed**: the fastest AIs could fly off a leap into the next launch's gap and respawn before it forever. Launches now get 16 beats of road between them.
+
+## Corkscrews, hairpins, Well Below's real mix  (branch `feat/room-leagues`)
+
+* **Corkscrew** and **Corkscrew (L)**: the road rolls a full turn round a helix and carries straight on, a barrel roll ([terrain](features/terrain.md), [decision 041](decisions/041-corkscrews-and-hairpins.md)).
+* **Turning Cork L / R**: a loop that turns 90 degrees as it goes over, so you come out upright, heading left or right. Both are in the builder's palette after Leap.
+* **Hairpins in the shipped tracks**: 180s made of two Sharp corners the same way, alone or as switchbacks, in hat-led and percussion drops and arpeggio breakdowns. More sharp corners elsewhere: S-bends in bass drops, corners in calm and overtake stretches, square corners round a booster. Generated tracks cycle loop, corkscrew, turning corkscrew; Yu Ming Lush and Mumbro Top have both kinds of corkscrew.
+* **Well Below Remix plays `ride_among_bushes.mp3`**, the bounce of the set's current arrangement (243.7s, was the older 195.7s `well below remix.mp3`, which did not match the set). Its events, timing and track were re-imported from it.
+
 ## Leagues in rooms, change track between races, John B Keane follows its mp3  (branch `feat/room-leagues`)
 
 * **Private rooms race leagues**: LEAGUE and SPRINT LEAGUE when opening a room or from the host's CHANGE TRACK. Points per finishing position, the table in the lobby, NEXT RACE after the results ([online-racing.md](features/online-racing.md#leagues-in-a-room)).

@@ -4,10 +4,13 @@ import { unitsToSeconds } from '../sim/tempo.js';
 
 const STRAIGHT_LEN = 40;
 
-/** Extra straights that make the track about as long as the song. Returns the new piece list, or null if already long enough. */
+/** Seconds into the song where the race should end: where a library song's outro starts (so it plays over the results), else the song's end. */
+export const finishTime = (song, bpm) => (song.finishBeat ? song.offset + (song.finishBeat * 60) / bpm : song.duration);
+
+/** Extra straights that make the track reach the song's finish. Returns the new piece list, or null if already long enough. */
 export function piecesToFillSong(pieces, track, song, bpm) {
   const have = song.offset + unitsToSeconds(track.length, bpm);
-  let need = song.duration - have - unitsToSeconds(RUNOFF_LEN, bpm) * 0.5;
+  let need = finishTime(song, bpm) - have - (song.finishBeat ? 0 : unitsToSeconds(RUNOFF_LEN, bpm) * 0.5);
   if (need <= 0) return null;
   const per = unitsToSeconds(STRAIGHT_LEN, bpm);
   const added = [];
@@ -15,10 +18,10 @@ export function piecesToFillSong(pieces, track, song, bpm) {
   return [...pieces, ...added];
 }
 
-/** Drop pieces from the end until the track no longer outlasts the song. */
+/** Drop pieces from the end until the track no longer runs past the song's finish. */
 export function piecesTrimmedToSong(pieces, song, bpm) {
   const trimmed = pieces.slice();
   const endTime = () => song.offset + unitsToSeconds(new Track(trimmed).length, bpm);
-  while (trimmed.length > 1 && endTime() > song.duration) trimmed.pop();
+  while (trimmed.length > 1 && endTime() > finishTime(song, bpm)) trimmed.pop();
   return trimmed;
 }

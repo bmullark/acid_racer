@@ -93,6 +93,12 @@ export class World {
     setWormholeOpacity(this.wormholeMaterial, on ? 1 : GHOSTED_WORMHOLE);
   }
 
+  /** The race's fog drawn in: 0 = none (the intro's view of the whole circuit), 1 = the usual race fog. */
+  setFogMix(k) {
+    this.scene.fog.near = 90 + (1 - k) * 1e5;
+    this.scene.fog.far = 600 + (1 - k) * 2e5;
+  }
+
   /** Internal render height in pixels (the canvas is stretched to the window). */
   setRez(height) { this.rez = height; this.resize(); }
 
