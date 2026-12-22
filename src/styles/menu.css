@@ -79,6 +79,10 @@
 .lobby td { color: var(--white); padding: 2px 16px; text-align: left; }
 .lobby tr.me td { color: var(--acid); }
 .lobby-track { color: var(--cyan); letter-spacing: 3px; font-size: 24px; margin-bottom: 6px; }
+.room-league { margin: 6px auto 4px; }
+.room-league .lobby-track { color: var(--yellow); }
+.room-league table { min-width: 480px; font-size: 22px; margin: 4px auto; }
+.room-league .champion { font-size: 26px; margin-top: 4px; }
 
 /* lobby chat */
 .chat { width: min(640px, 92vw); margin: 14px auto 0; text-align: left; }

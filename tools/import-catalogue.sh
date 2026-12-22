@@ -4,8 +4,9 @@
 T="$HOME/Documents/tunes"
 imp() { node tools/import-song.mjs "$@" | grep -E "tempo|length|starts at|beat grid|built|hand-built|radio|wrote|!"; echo; }
 
-# John B Keane keeps its hand-built layout and the drink / moderation cues
-imp --als "$T/John_B_Keane Project/Acid_1.als" --audio "$T/moderation.mp3" --theme acid --id john-b-keane --name "John B Keane" \
+# John B Keane: the drink / moderation cues come from the set, but moderation.mp3 has its kick and bass in different
+# bars from the set (the first break is bars 69-82 in the mix, 77-84 in the set), so --fit-drums lets the mix decide
+imp --als "$T/John_B_Keane Project/Acid_1.als" --audio "$T/moderation.mp3" --theme acid --id john-b-keane --name "John B Keane" --fit-drums \
   --cue drink=johnbkeandrink --cue moderation=johnbkeaninmoderation \
   --boost-sample "$T/moderation lushly.wav" --boost-start auto --boost-len 1.8
 

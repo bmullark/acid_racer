@@ -3,12 +3,14 @@
  * type `t`. See docs/architecture/online.md for the model.
  *
  * client -> server
- *   create { name, character, course }       open a private room (course: { songId } or { race: <share code> })
+ *   create { name, character, course, league? }   open a private room (course: { songId } or { race: <share code> }; league: library ids to race in turn)
  *   quick  { name, character, songs }        public lobby: join an open public room, or open one (songs: library ids the room may pick from)
  *   join   { room, name, character }         enter a room
  *   ready  { ready }                          my song is loaded / not
- *   course { course }                         host changes the track
+ *   course { course }                         host changes the track (in the lobby, or after the results: ends any league)
+ *   league { songs }                          host starts a league over these library ids (in the lobby, or after the results)
  *   start  {}                                 host starts the countdown
+ *   rematch {}                                host, after the results: the next league race, or the same track again
  *   state  { s, x, y, vs, vx, vy, pitch, heading, roll, spin, boost, drift }   my ship, ~20 times a second
  *   fire   { weapon }                         I fired my weapon or an orb shot ('bolt') (victims apply it to themselves)
  *   finish { ms }                             I crossed the line
@@ -17,7 +19,8 @@
  *   leave  {}
  *
  * server -> client
- *   room    { code, you, hostId, course, phase, public, startsAt, players: [{ id, name, character, ready, finished, ms, spectator }] }
+ *   room    { code, you, hostId, course, phase, public, startsAt, league, players: [{ id, name, character, ready, finished, ms, spectator }] }
+ *           (league: null, or { races, round, done, standings: [{ id, name, points, wins }] }; round counts the races run)
  *           (someone who joins after the lobby is a spectator until the next lobby, when they become a racer)
  *   start   { startAt, slots: { id: [s, x] } }       startAt is server time (ms); a spectator who joins mid-race is sent it too
  *   snap    { now, players: [{ id, at, s, x, y, vs, vx, vy, pitch, heading, roll, spin, boost, drift }] }
@@ -39,7 +42,8 @@ export const MAX_MESSAGE_BYTES = 4096;
 export const MAX_CHAT_LENGTH = 200;         // characters per chat line
 export const PUBLIC_START_DELAY_MS = 8000; // a public lobby starts this long after two racers are ready (nobody is host)
 export const PUBLIC_REMATCH_MS = 20000;     // a public room returns to its lobby, on a new track, this long after the results
-export const MAX_QUICK_SONGS = 50;          // library ids a 'quick' request may offer
+export const MAX_QUICK_SONGS = 50;
+export const MAX_LEAGUE_RACES = 20;         // tracks in a private room's league          // library ids a 'quick' request may offer
 export const CHAT_MIN_INTERVAL_MS = 600;    // a player may not chat faster than this
 export const CHAT_HISTORY = 40;             // lines kept for people who join later
 export const MAX_SPEED = 95;                // units per second a ship can plausibly cover (cruise is 20; a stacked boost about 60)

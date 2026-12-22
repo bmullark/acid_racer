@@ -61,12 +61,14 @@ export class OnlineSession {
 
   // ------------------------------------------------------------------ actions
   async open(url) { await this.net.connect(url); }
-  create({ name, character, course }) { this.net.send({ t: 'create', name, character, course }); }
+  /** Open a private room on `course`; `league` (library ids) makes it a league from its first race. */
+  create({ name, character, course, league }) { this.net.send({ t: 'create', name, character, course, ...(league ? { league } : {}) }); }
   /** The public lobby: the server finds (or opens) a public room; `songs` are the library ids this player can race. */
   quick({ name, character, songs }) { this.net.send({ t: 'quick', name, character, songs }); }
   join({ room, name, character }) { this.net.send({ t: 'join', room, name, character }); }
   setReady(ready) { this.net.send({ t: 'ready', ready }); }
   setCourse(course) { this.net.send({ t: 'course', course }); }
+  startLeague(songs) { this.net.send({ t: 'league', songs }); }
   startRace() { this.net.send({ t: 'start' }); }
   sendChat(text) { if (String(text).trim()) this.net.send({ t: 'chat', text }); }
   rematch() { this.net.send({ t: 'rematch' }); }

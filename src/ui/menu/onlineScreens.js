@@ -3,6 +3,7 @@ import { CHARACTERS } from '../../sim/characters.js';
 import { getPlayerName, setPlayerName } from './playerName.js';
 import { roomLink } from '../../net/serverUrl.js';
 import { toast } from '../toast.js';
+import { roomLeaguePanel } from './roomLeague.js';
 
 /** A text field for the racer's name, remembered between visits. */
 function nameField() {
@@ -57,8 +58,9 @@ export function lobbyScreen(menu) {
   if (room.public) return publicLobby(menu, { room, racers, watchers, rows, spectating, underway, course });
   if (spectating && underway) actions.push(menu.button(course ? 'WATCH THE RACE ▶' : 'LOADING THE TRACK…', () => menu.watchRace(), course ? 'go big' : 'big dim'));
   if (spectating) actions.push(el('div', { class: 'blurb' }, underway ? 'A race is on. Watch it live, or wait here: you will join the next one.' : room.phase === 'done' ? 'The race is over. You will join the next one when the host starts a rematch.' : 'You will race in the next lobby.'));
-  else if (room.phase === 'done') actions.push(session.isHost ? menu.button('REMATCH ▶', () => session.rematch(), 'go big') : el('div', { class: 'blurb' }, 'Waiting for the host to start a rematch…'));
-  else if (session.isHost) actions.push(menu.button(everyoneReady ? 'START RACE ▶' : racers.length < 2 ? 'WAITING FOR A FRIEND…' : 'WAITING FOR EVERYONE TO LOAD…', () => session.startRace(), everyoneReady ? 'go big' : 'big dim'));
+  else if (room.phase === 'done' && session.isHost) actions.push(menu.button(nextLabel(room.league), () => session.rematch(), 'go big'), changeButton(menu));
+  else if (room.phase === 'done') actions.push(el('div', { class: 'blurb' }, room.league && !room.league.done ? 'Waiting for the host to start the next race…' : 'Waiting for the host: a rematch, or a new track…'));
+  else if (session.isHost) actions.push(menu.button(everyoneReady ? 'START RACE ▶' : racers.length < 2 ? 'WAITING FOR A FRIEND…' : 'WAITING FOR EVERYONE TO LOAD…', () => session.startRace(), everyoneReady ? 'go big' : 'big dim'), changeButton(menu));
   else actions.push(el('div', { class: 'blurb' }, 'Waiting for the host to start…'));
   actions.push(menu.button('COPY INVITE LINK', async () => {
     try { await navigator.clipboard.writeText(link); toast('Invite link copied: send it to a friend', 3000); } catch (e) { prompt('Copy this link:', link); }
@@ -67,11 +69,18 @@ export function lobbyScreen(menu) {
   return el('div', { class: 'menu-screen lobby' },
     el('h2', {}, `ROOM ${room.code}`),
     el('div', { class: 'lobby-track' }, course ? `TRACK · ${course.name}` : 'LOADING TRACK…'),
+    roomLeaguePanel(room),
     watchers.length ? el('div', { class: 'lobby-watchers' }, `WATCHING: ${watchers.map((p) => p.name).join(', ')}`) : null,
     el('table', {}, el('thead', {}, el('tr', {}, ...['RACER', 'CHARACTER', 'STATUS'].map((h) => el('th', {}, h)))), el('tbody', {}, ...rows)),
     el('div', { class: 'menu-row' }, ...actions),
     menu.chat ? menu.chat.mount() : null);
 }
+
+/** The host's button after the results: the league's next race, or the same track again. */
+const nextLabel = (league) => (league && !league.done ? 'NEXT RACE ▶' : league ? 'RACE THIS TRACK AGAIN ▶' : 'REMATCH ▶');
+
+/** The host picks a different track, or a league, without anyone leaving the room. */
+const changeButton = (menu) => menu.button('CHANGE TRACK', () => menu.show('tracks', { change: true }));
 
 /**
  * The public lobby: strangers matched by the server. Nobody is host: the race starts by itself a few seconds

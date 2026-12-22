@@ -1,33 +1,52 @@
-/* On-screen controls for phones and tablets, plus the fullscreen button. Shown only during a race on touch devices. */
+/* On-screen controls for phones and tablets, plus the fullscreen button. Shown only during a race on touch devices.
+   Left thumb: a floating stick on the left half. Right thumb: a small arc of buttons in the corner.
+   Everything is see-through and kept to the bottom corners so the road stays in view. */
 html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 #view, #touch-ui { touch-action: none; }
 
-#touch-ui { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
-#touch-ui .touch-area { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-end; }
-#touch-ui .steer-zone { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
-#touch-ui .actions { right: max(14px, env(safe-area-inset-right)); }
-#touch-ui .pedals { right: max(14px, env(safe-area-inset-right)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 96px); flex-direction: column; }
+/* --u is one design pixel, shrunk on short landscape phones (1px at 400px tall) */
+#touch-ui { --u: min(1px, 0.25vh); --pad-x: max(12px, env(safe-area-inset-right)); --pad-y: max(10px, env(safe-area-inset-bottom));
+  position: absolute; inset: 0; pointer-events: none; z-index: 25; user-select: none; -webkit-user-select: none; }
 
-.touch-btn { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; min-width: 76px; height: 64px; font-size: 22px;
-  background: rgba(10, 6, 24, 0.55); border: 3px solid var(--line); border-radius: 14px; box-shadow: none; }
-.touch-btn.big { width: 92px; height: 92px; border-radius: 50%; font-size: 20px; }
-.touch-btn.held, .touch-btn:active { background: var(--acid); color: var(--ink); border-color: var(--white); transform: none; }
+/* ---- left thumb: the stick. The zone is the left half below the HUD; the base rests in the corner until touched. */
+#touch-ui .stick-zone { position: absolute; left: 0; bottom: 0; width: 50%; top: 22%; pointer-events: auto; touch-action: none; }
+#touch-ui .stick-base { position: absolute; left: calc(max(14px, env(safe-area-inset-left)) + 70 * var(--u)); top: calc(100% - var(--pad-y) - 70 * var(--u));
+  width: calc(112 * var(--u)); height: calc(112 * var(--u)); transform: translate(-50%, -50%); border-radius: 50%;
+  border: 2px solid var(--touch-ring); background: var(--touch-fill); opacity: 0.4; transition: opacity 0.15s; }
+#touch-ui .stick-knob { position: absolute; left: 50%; top: 50%; width: calc(50 * var(--u)); height: calc(50 * var(--u)); margin: calc(-25 * var(--u)) 0 0 calc(-25 * var(--u));
+  border-radius: 50%; background: var(--touch-ring); }
+#touch-ui .stick-zone.active .stick-base { opacity: 0.9; transition: none; }
+#touch-ui .stick-base.braking { border-color: var(--danger); }
+#touch-ui .stick-base.braking .stick-knob { background: var(--danger); }
 
-.touch-top { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); display: flex; gap: 8px; pointer-events: auto; }
-.touch-top button { height: 40px; background: rgba(10, 6, 24, 0.55); }
+/* ---- right thumb: DRIFT where the thumb rests, HOP inside it, ORB above, REAR between */
+#touch-ui .touch-actions { position: absolute; right: var(--pad-x); bottom: var(--pad-y); width: calc(184 * var(--u)); height: calc(176 * var(--u)); }
+.touch-btn { position: absolute; pointer-events: auto; touch-action: none; padding: 0; border-radius: 50%; box-shadow: none;
+  background: var(--touch-fill); border: 2px solid var(--touch-ring); color: var(--white); opacity: 0.85;
+  font-size: calc(17 * var(--u)); letter-spacing: 1px; }
+.touch-btn.drift { right: calc(8 * var(--u)); bottom: calc(14 * var(--u)); width: calc(86 * var(--u)); height: calc(86 * var(--u)); font-size: calc(19 * var(--u)); }
+.touch-btn.hop { right: calc(108 * var(--u)); bottom: calc(4 * var(--u)); width: calc(72 * var(--u)); height: calc(72 * var(--u)); }
+.touch-btn.orb { right: calc(22 * var(--u)); bottom: calc(114 * var(--u)); width: calc(60 * var(--u)); height: calc(60 * var(--u)); }
+.touch-btn.rear { right: calc(104 * var(--u)); bottom: calc(92 * var(--u)); width: calc(52 * var(--u)); height: calc(52 * var(--u)); font-size: calc(14 * var(--u)); }
+.touch-btn.held, .touch-btn:active { background: var(--acid); color: var(--ink); border-color: var(--white); opacity: 1; transform: none; }
 
-/* the keyboard hint and the HUD shrink to leave room for thumbs */
+.touch-top { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 6px; pointer-events: auto; }
+#touch-ui .touch-top button { position: static; height: 34px; padding: 0 10px; font-size: 16px; background: var(--touch-fill); }
+
+/* the keyboard hint goes; the HUD shrinks into the top strip and a slim bar between the thumbs */
 body.touch-race #hud-hint { display: none; }
-body.touch-race #hud-bottom { left: max(14px, env(safe-area-inset-left)); right: auto; bottom: max(14px, env(safe-area-inset-bottom)); width: min(44vw, 380px); flex-wrap: wrap; gap: 6px; }
-body.touch-race #hud-bottom .hud-box.wide { flex-basis: 100%; }
-body.touch-race #hud-bottom .hud-box { padding: 1px 8px 2px; }
-body.touch-race #hud-top { top: 6px; right: 150px; gap: 8px; }
-body.touch-race .hud-box b { font-size: 28px; }
-body.touch-race #hud-bottom .hud-box:first-child b { font-size: 40px; }
+body.touch-race #hud-top { top: 6px; left: max(10px, env(safe-area-inset-left)); right: 120px; gap: 6px; }
+body.touch-race #hud-bottom { left: 50%; right: auto; transform: translateX(-50%); bottom: max(6px, env(safe-area-inset-bottom)); width: min(30vw, 300px); gap: 4px; }
+body.touch-race #hud-bottom .hud-box.wide { flex: 1; }
+body.touch-race .hud-box { padding: 0 6px 1px; }
+body.touch-race .hud-box small { font-size: 11px; letter-spacing: 2px; }
+body.touch-race .hud-box b { font-size: 22px; }
+body.touch-race #hud-bottom .hud-box:first-child b { font-size: 24px; }
+body.touch-race #hud-boost, body.touch-race #hud-drift { height: 10px; }
+body.touch-race #hud-drift-box { min-width: 70px; }
+body.touch-race #hud-next { top: 56px; font-size: 18px; }
 body.touch-race #countdown { font-size: 120px; }
-body.touch-race #hud-msg { font-size: 36px; }
-
-.fs-btn { font-size: 18px; }
+body.touch-race #hud-msg { font-size: 32px; }
 
 /* a portrait phone cannot fit the controls and the road */
 #rotate-hint { display: none; }

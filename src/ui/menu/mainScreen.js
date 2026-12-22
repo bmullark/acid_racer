@@ -32,7 +32,7 @@ export function mainScreen(menu) {
     el('div', { class: 'logo big' }, 'ACID', el('span', {}, 'RACER')),
     el('div', { class: 'menu-list' }, ...items),
     el('div', { class: 'menu-foot' },
-      el('div', {}, isTouchDevice() ? 'TOUCH BUTTONS STEER, HOP, DRIFT AND FIRE · TURN YOUR PHONE SIDEWAYS' : 'ARROWS STEER · SPACE HOP · F ORB SHOT · F+↓ REAR WEAPON · ESC MENU'),
+      el('div', {}, isTouchDevice() ? 'LEFT THUMB STEERS · RIGHT THUMB DRIFTS, HOPS AND FIRES · TURN YOUR PHONE SIDEWAYS' : 'ARROWS STEER · SPACE HOP · F ORB SHOT · F+↓ REAR WEAPON · ESC MENU'),
       el('div', { class: 'foot-links' },
         accountLink(menu),
         el('button', { class: 'foot-link', onclick: () => menu.show('sound') }, 'SOUND'),

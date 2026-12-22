@@ -126,9 +126,9 @@ test('a league awards points by finishing order, with wins as the tie-break', ()
 
 // ---------------------------------------------------------------- challenge links
 test('a challenge link round-trips a library track, the host and their time', () => {
-  const code = encodeChallenge({ songId: 'oro-mo-bhadin', host: 'Brian', character: 'viper', timeMs: 241_530 });
+  const code = encodeChallenge({ songId: 'oro-mo-bhadin', host: 'Robin', character: 'viper', timeMs: 241_530 });
   assert.match(code, /^[A-Za-z0-9_-]+$/);
-  assert.deepEqual(decodeChallenge(code), { songId: 'oro-mo-bhadin', race: null, host: 'Brian', character: 'viper', timeMs: 241_530 });
+  assert.deepEqual(decodeChallenge(code), { songId: 'oro-mo-bhadin', race: null, host: 'Robin', character: 'viper', timeMs: 241_530 });
   assert.equal(joinCodeFromHash(`#join=${code}`), code);
 });
 

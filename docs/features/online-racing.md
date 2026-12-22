@@ -5,11 +5,17 @@ Race a friend live, on the same track, at the same time. The plan and the reason
 ## Playing
 
 1. Start the race server: `npm run server` (port 8787). For friends over the internet it has to be reachable by them (see *Hosting* below).
-2. **RACE -> PRIVATE LOBBY** on the menu -> **OPEN A ROOM** -> pick a track -> pick a racer. You are in the **lobby** with a 5-character room code.
+2. **RACE -> PRIVATE LOBBY** on the menu -> **OPEN A ROOM** -> pick a track, or **LEAGUE** / **SPRINT LEAGUE** -> pick a racer. You are in the **lobby** with a 5-character room code.
 3. **COPY INVITE LINK** and send it. The friend opens it, sees "YOU'RE INVITED TO ROOM ABCDE", taps **JOIN**, picks a racer, and lands in the lobby. (Or choose **JOIN WITH A CODE** and type it.)
 4. Each player's game **loads the room's track and song**, then shows READY. The host's **START RACE** lights up when there are at least two racers and everyone is ready.
 5. A shared **GET READY, 3, 2, 1, GO** counts down to the same instant for everyone, and the song starts on GO.
-6. Race. You see the other racer's ship, driven by their machine. The results card shows the order as people finish. **BACK TO THE LOBBY**, and the host can start a **REMATCH**.
+6. Race. You see the other racer's ship, driven by their machine. The results card shows the order as people finish. **BACK TO THE LOBBY**, and the host can start a **REMATCH** or **CHANGE TRACK**: everyone stays in the room and loads the new one.
+
+## Leagues in a room
+
+A private room can race a league the way QUICK RACE does: **LEAGUE · ALL TRACKS** (every library track, shortest first) or **SPRINT LEAGUE** (the three shortest), picked when the room is opened or from the host's **CHANGE TRACK** in the lobby or after the results. Each race scores the same 10 / 7 / 5 / 3 / 2 / 1 points by finishing order (`race/league.js`), but the racers are the people in the room, not the AI. The lobby shows **LEAGUE · RACE n OF m** and the table. After the results the host's button is **NEXT RACE** and, after the last race, **RACE THIS TRACK AGAIN**. Picking a single track ends the league.
+
+The server keeps the league (`server/roomLeague.js`, carried on the `room` message as `league`), so everyone sees the same table and it survives the host changing. Someone who joins halfway starts on zero; someone who leaves keeps their row.
 
 Up to 8 racers. No AI in an online race, and ships don't collide. Pints, orbs, hurdles and cones are all per player (everyone's rhythm layer is generated from the same song on their own machine).
 

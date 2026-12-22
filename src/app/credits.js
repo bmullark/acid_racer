@@ -2,7 +2,7 @@
  * Who made the music and where to hear more. The songs are the artist's own and are published
  * "all rights reserved" with a free-listening permission (MUSIC-LICENSE.md); the code is MIT.
  */
-export const ARTIST = 'Brian Mullarkey';
+export const ARTIST = 'YERRMAAN';
 export const ARTIST_URL = 'https://soundcloud.com/yerrmaan';
 export const COPYRIGHT_YEAR = 2026;
 

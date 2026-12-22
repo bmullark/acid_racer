@@ -2,6 +2,25 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Leagues in rooms, change track between races, John B Keane follows its mp3  (branch `feat/room-leagues`)
+
+* **Private rooms race leagues**: LEAGUE and SPRINT LEAGUE when opening a room or from the host's CHANGE TRACK. Points per finishing position, the table in the lobby, NEXT RACE after the results ([online-racing.md](features/online-racing.md#leagues-in-a-room)).
+* **The music is credited to YERRMAAN** on THE MUSIC screen, the radio card and in both licences.
+* **CHANGE TRACK** in a private room, in the lobby or after the results: the room moves on to another track without anyone leaving.
+* **John B Keane races to `moderation.mp3`'s arrangement**: the set's kick and bass came in 5 bars early and broke down 8 bars late compared with the mix, so the generated track's first break was in the wrong place. New `import-song --fit-drums` lets the mix's low end decide ([decision 040](decisions/040-mix-decides-the-drums.md)). The drink / moderation cues were checked against the mix and already lined up.
+
+## An open site, LOG IN and SIGN UP  (branch `feat/open-site-accounts`)
+
+* **No site password**: anyone with the link can play ([decision 039](decisions/039-open-site-accounts-for-saving.md)). An account is for saving and sharing tracks, which comes next.
+* **Separate LOG IN and SIGN UP forms** in the menu's style. SIGN UP asks for the password twice and checks the rules before sending (`net/authRules.js`, shared with the server).
+* **Account button**: a quiet LOG IN in the landing page's footer, and one at the top right of the builder, which opens the forms in a dialog over the track. Logged in, both show your name. The builder's opens a LOG OUT menu.
+
+## Two-thumb touch controls  (branch `feat/mobile-thumb-controls`)
+
+* **Touch steering is a left-thumb stick**: it floats to wherever the thumb lands on the left half and steers by degrees; pull down to brake ([decision 038](decisions/038-two-thumb-touch.md)).
+* **The right thumb has the actions**: DRIFT, HOP, ORB and REAR, smaller and see-through, in the corner. The throttle is held for you on touch.
+* The touch HUD is slimmer so the road stays in view, and the fullscreen button no longer sits on top of EXIT.
+
 ## Straight orb shots, F + back for the rear weapon, accounts  (branch `feat/radio-entry-points`)
 
 * **Orb shot sounds**: firing is a laser "pew" (`SoundEffects.laser`); a shot that hits an obstacle or a racer sounds the crash.

@@ -6,7 +6,7 @@ import { cleanChatText, MAX_CHAT_LENGTH, CHAT_MIN_INTERVAL_MS, CHAT_HISTORY } fr
 function makeRoom() {
   const log = [];
   const room = new Room('ABCDE', { send: (id, message) => log.push({ to: id, ...message }) });
-  room.join('a', { name: 'Brian', character: 'viper' }, { songId: 'oro-mo-bhadin' });
+  room.join('a', { name: 'Robin', character: 'viper' }, { songId: 'oro-mo-bhadin' });
   room.join('b', { name: 'Sam', character: 'paddy' });
   log.length = 0;
   return { room, chats: (to) => log.filter((m) => m.t === 'chat' && (!to || m.to === to)) };
@@ -24,7 +24,7 @@ test('a chat line reaches everyone in the room, sender included, tagged with the
   assert.equal(room.chat('a', 'ready when you are', 1000), true);
   for (const id of ['a', 'b']) {
     const [m] = chats(id);
-    assert.deepEqual(m.messages.map(({ id: from, name, text }) => ({ from, name, text })), [{ from: 'a', name: 'Brian', text: 'ready when you are' }]);
+    assert.deepEqual(m.messages.map(({ id: from, name, text }) => ({ from, name, text })), [{ from: 'a', name: 'Robin', text: 'ready when you are' }]);
   }
 });
 

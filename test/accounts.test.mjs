@@ -84,19 +84,19 @@ both('sessions expire', async () => {
 
 both('admin is a flag set on the server, never through the API, and applies at once', async () => {
   const { call, store } = setup();
-  const reg = await signUp(call, 'brian');
+  const reg = await signUp(call, 'robin');
   assert.equal(reg.user.admin, false);
-  await store.setAdmin('brian', true);
+  await store.setAdmin('robin', true);
   assert.equal((await (await call('/auth/me', { token: reg.token })).json()).user.admin, true, 'the same session, no new login');
   const other = await (await call('/auth/register', { method: 'POST', body: { name: 'Mallory', password: 'sneaky pass', admin: true } })).json();
   assert.equal(other.user.admin, false);
-  await store.setAdmin('brian', false);
+  await store.setAdmin('robin', false);
   assert.equal((await (await call('/auth/me', { token: reg.token })).json()).user.admin, false);
 });
 
 both('only an admin can change a default track; everyone sees the change', async () => {
   const { call, store } = setup();
-  const admin = await signUpAdmin(call, store, 'Brian');
+  const admin = await signUpAdmin(call, store, 'Robin');
   const player = await signUp(call, 'Player');
   const code = course('oro-mo-bhadin');
 
@@ -107,7 +107,7 @@ both('only an admin can change a default track; everyone sees the change', async
   assert.equal((await call('/tracks/oro-mo-bhadin', { method: 'PUT', body: { code }, token: admin.token })).status, 200);
   const list = await (await call('/tracks')).json();
   assert.equal(list['oro-mo-bhadin'].code, code);
-  assert.equal(list['oro-mo-bhadin'].by, 'Brian');
+  assert.equal(list['oro-mo-bhadin'].by, 'Robin');
 
   assert.equal((await call('/tracks/oro-mo-bhadin', { method: 'DELETE', token: player.token })).status, 403);
   assert.equal((await call('/tracks/oro-mo-bhadin', { method: 'DELETE', token: admin.token })).status, 200);
@@ -116,7 +116,7 @@ both('only an admin can change a default track; everyone sees the change', async
 
 both('a default track must be a valid track for that same song', async () => {
   const { call, store } = setup();
-  const { token } = await signUpAdmin(call, store, 'Brian');
+  const { token } = await signUpAdmin(call, store, 'Robin');
   const put = (songId, code) => call(`/tracks/${songId}`, { method: 'PUT', body: { code }, token });
   assert.equal((await put('oro-mo-bhadin', course('mumbro-top'))).status, 400, 'another song');
   assert.equal((await put('oro-mo-bhadin', 'not a code')).status, 400);

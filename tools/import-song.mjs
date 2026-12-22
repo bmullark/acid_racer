@@ -20,6 +20,8 @@
  * - --boost-sample file [--boost-start s --boost-len s]: slices the race's boost sound from one of your samples
  * - finds where the menu radio may tune in (the drops, from the waveform) and stores them as `radio`
  * - --theme preset: the world's look for this song in the menu and race (see src/gfx/themes.js)
+ * - --fit-drums: where the set and the mix disagree about when the kick and bass play (automation, a later edit), the
+ *   mix wins: they are dropped from bars with no low end and a kick is added to loud bars without one
  * - --role "Track name=kick|snare|hat|perc|bass|synth|vocal" fixes a track the rules misread (repeatable)
  * - no Ableton set? --events-from <library id> --bpm n imports the audio on its own and borrows that song's instrument
  *   events for the orbs and the road's texture (the beat grid is found from the mix, assuming a kick on every beat)
@@ -45,16 +47,18 @@ import { radioEntryPoints } from './lib/entryPoints.mjs';
 import { exportBoostSample } from './lib/sample.mjs';
 import { upsertIndexEntry } from './lib/songIndex.mjs';
 import { handLayout } from './lib/handLayout.mjs';
+import { barLoudness } from './lib/entryPoints.mjs';
+import { loudBars, fitDrumsToMix } from './lib/fitToMix.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: import-song.mjs --als <set.als> --audio <mix.mp3|wav> --id <slug> [--name "Title"] [--cue kind=clipName ...] [--role "track=role" ...] [--boost-sample file] [--samples-dir dir] [--bpm n] [--beats n] [--offset s] [--set-bounce full.mp3 | --start-beat n] [--keep-bpm] [--theme acid|ice|inferno|toxic|mono]\n   or: import-song.mjs --audio <mix.mp3> --events-from <library id> --bpm n --id <slug> [...] (no Ableton set)';
+const USAGE = 'usage: import-song.mjs --als <set.als> --audio <mix.mp3|wav> --id <slug> [--name "Title"] [--cue kind=clipName ...] [--role "track=role" ...] [--boost-sample file] [--samples-dir dir] [--bpm n] [--beats n] [--offset s] [--set-bounce full.mp3 | --start-beat n] [--keep-bpm] [--fit-drums] [--theme acid|ice|inferno|toxic|mono]\n   or: import-song.mjs --audio <mix.mp3> --events-from <library id> --bpm n --id <slug> [...] (no Ableton set)';
 const AUDIO_EXTENSIONS = ['.wav', '.mp3', '.aif', '.aiff', '.ogg', '.flac'];
 
 function parseArgs(argv) {
   const args = { cue: [], role: [] };
   for (let i = 2; i < argv.length; i++) {
     if (!argv[i].startsWith('--')) continue;
-    const key = argv[i].slice(2), value = argv[++i];
+    const key = argv[i].slice(2), value = argv[i + 1] === undefined || argv[i + 1].startsWith('--') ? true : argv[++i];
     if (key === 'cue') args.cue.push(value); else if (key === 'role') args.role.push(value); else args[key] = value;
   }
   const source = args.als || (args['events-from'] && args.bpm);
@@ -130,9 +134,18 @@ const offset = timing.offset;
 const songBpm = args['keep-bpm'] ? bpm : timing.bpm;
 console.log(`beat grid: starts ${offset}s in, tempo ${songBpm} (set says ${bpm}), lock confidence ${Number.isNaN(timing.confidence) ? 'n/a' : timing.confidence.toFixed(1)}`);
 if (timing.confidence < 1.5) console.warn('  ! the kicks barely line up with this mix: is it the right bounce for this .als? (pass --offset to force)');
+/** --fit-drums: the set's kick and bass follow the mix's low end where they disagree (see lib/fitToMix.mjs). */
+function fitDrums(onsets) {
+  const loudness = barLoudness(audioPath, { bpm: songBpm, offset });
+  if (!loudness) { console.warn('  ! --fit-drums: could not read the mix, drums left as the set has them'); return onsets; }
+  const fit = fitDrumsToMix(onsets, loudBars(loudness.low));
+  const bars = (list) => list.map(([from, to]) => `${from + 1}-${to}`).join(', ') || 'none';
+  console.log(`fitted the drums to the mix: kick and bass silenced in bars ${bars(fit.silenced)}; kick added in bars ${bars(fit.filled)}`);
+  return fit.byRole;
+}
 const songBeats = seconds ? (seconds * songBpm) / 60 : totalBeats;          // the corrected tempo changes the length slightly
 const borrowed = args['events-from'] && !alsPath ? JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'songs', args['events-from'], 'events.json'), 'utf8')) : null;
-const events = borrowed ? borrowEvents(borrowed, songBeats) : packEvents(byRole, songBeats);
+const events = borrowed ? borrowEvents(borrowed, songBeats) : packEvents(args['fit-drums'] ? fitDrums(byRole) : byRole, songBeats);
 console.log('instrument tracks:\n  ' + used.join('\n  '));
 console.log('  events: ' + Object.entries(events).filter(([k]) => k !== 'tick').map(([k, v]) => `${k} ${v.length}`).join(', '));
 fs.writeFileSync(path.join(outDir, 'events.json'), JSON.stringify(events));

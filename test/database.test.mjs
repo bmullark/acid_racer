@@ -30,20 +30,20 @@ test('races, runs and default tracks round-trip through SQLite', async () => {
   assert.deepEqual(await store.getRace('abc'), { ...race, plays: 3 });
   await store.addRun({ raceId: 'abc', name: 'ME', timeMs: 61000, createdAt: 8, verified: false });
   assert.deepEqual(await store.listRuns('abc'), [{ raceId: 'abc', name: 'ME', timeMs: 61000, createdAt: 8, verified: false }]);
-  await store.putDefaultTrack({ songId: 'oro-mo-bhadin', code: 'X', by: 'Brian', updatedAt: 9 });
-  await store.putDefaultTrack({ songId: 'oro-mo-bhadin', code: 'Y', by: 'Brian', updatedAt: 10 });
-  assert.deepEqual(await store.listDefaultTracks(), [{ songId: 'oro-mo-bhadin', code: 'Y', by: 'Brian', updatedAt: 10 }]);
+  await store.putDefaultTrack({ songId: 'oro-mo-bhadin', code: 'X', by: 'Robin', updatedAt: 9 });
+  await store.putDefaultTrack({ songId: 'oro-mo-bhadin', code: 'Y', by: 'Robin', updatedAt: 10 });
+  assert.deepEqual(await store.listDefaultTracks(), [{ songId: 'oro-mo-bhadin', code: 'Y', by: 'Robin', updatedAt: 10 }]);
   await store.deleteDefaultTrack('oro-mo-bhadin');
   assert.deepEqual(await store.listDefaultTracks(), []);
 });
 
 test('saving a user never changes the admin flag; only setAdmin does', async () => {
   const store = new SqliteStore(':memory:');
-  await store.putUser(user('Brian'));
-  assert.equal(await store.setAdmin('brian', true), true);
-  await store.putUser(user('Brian', { admin: false, hash: 'new' }));
-  assert.equal((await store.getUser('brian')).admin, true);
-  assert.equal((await store.getUser('brian')).hash, 'new');
+  await store.putUser(user('Robin'));
+  assert.equal(await store.setAdmin('robin', true), true);
+  await store.putUser(user('Robin', { admin: false, hash: 'new' }));
+  assert.equal((await store.getUser('robin')).admin, true);
+  assert.equal((await store.getUser('robin')).hash, 'new');
   assert.equal(await store.setAdmin('nobody', true), false);
 });
 
@@ -102,14 +102,14 @@ test('importLegacy copes with an empty or partial file', async () => {
 test('npm run admin: grant, revoke, list and backup', async () => {
   const dir = tmp();
   const store = new SqliteStore(path.join(dir, 'a.db'));
-  await store.putUser(user('Brian'));
+  await store.putUser(user('Robin'));
   await store.putUser(user('Maggie'));
-  assert.deepEqual(await runAdminCommand(store, ['grant', 'BRIAN']), ['Brian is now an admin']);
-  assert.equal((await store.getUser('brian')).admin, true);
+  assert.deepEqual(await runAdminCommand(store, ['grant', 'ROBIN']), ['Robin is now an admin']);
+  assert.equal((await store.getUser('robin')).admin, true);
   const list = await runAdminCommand(store, ['list']);
-  assert.ok(list[0].startsWith('★ Brian') && list[1].startsWith('  Maggie'));
-  await runAdminCommand(store, ['revoke', 'brian']);
-  assert.equal((await store.getUser('brian')).admin, false);
+  assert.ok(list[0].startsWith('★ Robin') && list[1].startsWith('  Maggie'));
+  await runAdminCommand(store, ['revoke', 'robin']);
+  assert.equal((await store.getUser('robin')).admin, false);
   await assert.rejects(runAdminCommand(store, ['grant', 'nobody']), /create it in the game first/);
   await assert.rejects(runAdminCommand(store, ['grant']), /usage/);
   await assert.rejects(runAdminCommand(store, ['explode']), /usage/);

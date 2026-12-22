@@ -15,6 +15,7 @@ import { PresenceClient } from './net/presence.js';
 import { MenuRadio } from './audio/menuRadio.js';
 import { SoundSettings } from './app/soundSettings.js';
 import { Account } from './net/account.js';
+import { bindAccountButton } from './ui/auth/accountButton.js';
 import { loadDefaultTracks, bindDefaultTrackControls } from './app/defaultTracks.js';
 
 /**
@@ -27,6 +28,7 @@ bindProjectControls(app);
 bindWorldPanel(app);
 app.account = new Account();
 const refreshDefaultTrackControls = bindDefaultTrackControls(app);
+bindAccountButton(app);
 app.presence = new PresenceClient();
 app.presence.start();
 app.radio = new MenuRadio();

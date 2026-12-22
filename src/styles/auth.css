@@ -1,0 +1,21 @@
+/* LOG IN / SIGN UP forms (menu screens and the builder's dialog) and the account buttons. */
+.auth-form { display: flex; flex-direction: column; align-items: center; }
+.auth-form .menu-input { width: min(360px, 80vw); text-transform: none; }
+.auth-form .menu-input::placeholder { color: var(--muted); letter-spacing: 3px; }
+.auth-form .menu-input:focus { outline: none; border-color: var(--acid); }
+.auth-form .menu-btn.big { min-width: min(360px, 80vw); font-size: 30px; padding: 8px 24px; }
+.auth-form .menu-btn:disabled { opacity: 0.5; cursor: wait; }
+.auth-switch { font: inherit; font-size: 16px; letter-spacing: 3px; color: var(--cyan); background: none; border: 0; box-shadow: none; padding: 2px 4px; text-shadow: none; }
+.auth-switch:hover { background: none; color: var(--acid); text-decoration: underline; }
+
+/* the builder's dialog */
+.auth-scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--scrim); }
+.auth-dialog { position: relative; padding: 18px 28px 20px; max-width: 94vw; max-height: 94vh; overflow: auto; text-align: center; text-shadow: 2px 2px 0 var(--black); }
+.auth-dialog h2 { margin: 0 0 8px; font-weight: normal; letter-spacing: 6px; color: var(--mag); font-size: 36px; }
+
+/* the account buttons: quiet on the landing page, top right in the builder */
+.foot-link.account-name { color: var(--acid); }
+#btn-account { color: var(--cyan); }
+#btn-account.signed-in { color: var(--acid); border-color: var(--acid); }
+.account-menu { position: fixed; z-index: 40; display: flex; flex-direction: column; padding: 6px; gap: 6px; }
+.account-menu.hidden { display: none; }

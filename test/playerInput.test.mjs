@@ -44,3 +44,27 @@ test('Escape on the touch EXIT path calls onExit', () => {
   input.setKey('Escape', true);
   assert.equal(exited, 1);
 });
+
+test('the touch stick steers by degrees, and arrow keys still win', () => {
+  const input = make();
+  input.setAnalogSteer(0.4);
+  assert.equal(input.read().steer, 0.4);
+  input.setAnalogSteer(3);
+  assert.equal(input.read().steer, 1);
+  input.setKey('ArrowLeft', true);
+  assert.equal(input.read().steer, -1);
+  input.reset();
+  assert.equal(input.read().steer, 0);
+});
+
+test('a touch race holds the throttle; pulling back still brakes', () => {
+  const input = make();
+  assert.equal(input.read().speedMul, 1);
+  input.autoThrottle = true;
+  const cruising = input.read().speedMul;
+  input.setKey('ArrowUp', true);
+  assert.equal(input.read().speedMul, cruising);
+  input.setKey('ArrowUp', false);
+  input.setKey('ArrowDown', true);
+  assert.ok(input.read().speedMul < 1);
+});

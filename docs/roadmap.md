@@ -39,7 +39,7 @@ Where the project is, what is known to be rough, and what comes next. Decisions 
 ## Next (small, well understood)
 
 1. **Open the PR** for the latest feature branch and merge it (`main` has the work up to the menu, racers, leagues and challenge links).
-2. **In-game publish and browse**: a PUBLISH button posting the share code to the API, a browse list, opening a race by id, a leaderboard panel after a race.
+2. **Save and share tracks with an account** ([039](decisions/039-open-site-accounts-for-saving.md)). Building stays free; SAVE and PUBLISH need you to be logged in, and open the login dialog (`openAuthDialog`) if you are not, then carry on. SAVE stores the share code under your account (`POST /my-tracks`; store: `listTracksByOwner`, `deleteTrack`; about 50 tracks each). MY TRACKS (in the builder's account menu) lists, reopens and deletes them. PUBLISH makes one public: short link, leaderboard, a browse list. A track built on the user's own song keeps the song's content hash and BPM, and whoever opens it is asked for that file, checked against the hash. The audio never leaves their device. Real song uploads stay under "Community song uploads" below.
 3. **AI that plays the game**: steer toward pints when the lane is cheap, fire the weapon at a rival ahead/behind, aim for portals on easy lines.
 4. **A hearing pass**: play John B Keane end to end with a keyboard and an ear; tune the moderation cut-off, the smoke, the warp sound and the zone sweeps.
 5. **Play and tune the five new songs**: pacing, tap density, which sections get loops and jumps; swap boost slices that don't sound right; add cue samples (like the pints) from the vocal samples in Yu Ming and Mumbro.
