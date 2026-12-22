@@ -44,3 +44,4 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [036](036-straight-orb-shots.md) | One orb, one straight shot on F; F + back is the rear weapon; three hits stall; R only retries from the results | Accepted |
 | [037](037-two-thumb-touch.md) | Touch: a floating left-thumb stick steers (analog) and brakes, the right thumb has the actions, the throttle is held for you | Accepted |
 | [038](038-open-site-accounts-for-saving.md) | The site is open to everyone (no basic auth); an account is only for saving and sharing tracks; separate LOG IN and SIGN UP forms | Accepted |
+| [039](039-mix-decides-the-drums.md) | `--fit-drums`: when a set and its bounce disagree about the kick and bass, the bounce's low end wins (John B Keane); private rooms race leagues and change track between races | Accepted |

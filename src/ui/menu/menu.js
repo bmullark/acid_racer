@@ -41,7 +41,7 @@ export class Menu {
     this.show(screen, props);
   }
 
-  show(screen, props) { this.root.replaceChildren(SCREENS[screen](this, props)); }
+  show(screen, props) { this.screen = screen; this.root.replaceChildren(SCREENS[screen](this, props)); }
 
   /** A course the menu can race for a library song id (loads its audio) or 'builder'. */
   async courseFor(id) {
@@ -86,6 +86,39 @@ export class Menu {
     this.show('character');
   }
 
+  /** Open a room that races a league over library ids: pick a racer next. */
+  async chooseOnlineLeague(ids, label) {
+    const course = await this.withLoading(label, () => this.courseFor(ids[0]));
+    if (!course) return;
+    this.pick = { course, league: null, online: 'create', leagueSongs: ids };
+    this.courseKey = JSON.stringify(this.courseSpec(course));
+    this.previewCourse(course);
+    this.show('character');
+  }
+
+  /** In a room, the host picks the next track (in the lobby or after the results): everyone goes to the lobby to load it. */
+  async changeRoomTrack(id, label) {
+    const course = await this.withLoading(label, () => this.courseFor(id));
+    if (!course || !this.online) return;
+    this.useRoomCourse(course);
+    this.online.setCourse(this.courseSpec(course));
+  }
+
+  /** In a room, the host starts a league over library ids. */
+  async changeRoomLeague(ids, label) {
+    const course = await this.withLoading(label, () => this.courseFor(ids[0]));
+    if (!course || !this.online) return;
+    this.useRoomCourse(course);
+    this.online.startLeague(ids);
+  }
+
+  useRoomCourse(course) {
+    this.pick.course = course;
+    this.courseKey = JSON.stringify(this.courseSpec(course));
+    this.previewCourse(course);
+    this.show('lobby');
+  }
+
   /** Joining by code: pick a racer first, the track arrives with the room. */
   startJoin(code) {
     this.pick = { course: null, league: null, online: 'join', roomCode: code };
@@ -115,7 +148,7 @@ export class Menu {
     session.on('closed', () => { if (this.online === session) { this.online = null; this.chat?.dispose(); this.chat = null; toast('DISCONNECTED FROM THE ROOM', 4000); if (this.app.mode !== 'build') this.open('main'); } });
     const name = getPlayerName() || 'RACER';
     if (this.pick.online === 'quick') session.quick({ name, character, songs: libraryEntries().map((e) => e.id) });
-    else if (this.pick.online === 'create') session.create({ name, character, course: this.courseSpec(this.pick.course) });
+    else if (this.pick.online === 'create') session.create({ name, character, course: this.courseSpec(this.pick.course), league: this.pick.leagueSongs });
     else session.join({ room: this.pick.roomCode, name, character });
   }
 
@@ -129,7 +162,8 @@ export class Menu {
     const spectator = !!me?.spectator;
     const underway = message.phase === 'countdown' || message.phase === 'racing';
     if (this.app.mode === 'race' && message.phase !== 'lobby') return;
-    if (message.phase === 'lobby' || message.phase === 'done' || (spectator && underway)) { if (this.app.mode !== 'menu') this.open('lobby'); else this.show('lobby'); }
+    const choosing = this.app.mode === 'menu' && this.screen === 'tracks' && message.you === message.hostId;     // the host is picking the next track: leave them there
+    if (!choosing && (message.phase === 'lobby' || message.phase === 'done' || (spectator && underway))) { if (this.app.mode !== 'menu') this.open('lobby'); else this.show('lobby'); }
     if (message.phase !== 'lobby' && !spectator) return;
     const key = JSON.stringify(message.course);
     const ready = () => { if (message.phase === 'lobby' && !spectator && me && !me.ready) this.online.setReady(true); };

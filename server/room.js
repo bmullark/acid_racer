@@ -5,6 +5,7 @@ import {
 } from '../src/net/protocol.js';
 import { CHARACTER_IDS } from '../src/sim/characters.js';
 import { SHOT_IDS } from '../src/sim/weapons.js';
+import { RoomLeague, cleanLeagueSongs } from './roomLeague.js';
 
 /**
  * One live race room. Pure logic: it never touches a socket. The transport (server/wsServer.mjs, later a
@@ -18,6 +19,9 @@ import { SHOT_IDS } from '../src/sim/weapons.js';
  *
  * A *public* room (the quick-match lobby) has no host's controls: it starts by itself once two racers are
  * ready, picks its own track from `pool`, goes back to the lobby on a fresh track after each race, and has no chat.
+ *
+ * A private room's host picks the track, or a league (server/roomLeague.js), in the lobby or after the results,
+ * so a group keeps racing in one room.
  */
 export class Room {
   /**
@@ -41,19 +45,22 @@ export class Room {
     this.firstFinishAt = 0;
     this.lastStart = null;              // the last 'start' message, replayed to spectators who join mid-race
     this.chatLog = [];                  // the last CHAT_HISTORY lines, for people who join later
+    this.league = null;                 // private rooms: the RoomLeague being raced, if any
   }
 
   get size() { return this.players.size; }
   /** The people actually racing (everyone but the spectators). */
   get racers() { return [...this.players.values()].filter((p) => !p.spectator); }
   get isEmpty() { return this.players.size === 0; }
+  /** Between races: where the host may change what is raced next. */
+  get between() { return this.phase === 'lobby' || this.phase === 'done'; }
 
   /** Broadcast to everyone (or everyone but `except`). */
   broadcast(message, except = null) { for (const id of this.players.keys()) if (id !== except) this.send(id, message); }
 
   roomMessage(forId) {
     return {
-      t: 'room', code: this.code, you: forId, hostId: this.hostId, course: this.course, phase: this.phase, public: this.isPublic, startsAt: this.autoStartAt,
+      t: 'room', code: this.code, you: forId, hostId: this.hostId, course: this.course, phase: this.phase, public: this.isPublic, startsAt: this.autoStartAt, league: this.league?.summary() ?? null,
       players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, character: p.character, ready: p.ready, finished: p.finished, ms: p.ms, spectator: !!p.spectator })),
     };
   }
@@ -90,11 +97,22 @@ export class Room {
     this.announce();
   }
 
+  /** Host picks a single track. After the results it takes everyone back to the lobby; it ends any league. */
   setCourse(id, course) {
-    if (this.isPublic || id !== this.hostId || this.phase !== 'lobby' || !validCourse(course)) return;
+    if (this.isPublic || id !== this.hostId || !this.between || !validCourse(course)) return;
+    this.league = null;
     this.course = course;
-    for (const p of this.players.values()) p.ready = false;          // everyone has to load the new track
-    this.announce();
+    this.reset();                                                    // everyone has to load the new track
+  }
+
+  /** Host starts a league over library ids: the first one is raced next. */
+  startLeague(id, songs) {
+    const clean = cleanLeagueSongs(songs);
+    if (this.isPublic || id !== this.hostId || !this.between || !clean) return false;
+    this.league = new RoomLeague(clean);
+    this.course = this.league.course;
+    this.reset();
+    return true;
   }
 
   /** Host starts the countdown. Needs two players, a course, and everyone ready. */
@@ -192,6 +210,7 @@ export class Room {
     const all = this.racers;
     const order = [...all.filter((p) => p.finished).sort((a, b) => a.ms - b.ms), ...all.filter((p) => !p.finished).sort((a, b) => (b.state?.s ?? 0) - (a.state?.s ?? 0))]
       .map((p) => ({ id: p.id, ms: p.ms }));
+    if (this.league) this.league.record(order, this.players);
     this.broadcast({ t: 'results', order });
     this.announce();
   }
@@ -226,9 +245,11 @@ export class Room {
     return from.length ? from[Math.floor(this.random() * from.length) % from.length] : this.course;
   }
 
-  /** Back to the lobby for another race (host only; a public room does it by itself). */
+  /** Back to the lobby for another race (host only; a public room does it by itself): the league's next track, or the same one again. */
   rematch(id) {
     if (this.isPublic || id !== this.hostId || this.phase !== 'done') return;
+    if (this.league?.done) this.league = null;
+    if (this.league) this.course = this.league.course;
     this.reset();
   }
 

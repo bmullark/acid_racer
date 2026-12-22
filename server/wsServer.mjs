@@ -53,6 +53,7 @@ export function attachRooms(server, { path = '/ws', now = () => Date.now() } = {
         rooms.set(created.code, created);
         roomOf.set(id, created);
         created.join(id, msg, msg.course);
+        if (msg.league !== undefined && !created.startLeague(id, msg.league)) fail(id, 'that league cannot be raced: the room races one track');
         break;
       }
       case 'quick': {
@@ -92,6 +93,7 @@ export function attachRooms(server, { path = '/ws', now = () => Date.now() } = {
       case 'fire': room.fire(id, msg.weapon, t); break;
       case 'finish': room.finish(id, msg.ms, t); break;
       case 'rematch': room.rematch(id); break;
+      case 'league': if (!room.startLeague(id, msg.songs)) fail(id, 'that league cannot be raced'); break;
       case 'chat': room.chat(id, msg.text, t); break;
       default: break;
     }

@@ -2,6 +2,12 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Leagues in rooms, change track between races, John B Keane follows its mp3  (branch `feat/room-leagues`)
+
+* **Private rooms race leagues**: LEAGUE and SPRINT LEAGUE when opening a room or from the host's CHANGE TRACK. Points per finishing position, the table in the lobby, NEXT RACE after the results ([online-racing.md](features/online-racing.md#leagues-in-a-room)).
+* **CHANGE TRACK** in a private room, in the lobby or after the results: the room moves on to another track without anyone leaving.
+* **John B Keane races to `moderation.mp3`'s arrangement**: the set's kick and bass came in 5 bars early and broke down 8 bars late compared with the mix, so the generated track's first break was in the wrong place. New `import-song --fit-drums` lets the mix's low end decide ([decision 039](decisions/039-mix-decides-the-drums.md)). The drink / moderation cues were checked against the mix and already lined up.
+
 ## An open site, LOG IN and SIGN UP  (branch `feat/open-site-accounts`)
 
 * **No site password**: anyone with the link can play ([decision 038](decisions/038-open-site-accounts-for-saving.md)). An account is for saving and sharing tracks, which comes next.
