@@ -28,7 +28,7 @@ test('two clients create and join a room, start a race, see each other, and fini
   const net = await setup();
   try {
     const a = await net.connect(), b = await net.connect();
-    a.send({ t: 'create', name: 'Brian', character: 'viper', course: { songId: 'mumbro-top' } });
+    a.send({ t: 'create', name: 'Robin', character: 'viper', course: { songId: 'mumbro-top' } });
     const roomMsg = await net.until(() => a.find('room')[0]);
     assert.match(roomMsg.code, /^[A-HJ-NP-Z2-9]{5}$/);
     assert.equal(roomMsg.hostId, roomMsg.you);
@@ -96,14 +96,14 @@ test('chat travels over the real socket to both players', async () => {
   const net = await setup();
   try {
     const a = await net.connect(), b = await net.connect();
-    a.send({ t: 'create', name: 'Brian', character: 'viper', course: { songId: 'mumbro-top' } });
+    a.send({ t: 'create', name: 'Robin', character: 'viper', course: { songId: 'mumbro-top' } });
     const code = (await net.until(() => a.find('room')[0])).code;
     b.send({ t: 'join', room: code, name: 'Sam', character: 'paddy' });
     await net.until(() => b.find('room')[0]);
     a.send({ t: 'chat', text: 'hello Sam' });
     const heard = await net.until(() => b.find('chat')[0]);
     assert.equal(heard.messages[0].text, 'hello Sam');
-    assert.equal(heard.messages[0].name, 'Brian');
+    assert.equal(heard.messages[0].name, 'Robin');
     await net.until(() => a.find('chat')[0]);
   } finally { net.close(); }
 });

@@ -16,7 +16,7 @@ const state = (s, x = 0) => ({ s, x, y: 1, vs: 20, vx: 0, vy: 0, pitch: 0, headi
 /** A room with a host and a guest, both ready. */
 function lobby() {
   const ctx = makeRoom();
-  ctx.room.join('host', { name: 'Brian', character: 'viper' }, course);
+  ctx.room.join('host', { name: 'Robin', character: 'viper' }, course);
   ctx.room.join('guest', { name: 'Sam', character: 'paddy' });
   ctx.room.setReady('host', true); ctx.room.setReady('guest', true);
   return ctx;
@@ -31,7 +31,7 @@ function racing(t0 = 1000) {
 
 test('the first player to join is the host and sets the track; players are listed to everyone', () => {
   const { room, sent } = makeRoom();
-  room.join('a', { name: 'Brian', character: 'viper' }, course);
+  room.join('a', { name: 'Robin', character: 'viper' }, course);
   room.join('b', { name: 'Sam', character: 'nobody' });
   assert.equal(room.hostId, 'a');
   assert.deepEqual(room.course, course);
@@ -43,7 +43,7 @@ test('the first player to join is the host and sets the track; players are liste
 
 test('names are cleaned, and a full room refuses more players', () => {
   const { room } = makeRoom();
-  room.join('a', { name: '<img src=x>Brian the very long named racer', character: 'viper' }, course);
+  room.join('a', { name: '<img src=x>Robin the very long named racer', character: 'viper' }, course);
   assert.ok(![...room.players.values()][0].name.includes('<'));
   assert.ok([...room.players.values()][0].name.length <= 18);
   for (let i = 1; i < MAX_PLAYERS; i++) assert.ok(room.join(`p${i}`, { name: 'x' }).ok);

@@ -8,7 +8,7 @@ import { POINTS } from '../src/race/league.js';
 function room() {
   const log = [];
   const r = new Room('ABCDE', { send: (id, message) => log.push({ to: id, ...message }) });
-  r.join('host', { name: 'Brian', character: 'viper' }, { songId: 'oro-mo-bhadin' });
+  r.join('host', { name: 'Robin', character: 'viper' }, { songId: 'oro-mo-bhadin' });
   r.join('guest', { name: 'Sam', character: 'paddy' });
   return { room: r, lastRoom: () => log.filter((m) => m.t === 'room' && m.to === 'guest').pop() };
 }
@@ -38,7 +38,7 @@ test('a private room races a league: points per race, the host moves on, the roo
   assert.deepEqual(lastRoom().league, { races: 2, round: 0, done: false, standings: [] });
 
   race(r, ['guest', 'host'], 1000);
-  assert.deepEqual(lastRoom().league.standings.map((s) => [s.name, s.points]), [['Sam', POINTS[0]], ['Brian', POINTS[1]]]);
+  assert.deepEqual(lastRoom().league.standings.map((s) => [s.name, s.points]), [['Sam', POINTS[0]], ['Robin', POINTS[1]]]);
 
   r.rematch('host');
   assert.equal(r.phase, 'lobby');
@@ -48,7 +48,7 @@ test('a private room races a league: points per race, the host moves on, the roo
   const league = lastRoom().league;
   assert.equal(league.done, true);
   assert.deepEqual(league.standings.map((s) => s.points), [POINTS[0] + POINTS[1], POINTS[0] + POINTS[1]]);
-  assert.equal(league.standings[0].name, 'Brian', 'a tie goes to the better latest finish');
+  assert.equal(league.standings[0].name, 'Robin', 'a tie goes to the better latest finish');
 
   r.rematch('host');
   assert.equal(r.league, null, 'after the last race a rematch is a plain race on the same track');

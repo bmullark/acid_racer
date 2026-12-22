@@ -76,5 +76,5 @@ test('room codes are read from the hash and made into links', () => {
   assert.equal(roomCodeFromHash('#join=abc'), null);
   assert.equal(roomLink({ origin: 'https://x.io', pathname: '/', search: '' }, 'K7M2Q'), 'https://x.io/#room=K7M2Q');
   assert.equal(roomLink({ origin: 'http://h', pathname: '/', search: '?server=ws://h:1/ws' }, 'AB2CD'), 'http://h/?server=ws%3A%2F%2Fh%3A1%2Fws#room=AB2CD');
-  assert.equal(cleanPlayerName('  <b>Brian</b>  '), 'bBrianb');
+  assert.equal(cleanPlayerName('  <b>Robin</b>  '), 'bRobinb');
 });

@@ -51,7 +51,7 @@ In a race the same card shows the race's song under the HUD (library songs only;
 
 ## Challenge links
 
-**COPY CHALLENGE LINK** (on the racer screen) and **CHALLENGE A FRIEND** (on the results card) copy a link like `https://host/#join=<code>`. The code carries the track (a library song by id, or a builder track as a share code), who is challenging, their racer and, from the results card, their time. A friend who opens it lands on the menu with a banner ("BRIAN CHALLENGES YOU: beat 2:30.00"), accepts, picks a racer, and the results card says whether they beat the time. Old `#race=` links open as challenges too.
+**COPY CHALLENGE LINK** (on the racer screen) and **CHALLENGE A FRIEND** (on the results card) copy a link like `https://host/#join=<code>`. The code carries the track (a library song by id, or a builder track as a share code), who is challenging, their racer and, from the results card, their time. A friend who opens it lands on the menu with a banner ("ROBIN CHALLENGES YOU: beat 2:30.00"), accepts, picks a racer, and the results card says whether they beat the time. Old `#race=` links open as challenges too.
 
 **A challenge link is asynchronous**: the friend races the same track on their own and tries to beat your time. To race each other at the same moment use **RACE -> PRIVATE LOBBY**: see [Online head-to-head](online-racing.md).
 

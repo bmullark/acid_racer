@@ -61,11 +61,11 @@ test('browse sorts by newest or most played and never leaks the code', async () 
 test('the leaderboard keeps each name\'s best time, fastest first, and refuses silly times', async () => {
   const call = setup();
   const { id } = await (await call('/races', post({ code: encodeRace(race()) }))).json();
-  for (const [name, timeMs] of [['BRIAN', 61000], ['BRIAN', 58000], ['NEON', 59500]]) assert.equal((await call(`/races/${id}/runs`, post({ name, timeMs }))).status, 201);
+  for (const [name, timeMs] of [['ROBIN', 61000], ['ROBIN', 58000], ['NEON', 59500]]) assert.equal((await call(`/races/${id}/runs`, post({ name, timeMs }))).status, 201);
   assert.equal((await call(`/races/${id}/runs`, post({ name: 'CHEAT', timeMs: 5 }))).status, 400);
   assert.equal((await call(`/races/${id}/runs`, post({ name: 'CHEAT', timeMs: 'fast' }))).status, 400);
   const rows = await (await call(`/races/${id}/leaderboard`)).json();
-  assert.deepEqual(rows.map((r) => [r.name, r.timeMs, r.verified]), [['BRIAN', 58000, false], ['NEON', 59500, false]]);
+  assert.deepEqual(rows.map((r) => [r.name, r.timeMs, r.verified]), [['ROBIN', 58000, false], ['NEON', 59500, false]]);
 });
 
 test('unknown routes and methods are refused cleanly', async () => {
