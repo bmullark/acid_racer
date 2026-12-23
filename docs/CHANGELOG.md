@@ -2,6 +2,10 @@
 
 What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
 
+## Deploy fix
+
+* `better-sqlite3` pinned to 11.10.0, which has ready-made Node 20 builds (the server's Node; 12.x needs Node 22) ([deployment](deployment.md#release)).
+
 ## Race intro, songs in step with the race, combo tricks, a cleaner mix  (branch `feat/room-leagues`)
 
 * **Aerial intro**: a new race opens with a quick look at the whole circuit from above, then swoops down to the grid for the countdown. Any key or tap skips it; not on a retry or online ([racing](features/racing.md#flow)).
