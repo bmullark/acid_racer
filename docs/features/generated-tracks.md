@@ -1,6 +1,6 @@
 # Generating a track from a song
 
-For a song with no hand-built layout, the importer builds the track from the song's own arrangement (`tools/lib/generateFromEvents.mjs`). John B Keane keeps its hand-built layout; the others (Oro Mo Bhadin, Yu Ming Lush, Well Below Remix, Mumbro Top, Drowsie Maggie) are generated.
+For a song with no hand-built layout, the importer builds the track from the song's own arrangement (`tools/lib/generateFromEvents.mjs`). Every shipped track is generated (John B Keane's hand-built layout was retired with the move to race pace).
 
 ## How it reads the song
 
@@ -13,29 +13,31 @@ For a song with no hand-built layout, the importer builds the track from the son
 
 | Song | Track |
 |---|---|
-| Intro / outro | Calm pieces in an **echo** zone |
+| Intro | Calm pieces in an **echo** zone |
+| Outro | Not raced: the **finish line** is where it starts, so the last peak is the finish and the outro plays over the results. Stored as `finishBeat` in `song.json`. (If no outro is found, or it seems to start before 60% of the song, the whole song is raced.) |
 | Build | **Hype** (riser) zone with straights, a booster and a pair of 45s leading into the drop |
 | Bass comes in | A **sharp** 90 |
 | Drop | A **jump** that lands on the downbeat (when the previous one was far enough back) or a **booster** on it |
-| Inside a drop | The loudest instrument of each bar chooses the shape: **bass** -> long banked sweeps and wall rides; **hats/snare** -> zig-zag corner pairs; **percussion** -> gauntlets, steeps, hills and the odd loop |
-| Breakdown, arpeggio | **Wormhole** zone: sharp corners and 45s, turn after turn |
+| Inside a drop | The loudest instrument of each bar chooses the shape: **bass** -> long banked sweeps, wall rides and sharp S-bends; **hats/snare** -> zig-zag corner pairs, **hairpins** (two sharps the same way: a 180) and **switchbacks** (a hairpin there and back); **percussion** -> gauntlets, square sharp corners round a booster, hairpins, steeps, hills and the odd inversion: a loop, then a corkscrew, then a turning corkscrew, and round again (a loop when a corkscrew will not fit) |
+| Breakdown, arpeggio | **Wormhole** zone: sharp corners, hairpins and 45s, turn after turn |
 | Breakdown, airy | **Echo** zone: big floaty **leaps**, so the pads hang in the air with you |
 | Breakdown, other | **Tunnel** zone: open straights with **orb trails**, room to overtake and collect |
 | Arpeggio inside a drop | Chains of **sharp corners** |
 | End of the last loud stretch | A 40-beat **wormhole**, then a **jump finish** |
 
-All pieces are whole beats and start on bar lines the instruments hit. A heading budget keeps the circuit from spiralling, and the generator tries up to 60 seeds, keeping the first whose road never comes within 55 units of itself (the same test `test/layouts.test.mjs` runs).
+All pieces are whole beats and start on bar lines the instruments hit. Launches (leaps and jumps) get at least 16 beats (160 units) of road between them: a fast, boosting ship flies ~190 units off a leap, and used to land in the next launch's gap and respawn before it forever. A heading budget keeps the circuit from spiralling, and the generator tries up to 60 seeds, keeping the first whose road never comes within 55 units of itself (the same test `test/layouts.test.mjs` runs).
 
 ## The catalogue
 
-| Song | BPM (measured) | Beats | Pieces | Notes |
-|---|---|---|---|---|
-| John B Keane | 130 | 724 | 163 | Hand-built; drink pints and the "in moderation" cue |
-| Oro Mo Bhadin | 132.02 | 839 | 201 | Full kit, bass, hats, melody; reversed vocal chop as the boost |
-| Yu Ming Lush | 131.96 | 848 | 193 | Bodhran percussion; long quiet intro; no hats |
-| Well Below Remix | 130.01 | 424 | 100 | Hats, snare, rim, lush synth; vocal swell as the boost |
-| Mumbro Top | 132.00 | 448 | 101 | Sparse kick, busy hats, bodhran; banshee wail as the boost |
-| Drowsie Maggie | 132.00 | 866 | 201 | **Unfinished**; uses the 6 Nov bounce while the .als is from 11 Nov |
+| Song | BPM (measured) | Beats | Finish (outro starts) | Pieces | Notes |
+|---|---|---|---|---|---|
+| John B Keane | 129.99 | 724 | 689 | 233 | Drink pints and the "in moderation" cue; `--fit-drums` |
+| Oro Mo Bhadin | 131.99 | 820 | 813 | 297 | Full kit, bass, hats, melody; reversed vocal chop as the boost |
+| Yu Ming Lush | 131.94 | 822 | 821 | 290 | Bodhran percussion; long quiet intro; no hats |
+| Well Below Remix | 130.03 | 528 | 511 | 192 | Mix: `ride_among_bushes.mp3`. Hats, snare, rim, lush synth; vocal swell as the boost |
+| Mumbro Top | 131.99 | 480 | 462 | 173 | Sparse kick, busy hats, bodhran; banshee wail as the boost |
+| Drowsie Maggie | 132.00 | 866 | 857 | 306 | **Unfinished**; uses the 6 Nov bounce while the .als is from 11 Nov |
+| Double Dropping Yokes (rework) | 130.03 | 596 | 595 | 212 | No Ableton set: borrows John B Keane's events |
 
 Re-run `sh tools/import-catalogue.sh` after changing a project or re-bouncing. After changing the generator, `npm run regenerate-layouts` (or `-- <song-id>`) rebuilds every track from the stored `events.json` without the Ableton projects; a song with a hand-built layout takes that file's.
 

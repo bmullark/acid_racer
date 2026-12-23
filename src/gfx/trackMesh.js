@@ -25,7 +25,8 @@ export function buildPieceGeometry(track, pi) {
       const x = -hwL + ((hwL + hwR) * j) / J;
       const ax = Math.abs(x);
       const pa = x < 0 ? track.pipeL[i] : track.pipeR[i];
-      pos.push(cx + rx * x, track.heightAt(i, x), cz + rz * x);
+      const lx = x * track.rollC[i];                             // a corkscrew rolls the road's sideways axis up off the level
+      pos.push(cx + rx * lx, track.heightAt(i, x), cz + rz * lx);
       let c = stripe ? C.roadB : C.roadA;
       if (pa > 0 && ax > PIPE_FLAT) c = mix(c, C.pipe, clamp((ax - PIPE_FLAT) / 17, 0, 1) * 0.75 * pa);
       if (ax < (hwL + hwR) / J * 0.5 && Math.floor((i * STEP) / 4) & 1) c = mix(c, C.center, 0.85);
@@ -58,8 +59,9 @@ export function buildPieceGeometry(track, pi) {
       const zid = track.zone[Math.min(i, Math.max(a, b - 1))];
       const rc = zid > 0 ? mix(C.rail, ZONES[ZONE_IDS[zid]].color, 0.6) : C.rail;
       const lift = 1.5, ahead = lift * track.nF[i];             // rails stand along the road normal (upside down in a loop)
-      pos.push(cx + rx * x, y, cz + rz * x,
-        cx + rx * (x - side * 0.3) - Math.sin(yaw) * ahead, y + lift * track.nY[i], cz + rz * (x - side * 0.3) - Math.cos(yaw) * ahead);
+      const c = track.rollC[i], aside = (x - side * 0.3) * c - lift * track.rollS[i];
+      pos.push(cx + rx * x * c, y, cz + rz * x * c,
+        cx + rx * aside - Math.sin(yaw) * ahead, y + lift * track.nY[i] - side * 0.3 * track.rollS[i], cz + rz * aside - Math.cos(yaw) * ahead);
       const k = (Math.floor((i * STEP) / 10) & 1) ? 1 : 0.7;
       col.push(rc[0] * 0.5, rc[1] * 0.5, rc[2] * 0.5, rc[0] * k, rc[1] * k, rc[2] * k);
     }

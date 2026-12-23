@@ -18,7 +18,8 @@ imp --als "$T/oro_mo_bhadin Project/oro_mo_bhadin.als" --audio "$T/oro_mo_bhadin
 imp --als "$T/Yu Ming Lush Project/Yu Ming Lush.als" --audio "$T/Mingin.mp3" --set-bounce "$T/Yu Ming Lush.mp3" --theme ice --id yu-ming-lush --name "Yu Ming Lush" \
   --boost-sample "$T/lush_wavetable.wav" --boost-start 0.4 --boost-len 1.6
 
-imp --als "$T/well below remix Project/well below remix.als" --audio "$T/well below remix.mp3" --theme toxic --id well-below-remix --name "Well Below Remix" \
+# Well Below: ride_among_bushes.mp3 is the bounce of the set's arrangement ("well below remix.mp3" is an older one)
+imp --als "$T/well below remix Project/well below remix.als" --audio "$T/ride_among_bushes.mp3" --theme toxic --id well-below-remix --name "Well Below Remix" \
   --boost-sample "$T/well_below the valley vocals.wav" --boost-start auto --boost-len 1.8
 
 imp --als "$T/mumbro Project/mumbro_top.als" --audio "$T/mumbro_top_2.mp3" --theme mono --id mumbro-top --name "Mumbro Top" \

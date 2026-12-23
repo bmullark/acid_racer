@@ -5,7 +5,7 @@
  *   npm run regenerate-layouts            all songs
  *   npm run regenerate-layouts -- well-below-remix   just these
  *
- * Reads public/songs/<id>/events.json and rewrites the `layout` of song.json (cues, tempo and everything else stay).
+ * Reads public/songs/<id>/events.json and rewrites the `layout` and `finishBeat` of song.json (cues, tempo and everything else stay).
  * Songs with a hand-built tools/layouts/<id>.mjs take that file's layout instead of a generated one.
  * Use it after changing tools/lib/generateFromEvents.mjs or sections.mjs.
  */
@@ -14,6 +14,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateFromEvents, closestApproach } from './lib/generateFromEvents.mjs';
 import { handLayout } from './lib/handLayout.mjs';
+import { Track } from '../src/sim/track.js';
+import { unitsToBeats } from '../src/sim/tempo.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SONGS = path.join(ROOT, 'public', 'songs');
@@ -26,7 +28,8 @@ for (const id of ids) {
   const events = JSON.parse(fs.readFileSync(path.join(SONGS, id, song.events || 'events.json'), 'utf8'));
   const layout = (await handLayout(ROOT, id, song.beats)) ?? generateFromEvents({ events, totalBeats: song.beats });
   song.layout = layout;
+  song.finishBeat = +unitsToBeats(new Track(layout).length).toFixed(2);          // where the race ends in the song: the builder fills to here
   fs.writeFileSync(file, JSON.stringify(song, null, 1));
   const count = (t) => layout.filter((p) => p.type === t).length;
-  console.log(`${id}: ${layout.length} pieces, closest approach ${closestApproach(layout).toFixed(0)}, sharp ${count('sharpL') + count('sharpR')}, leaps ${count('leap')}, jumps ${count('jump')}, worm ${layout.filter((p) => p.zone === 'worm').length}`);
+  console.log(`${id}: ${layout.length} pieces, finish at beat ${song.finishBeat.toFixed(0)} of ${song.beats.toFixed(0)}, closest approach ${closestApproach(layout).toFixed(0)}, sharp ${count('sharpL') + count('sharpR')}, leaps ${count('leap')}, jumps ${count('jump')}, worm ${layout.filter((p) => p.zone === 'worm').length}`);
 }

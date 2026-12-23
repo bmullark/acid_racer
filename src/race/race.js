@@ -1,5 +1,4 @@
 import { $, setHidden } from '../util/dom.js';
-import { V0 } from '../sim/constants.js';
 import { collideShips } from '../sim/collisions.js';
 import { seededRandom } from '../util/math.js';
 import { PlayerInput } from './playerInput.js';
@@ -18,16 +17,19 @@ import { RhythmSpawner } from '../sim/rhythm.js';
 import { RhythmTracker } from './rhythmTracker.js';
 import { OnlineRace } from './onlineRace.js';
 import { HazardMeshes } from '../gfx/hazardMeshes.js';
+import { Flyover } from './flyover.js';
+import { songPull } from '../sim/tempo.js';
+import { beginStart, updateStart } from './raceStart.js';
 
 const SIM_STEP = 1 / 60;          // fixed sim step; scaled by tempo so tracks play the same at any BPM
-const COUNTDOWN_BEATS = 4;        // 3 - 2 - 1 - GO, one number per beat; the music starts on GO
 const RESULTS_DELAY = 1.6;        // seconds after crossing the line
+const OUTRO_SLACK = 8;            // beats: finish further than this before the song's outro (or after it went round) and the music skips to the outro
 
 /**
- * One race: countdown on the beat, a fixed-step simulation of the player and
+ * One race: an aerial intro and a countdown on the beat (raceStart.js), a fixed-step simulation of the player and
  * three AI rivals, and the glue that feeds the result to sound, camera, HUD.
  *
- * state: 'countdown' -> 'racing' -> 'finished'
+ * state: 'intro' -> 'countdown' -> 'racing' -> 'finished'
  * It runs a `setup` = { course, character, league?, from? }: the Course (race/course.js) to race and the
  * character the player drives. `app` is the shared context ({ world, audio }) - see app/context.js.
  */
@@ -40,6 +42,7 @@ export class Race {
     this.onResults = null;            // set by app/raceFlow.js: called with the finishing order when the results show
     this.hud = new Hud();
     this.camera = new CameraRig(this.world);
+    this.flyover = new Flyover(this.world);
     this.effects = new RaceEffects(this.world);
     this.moderation = new ModerationCues();
     this.hazardMeshes = new HazardMeshes(this.world.scene);
@@ -50,7 +53,7 @@ export class Race {
     $('spec-exit').onclick = () => onExit();
     this.input = new PlayerInput({
       onExit,
-      onRestart: () => { if (this.canRetry) this.start(); },
+      onRestart: () => { if (this.canRetry) this.restart(); },
       isAirborne: () => !!this.player && !this.player.grounded,
     });
   }
@@ -65,8 +68,11 @@ export class Race {
   get tempoScale() { return this.audio.bpm / 120; }
 
   // ------------------------------------------------------------------ lifecycle
-  /** Start (or restart) a race. With no argument it reruns the last setup. */
-  start(setup = this.setup) {
+  /** A retry of the same race: straight to the countdown, you have just seen the circuit. */
+  restart() { this.start(this.setup, { intro: false }); }
+
+  /** Start a race. With no argument it reruns the last setup (with the intro). */
+  start(setup = this.setup, { intro = true } = {}) {
     this.setup = setup;
     const { course } = setup;
     this.online?.dispose();
@@ -94,13 +100,11 @@ export class Race {
     this.moderation.reset(audio.song);
     this.pints = { count: 0, active: false, total: this.track.pickups.filter((q) => q.kind === 'pint').length };
 
-    this.state = 'countdown';
-    this.countdownStart = audio.ctx.currentTime;
-    this.countdownBeat = -1;
     this.time = 0;
     this.finishedAt = null;
     this.results = null;
     this.accumulator = 0;
+    beginStart(this, { intro });
   }
 
   spawnShips() {
@@ -122,6 +126,7 @@ export class Race {
   }
 
   stop() {
+    this.flyover.stop();
     this.hud.setCockpitOpacity(0);
     this.online?.dispose();
     this.camera.reset();
@@ -135,7 +140,7 @@ export class Race {
   // ------------------------------------------------------------------ frame
   update(dt) {
     dt = Math.min(dt, 0.05);
-    if (this.state === 'countdown') this.updateCountdown();
+    updateStart(this);
     if (this.state === 'racing' || this.state === 'finished') this.advanceSim(dt);
     else this.idleOnGrid();
 
@@ -148,7 +153,7 @@ export class Race {
     this.updateCamera(dt);
     this.world.warpLevel = this.player.warpLevel;
     this.world.songBeat = this.audio.playing ? this.audio.songBeat() : -99;
-    this.audio.update(dt, this.state === 'countdown' ? null : buildAudioState(this.player, this.rivals, this.track, this.state === 'finished'));
+    this.audio.update(dt, this.state === 'countdown' || this.state === 'intro' ? null : buildAudioState(this.player, this.rivals, this.track, this.state === 'finished'));
     const hudPlayer = this.spectating ? this.online.watched ?? this.player : this.player;
     this.hud.update({
       player: hudPlayer, ships: this.spectating ? this.ships.slice(1) : this.ships, ranking: this.ranking(), track: this.track, time: this.time,
@@ -160,53 +165,13 @@ export class Race {
   }
 
   updateCamera(dt) {
-    this.camera.update(dt, this.player, this.track, this.state !== 'countdown');
+    this.camera.update(dt, this.player, this.track, this.state === 'racing' || this.state === 'finished');
+    if (this.flyover.active) this.flyover.update(dt);
     if (this.spectating) { this.hud.setCockpitOpacity(0); return; }
     const hidden = this.camera.cockpit >= 0.8;                    // you are the ship in cockpit view
     this.player.mesh.group.visible = !hidden;
     this.player.mesh.shadow.visible = !hidden;
     this.hud.setCockpitOpacity(Math.min(1, Math.max(0, (this.camera.cockpit - 0.5) * 2)));
-  }
-
-  /** Online: 3-2-1 counts down to the server's shared start instant, so everyone leaves together. */
-  updateOnlineCountdown() {
-    const { audio, hud } = this;
-    const beats = this.online.msToGo() / (audio.beatDur * 1000);
-    const n = Math.ceil(beats);
-    if (n !== this.countdownBeat) {
-      this.countdownBeat = n;
-      if (n >= 1 && n <= 3) { audio.sfx.blip(660, 0.15, 0.3); hud.setCountdown(String(n)); }
-      else if (n > 3) hud.setCountdown('GET READY');
-    }
-    if (beats <= 0) this.beginRacing();
-  }
-
-  /** The lights go green: the song starts and everyone is released. */
-  beginRacing() {
-    const { audio, hud } = this;
-    this.state = 'racing';
-    audio.sfx.blip(1320, 0.4, 0.35);
-    const late = this.online?.secondsSinceGo() ?? 0;              // a spectator may arrive part-way through the race
-    audio.play((audio.song ? audio.song.offset : 0) + late, { loop: true });
-    this.time = late;
-    this.ships.forEach((s) => { if (!s.remote) s.vs = V0 * 0.55; });
-    if (late < 1) hud.flash('GO!', 0.8);
-    hud.hideCountdown();
-  }
-
-  /** 3-2-1 on the beat; the song kicks in exactly on GO. */
-  updateCountdown() {
-    if (this.online) { this.updateOnlineCountdown(); return; }
-    const { audio, hud } = this;
-    const beatDur = audio.beatDur;
-    const elapsed = audio.ctx.currentTime - this.countdownStart;
-    const beat = Math.floor(elapsed / beatDur);
-    if (beat !== this.countdownBeat) {
-      this.countdownBeat = beat;
-      if (beat < 3) { audio.sfx.blip(660, 0.15, 0.3); hud.setCountdown(String(3 - beat)); }
-      else if (beat === 3) { audio.sfx.blip(1320, 0.4, 0.35); hud.setCountdown('GO'); }
-    }
-    if (elapsed >= beatDur * COUNTDOWN_BEATS - 0.02) this.beginRacing();
   }
 
   /** Ships sit on the grid with a gentle idle. */
@@ -235,6 +200,7 @@ export class Race {
     for (const driver of this.rivals) if (driver.control) driver.ship.step(dt, driver.control(track, player.s, dt, this.time), track);
     const finished = this.state === 'finished';
     const input = finished ? { steer: 0, speedMul: 0.3, trick: false } : this.input.read();
+    if (!finished && this.audio.playing) input.speedMul *= songPull(player.s, this.audio.songBeat());     // keeps the track in step with the song
     if (input.fire) fireWeapon(this);
     if (input.bolt) fireBolt(this);
     player.step(dt, input, track);
@@ -278,8 +244,16 @@ export class Race {
     this.state = 'finished';
     this.finishedAt = this.time;
     this.audio.sfx.finishFanfare();
-    this.audio.playOut();                              // the song carries on to its end while the results are up
+    this.playOutro();
     this.hud.flash('FINISH!', 3);
+  }
+
+  /** The outro goes with the finish line: an early finisher (or one whose song went round) is crossfaded to it, then the song plays out under the results. */
+  playOutro() {
+    const { audio } = this, song = audio.song, finish = song?.finishBeat;
+    const outroBeats = finish ? (song.duration - song.offset) / audio.beatDur - finish : 0;      // a song raced to its end has none to skip to
+    if (outroBeats >= OUTRO_SLACK && audio.playing && audio.songBeat() < finish - OUTRO_SLACK) audio.skipTo(finish);
+    audio.playOut();
   }
 
   ranking() {

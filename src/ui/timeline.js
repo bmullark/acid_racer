@@ -1,12 +1,13 @@
 import { PIECES } from '../sim/pieces.js';
 import { ZONES } from '../sim/zones.js';
 import { unitsToSeconds } from '../sim/tempo.js';
+import { finishTime } from './layoutTools.js';
 
 /** Colours for the canvas (the DOM side uses CSS tokens in styles/tokens.css). */
 const COLOR = {
   background: '#0a0418', beatBar16: 'rgba(182,255,0,0.45)', beatBar4: 'rgba(182,255,0,0.18)', beat: 'rgba(182,255,0,0.06)',
   barLabel: '#7f9a2a', waveform: '#5b2ad0', drop: '#ff2bd6', drink: '#ffd23a', drinkHead: '#f6ecd2', moderation: '#00f0ff',
-  playhead: '#fff', empty: '#6a5a90', over: '#ff3b3b', glyph: '#000', outline: '#fff',
+  playhead: '#fff', empty: '#6a5a90', over: '#ff3b3b', glyph: '#000', outline: '#fff', finish: '#ffffff',
 };
 const PIECE_BAND_HEIGHT = 44;         // bottom strip that holds the pieces
 
@@ -109,8 +110,13 @@ export class Timeline {
     }
   }
 
-  /** Detected drops, plus the song's pint (drink) and "in moderation" cues. */
+  /** Detected drops, the finish (where a library song's outro starts), plus the song's pint (drink) and "in moderation" cues. */
   drawMarkers(g, song, w, waveHeight) {
+    if (song.finishBeat) {
+      const x = (finishTime(song, this.view().bpm) / song.duration) * w;
+      g.fillStyle = COLOR.finish; g.fillRect(x, 0, 2, waveHeight);
+      g.font = '9px monospace'; g.fillText('FINISH · OUTRO', x - 82, 12);
+    }
     for (const t of song.drops) {
       const x = (t / song.duration) * w;
       g.fillStyle = COLOR.drop; g.fillRect(x, 0, 2, waveHeight);

@@ -70,6 +70,7 @@ Unknown piece types are dropped when a `Track` is built. Songs themselves are ne
 | `layout` | Applied to the project the **first** time the song is chosen; your later edits are kept |
 | `radio` | Optional. Seconds where the menu radio may tune in: a bar-aligned lead-in about 3 s before each drop found in the waveform. Without it the radio picks a random point in the first 70% |
 | `eventsFrom` | Present when the song had no Ableton set: the library song whose events it borrowed |
+| `finishBeat` | Song beat where the race ends: where the outro starts (the generated track ends here). The builder's FILL / TRIM TO SONG aim at it, and a racer who finishes well before it has the music crossfaded to it. Written by the importer and `regenerate-layouts` |
 | `setStartBeat` | Present when the mix is a release edit: the beat of the Ableton set where it starts. Events, cues and layout are already relative to the mix |
 
 Cue `beat` is the clip's start position in the Ableton arrangement (beats from the start of the bounce). It is relative to the song, not the track; `beatToTrackS(beat)` maps it onto the track.

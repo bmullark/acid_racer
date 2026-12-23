@@ -30,9 +30,10 @@ export class CameraRig {
     const S = track.sample(player.s);
     const yaw = S.yaw + player.slip * 0.45;                  // the camera swings a little with the nose
     const flat = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    // in a loop the camera rides the road's own frame: along the tangent, "up" = the road normal
-    const normal = new THREE.Vector3(flat.x * S.nF, S.nY, flat.z * S.nF);
-    const forward = S.loop ? flat.clone().multiplyScalar(S.nY).setY(-S.nF) : flat;
+    // in a loop the camera rides the road's own frame: along the tangent, "up" = the road normal (rolled sideways in a corkscrew)
+    const nR = -S.rollS;
+    const normal = new THREE.Vector3(flat.x * S.nF + Math.cos(yaw) * nR, S.nY, flat.z * S.nF - Math.sin(yaw) * nR);
+    const forward = S.loop && !S.roll ? flat.clone().multiplyScalar(S.nY).setY(-S.nF) : flat;
     const p = track.worldPos(player.s, player.x * 0.7, player.y);
     const base = new THREE.Vector3(p.x, p.y, p.z);
     const speed01 = clamp(player.vs / (V0 * 1.6), 0, 1);
@@ -60,7 +61,7 @@ export class CameraRig {
     look.addScaledVector(normal, 1 + clamp(player.vy * 0.25, -3, 3) * 0.3);
     cam.up.lerp(normal, 1 - Math.exp(-dt * 10)).normalize();
     cam.lookAt(look);
-    cam.rotateZ(-player.roll * 0.35 + -player.vx * 0.004 + player.spin * blend);        // spin is the craft's roll about the same forward axis (gfx/shipMesh.js)
+    cam.rotateZ(-(S.roll ? 0 : player.roll) * 0.35 + -player.vx * 0.004 + player.spin * blend);        // spin is the craft's roll about the same forward axis (gfx/shipMesh.js)
     cam.fov = 66 + 16 * speed01 + 14 * player.boostEnv + 22 * blend + 26 * player.warpLevel;
     cam.updateProjectionMatrix();
   }

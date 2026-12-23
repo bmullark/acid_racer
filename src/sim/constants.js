@@ -13,10 +13,11 @@ export const BEAT_UNITS = 10;     // track units covered per beat at cruise spee
 /**
  * How much faster than cruise a racer really goes: throttle held and boosting often. A song's beats are laid
  * along the track at this pace, so a race lasts about as long as its song (at cruise it was over in half the song).
- * A simulated racer holding throttle and picking up an orb every beat or two averages 1.5-1.6 with crashes; play
- * testing finished nearer 2. See docs/decisions/034-race-pace.md.
+ * Was 1.75, but races ran later and later behind the song and outlasted it. The AI pack averages 1.4-1.7 (about
+ * 1.5) on the shipped tracks; the song pull (SONG_PULL_*, below) catches up anyone who falls behind.
+ * See docs/decisions/034-race-pace.md and 042-song-sync.md.
  */
-export const RACE_PACE = 1.75;
+export const RACE_PACE = 1.55;
 export const UNITS_PER_BEAT = BEAT_UNITS * RACE_PACE;   // track units per beat of the song
 export const RUNOFF_LEN = 60;     // flat run-off after the finish line
 
@@ -42,6 +43,8 @@ export const BANK_GAIN = 12.5;        // radians of bank per (radian / unit) of 
 export const SWEEP_BANK_GAIN = 30;    // long sweeps bank much harder
 export const BANK_MAX = 0.45;         // steepest bank (radians)
 export const LOOP_DRIFT = 26;         // sideways shift across one loop, so the exit clears the entry
+export const CORK_RADIUS = 11;        // a corkscrew is a helix this far round a straight axis: you roll right over without the road meeting itself
+export const TURN_CORK_DRIFT = 60;    // a turning corkscrew drifts toward its turn this far, so its exit tucks in beside the entry instead of crossing it
 export const LOOP_MIN_SPEED = 0.97;   // fraction of V0 the loop holds you at (nobody falls off a loop)
 
 // ---- jump pieces: units from the piece start. The ordinary jump is `JUMP`; the leap is longer, higher and floatier.
@@ -52,6 +55,14 @@ export const LEAP_JUMP = { rampEnd: 32, gapEnd: 88, up: 0.9, gap: -0.03, land: -
 /** Where on the track the player nominally is at a given song beat (racing at RACE_PACE). */
 export const PLAYER_START_S = 2;
 export const beatToTrackS = (beat) => PLAYER_START_S + beat * UNITS_PER_BEAT;
+/**
+ * The song pull: a racer who falls behind where the song says they should be (beatToTrackS) gets a little extra
+ * speed until they catch up, so a crash or a slow start doesn't leave the track out of step with the music for
+ * the rest of the race. Nothing when on time or ahead: a fast racer is never held back.
+ */
+export const SONG_PULL_SLACK = 1;     // beats behind before it starts
+export const SONG_PULL_FULL = 6;      // beats behind (past the slack) for the full pull
+export const SONG_PULL_MAX = 0.2;     // the full pull: +20% speed
 
 // ---- portals (the "mask": a short invincible speed burst)
 export const WARP_SECONDS = 2.5;      // how long a portal's warp lasts
@@ -75,4 +86,5 @@ export const BOLT_STALL_HITS = 3;     // the hit that stalls a racer (their coun
 export const BOLT_STALL_KEEP = 0.2;   // a stall keeps this much of the racer's speed ...
 export const BOLT_STALL_SLOW = 0.15;  // ... and holds them near a standstill ...
 export const BOLT_STALL_SECONDS = 1.4;    // ... for this long
+export const TRICK_HOLD_PER_SPIN = 0.6;   // sim-seconds of full boost held, for each spin past the first in one air, before it decays
 export const MAX_BOOST = 1.3;         // a character who is good at an orb can push boost past full

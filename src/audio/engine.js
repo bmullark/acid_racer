@@ -49,13 +49,13 @@ export class AudioEngine {
     return this.song;
   }
 
-  /** `known` ({bpm, offset, cues, id}) overrides detection for songs whose tempo is certain. */
+  /** `known` ({bpm, offset, cues, id, finishBeat}) overrides detection for songs whose tempo is certain; finishBeat is where a library song's race ends (its outro starts). */
   setSong(buffer, name, known = null) {
     this.stop();
     const analysis = analyze(buffer);
     if (known) { analysis.bpm = known.bpm; analysis.offset = known.offset ?? 0; }
     this.samples = {};
-    this.song = { name, buffer, ...analysis, detectedBpm: analysis.bpm, cues: known?.cues || [], id: known?.id || null };
+    this.song = { name, buffer, ...analysis, detectedBpm: analysis.bpm, cues: known?.cues || [], id: known?.id || null, finishBeat: known?.finishBeat ?? null };
     this.listeners.forEach((fn) => fn(this.song));
   }
 
@@ -144,6 +144,31 @@ export class AudioEngine {
   /** Let a looping song play on to its end and stop there, instead of going round again. */
   playOut() {
     if (this.src) this.src.loop = false;
+  }
+
+  /**
+   * Crossfade a playing song forward (or round) to the bar of `beat`, at the same place inside the bar, so the
+   * groove carries straight on; then it plays out to its end. The race uses it to put the outro on the finish line.
+   */
+  skipTo(beat) {
+    if (!this.song || !this.playing) return;
+    const { ctx, graph } = this, now = ctx.currentTime, fade = this.beatDur;
+    const inBar = ((this.songBeat() % 4) + 4) % 4;
+    const at = this.song.offset + (Math.floor(beat / 4) * 4 + inBar) * this.beatDur;
+    const old = this.src, out = ctx.createGain();
+    old.onended = null;
+    old.disconnect(); old.connect(out); out.connect(graph.musicGain);
+    out.gain.setValueAtTime(1, now); out.gain.linearRampToValueAtTime(0, now + fade);
+    old.stop(now + fade + 0.05);
+    const src = ctx.createBufferSource(), fadeIn = ctx.createGain();
+    src.buffer = this.song.buffer;
+    src.connect(fadeIn); fadeIn.connect(graph.musicGain);
+    fadeIn.gain.setValueAtTime(0, now); fadeIn.gain.linearRampToValueAtTime(1, now + fade);
+    src.start(now, at);
+    this.src = src;
+    this.startedAt = now;
+    this.startOffset = at;
+    src.onended = () => { if (this.src === src) this.playing = false; };
   }
 
   /** Seconds into the song (loop aware). */

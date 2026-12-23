@@ -39,6 +39,8 @@ import { readLiveSet, cuesFromClips } from './lib/als.mjs';
 import { audioSeconds } from './lib/audioFile.mjs';
 import { generateLayout } from './lib/generateLayout.mjs';
 import { readTracks } from './lib/tracks.mjs';
+import { Track } from '../src/sim/track.js';
+import { unitsToBeats } from '../src/sim/tempo.js';
 import { onsetsByRole } from './lib/roles.mjs';
 import { packEvents, borrowEvents } from './lib/events.mjs';
 import { generateFromEvents } from './lib/generateFromEvents.mjs';
@@ -171,6 +173,6 @@ const radio = radioEntryPoints(audioPath, { bpm: songBpm, offset });
 console.log(`radio entry points: ${radio.map((s) => s.toFixed(1) + 's').join(', ') || 'none'}`);
 
 const name = args.name || args.id;
-fs.writeFileSync(path.join(outDir, 'song.json'), JSON.stringify({ id: args.id, name, audio: audioFile, bpm: songBpm, offset, beats: songBeats, ...(startBeat ? { setStartBeat: startBeat } : {}), ...(borrowed ? { eventsFrom: args['events-from'] } : {}), samples, events: 'events.json', ...(args.theme ? { theme: { preset: args.theme } } : {}), cues, radio, layout }, null, 1));
+fs.writeFileSync(path.join(outDir, 'song.json'), JSON.stringify({ id: args.id, name, audio: audioFile, bpm: songBpm, offset, beats: songBeats, ...(startBeat ? { setStartBeat: startBeat } : {}), ...(borrowed ? { eventsFrom: args['events-from'] } : {}), samples, events: 'events.json', ...(args.theme ? { theme: { preset: args.theme } } : {}), cues, radio, finishBeat: +unitsToBeats(new Track(layout).length).toFixed(2), layout }, null, 1));
 updateIndex(args.id, name, { bpm: songBpm, beats: Math.round(songBeats), ...(args.theme ? { theme: args.theme } : {}) });      // what the menu shows on a track card
 console.log('wrote', path.relative(ROOT, outDir));

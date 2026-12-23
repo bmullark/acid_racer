@@ -1,6 +1,6 @@
 import { V0, PAD_HALF_WIDTH, GRAVITY, HOVER, HOP_VY, LOOP_MIN_SPEED, WARP_SECONDS, WARP_BOOST } from './constants.js';
 import { PIECES } from './pieces.js';
-import { updateSpin, resolveLanding } from './tricks.js';
+import { updateSpin, resolveLanding, holdTrickBoost } from './tricks.js';
 import { hitObstacles, collectPickups } from './shipInteractions.js';
 import { loopAngle } from './loop.js';
 import { newDrift, updateDrift, endDrift, driftPhysics } from './drift.js';
@@ -36,7 +36,7 @@ export class Ship {
     this.airTime = 0; this.lastAir = 0;
     this.boostEnv = 0; this.crashEnv = 0;
     this.wallRide = 0; this.scraping = 0;
-    this.spin = 0;
+    this.spin = 0; this.trickHold = 0; this.trickPeak = 1;
     this.padCool = 0; this.bumpCool = 0; this.invuln = 0; this.hopCool = 0;
     this.pintHold = 0; this.pintCue = null;
     this.charge = this.stats ? this.stats.startCharge : 0;       // pints held for the weapon
@@ -100,7 +100,7 @@ export class Ship {
     const slide = driftPhysics(this);
     this.lean = input.steer;
     let ax = input.steer * (this.grounded ? 48 : 16) * this.stats.handling * slide.steer + (this.grounded ? slide.push : 0);
-    if (this.grounded) ax += -GRAVITY * track.dhdx(S, this.x) * 0.9 + S.curv * this.vs * this.vs * 0.55;
+    if (this.grounded) ax += -GRAVITY * track.dhdx(S, this.x) * 0.9 + S.curv * this.vs * this.vs * 0.55 * S.nY;   // upside down in a corkscrew, outward is the other side
     this.vx += ax * dt;
     this.vx -= this.vx * (this.grounded ? slide.grip : 0.6) * Math.min(1, dt);
   }
@@ -219,6 +219,7 @@ export class Ship {
     this.slowT -= dt;
     if (this.slowT <= 0) this.slowMul += (1 - this.slowMul) * Math.min(1, dt * 3);       // ease back to full speed
     if (this.pintHold > 0) { this.pintHold -= dt; this.boostEnv = 1; }
+    holdTrickBoost(this, dt);
     this.boostEnv = Math.max(0, this.boostEnv - dt / 2.2);
     this.crashEnv = Math.max(0, this.crashEnv - dt / 1.1);
   }
@@ -240,6 +241,7 @@ export class Ship {
 
   /** Visual pitch/roll/heading used by the renderer. */
   updateAttitude(dt, S, track) {
+    if (S.roll) { this.pitch = 0; this.roll = Math.atan2(S.rollS, S.rollC); this.heading = S.yaw; this.slip = 0; return; }
     if (S.loop) { this.pitch = loopAngle(S); this.roll += (0 - this.roll) * Math.min(1, dt * 8); this.heading = S.yaw; this.slip = 0; return; }
     const targetPitch = this.grounded ? Math.atan(S.slope) : Math.atan2(this.vy, Math.max(1, this.vs)) * 0.7;
     const sliding = this.drift.on ? this.drift.dir : 0;
@@ -258,7 +260,7 @@ export class Ship {
     this.crashEnv = 1;
     this.invuln = 0.7;
     this.crashes++;
-    this.boostEnv = 0;
+    this.boostEnv = 0; this.trickHold = 0;
     endDrift(this, { boost: false });
     ev.push({ type: 'crash', why });
   }
@@ -269,7 +271,7 @@ export class Ship {
     this.s = s; this.x = 0; this.vx = 0; this.vs = V0 * 0.9; this.spin = 0; this.pintHold = 0; this.slowMul = 1; this.slowT = 0; this.warp = 0; this.warp = 0;
     this.y = track.height(S, 0) + HOVER; this.vy = 0;
     this.grounded = true; this.airTime = 0;
-    this.crashEnv = 1; this.invuln = 1.5; this.boostEnv = 0;
+    this.crashEnv = 1; this.invuln = 1.5; this.boostEnv = 0; this.trickHold = 0;
     endDrift(this, { boost: false });
     this.crashes++;
     this.events.push({ type: 'respawn' });

@@ -16,7 +16,12 @@ Code: `src/race/` (the loop) over `src/sim/` (the physics). Press **RACE** or `E
 
 ## Flow
 
-`countdown` -> `racing` -> `finished`. The countdown is **3-2-1-GO, one number per beat**, and the song starts exactly on GO, so the first beat lands with the green light. After you cross the line the song plays on to its end (it stops looping) and the results card appears 1.6 s later; the music stops when you choose what to do next.
+`intro` -> `countdown` -> `racing` -> `finished` (`race/raceStart.js`).
+
+* **Intro** (`race/flyover.js`): a new race opens with a 5.5 s aerial look at the whole circuit, fog cleared, then the camera swoops down onto the chase camera behind you on the grid. Any key or tap skips it. Not on a retry (R), and not online, where the start instant is the server's.
+* **Countdown:** **3-2-1-GO, a number every two beats** (about a second each), and the song starts exactly on GO, so the first beat lands with the green light.
+* **Finish:** the finish line is where the song's outro starts (generated tracks end there; `finishBeat` in `song.json`). Cross it more than 2 bars early, or after the song has gone round, and the music crossfades to the outro (`AudioEngine.skipTo`, keeping the place in the bar). The song then plays out to its end under the results, which appear 1.6 s later; the music stops when you choose what to do next.
+* **Keeping in step:** fall behind the song and the song pull speeds you up a little until you catch up ([simulation](../architecture/simulation.md#tempo-sync-one-beat-of-the-song--155-units)).
 
 ## Boosts
 
@@ -25,7 +30,7 @@ Code: `src/race/` (the loop) over `src/sim/` (the physics). Press **RACE** or `E
 | Booster piece | Full, short pad strips in the lane |
 | Wall ride / banked corner wall | Passive 0.35 while on the wall, plus full boost from **wall pads** |
 | Orb | 0.6 |
-| Trick landing | Full |
+| Trick landing | Full; each spin past the first in one air holds it at full for 0.6 s more (`TRICK_HOLD_PER_SPIN`) before it decays |
 | Pint | Full for 1 s, then decays; cut at the next "in moderation" |
 
 A boost raises target speed by up to 60% and decays over 2.2 s. It also widens the field of view, extends the exhaust and thins the music (see [Audio](../architecture/audio.md)).

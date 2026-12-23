@@ -76,7 +76,7 @@ npm run import-song -- --als <set.als> --audio <mix.mp3> --id <slug> --cue drink
 
 ## Architecture (terse)
 
-`Project` (pieces + zones + items) -> `Track` (sampled surface every 2 units) -> read by `Ship` (sim), `World` (render), `Race`/`Editor` (modes). The song gives `bpm`, `offset`, `cues`; `AudioEngine` plays it and `ReactiveMix` bends filters from race state. One beat of the song = 17.5 track units (`UNITS_PER_BEAT`), the distance covered racing with the throttle held and boosting, so a race lasts about as long as its song.
+`Project` (pieces + zones + items) -> `Track` (sampled surface every 2 units) -> read by `Ship` (sim), `World` (render), `Race`/`Editor` (modes). The song gives `bpm`, `offset`, `cues`; `AudioEngine` plays it and `ReactiveMix` bends filters from race state. One beat of the song = 15.5 track units (`UNITS_PER_BEAT`), the distance covered racing with the throttle held and boosting, so a race lasts about as long as its song (the song pull in `sim/tempo.js` catches up a racer who falls behind).
 
 Zones (`none | tunnel | echo | worm | hype`) are per-piece music treatments. `worm` is also a closed shader tube and a cockpit camera.
 

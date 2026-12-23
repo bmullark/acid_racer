@@ -37,7 +37,7 @@ export async function loadSongAssets(app, id) {
   const bytes = await fetchBytes(base + meta.audio);
   const events = meta.events ? await fetchJson(base + meta.events) : null;
   audio.clearSamples();
-  await audio.loadArrayBuffer(bytes, meta.name || entry.name, { bpm: meta.bpm, offset: meta.offset || 0, cues: meta.cues || [], id: entry.id });
+  await audio.loadArrayBuffer(bytes, meta.name || entry.name, { bpm: meta.bpm, offset: meta.offset || 0, cues: meta.cues || [], id: entry.id, finishBeat: meta.finishBeat });
   for (const [kind, file] of Object.entries(meta.samples || {})) await audio.addSample(kind, await fetchBytes(base + file));
   return { entry, meta, events };
 }
