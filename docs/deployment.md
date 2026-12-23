@@ -20,6 +20,8 @@ The client picks `wss://<host>/ws` automatically on https, so no build setting i
 `./deploy/deploy.sh` builds, rsyncs `dist server src deploy`, runs `npm ci --omit=dev`, reloads PM2.
 It never touches the database: it lives in `/var/lib/acidracer`, outside the folder `deploy.sh` syncs (the script only makes sure the folder exists). `src/` ships because the server shares sim and protocol code.
 
+**`better-sqlite3` is pinned to 11.10.0**, the version the wedding site uses on the same box. The server runs Node 20, and newer `better-sqlite3` (12.x) ships ready-made Linux builds only for Node 22 and up. The server has no compiler, so `npm ci` failed. Unpin it once the box moves to Node 22 (the wedding site's own `better-sqlite3` then needs an `npm rebuild`).
+
 ## First-time setup (done once)
 1. A record `acidracer.mullark.ie` → server IP.
 2. Copy `deploy/nginx.conf` to sites-available, symlink to sites-enabled, `nginx -t`, reload.
