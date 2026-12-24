@@ -30,7 +30,6 @@ Where things stand, what's still a bit rough, and what's next. The reasoning beh
 
 **Online**
 * Times are taken on trust until there are replays to check them against.
-* Sign-ups, published races and submitted times aren't rate-limited by address.
 * Public lobbies have no name filter and no way to report anyone.
 
 **Loading**
@@ -39,9 +38,9 @@ Where things stand, what's still a bit rough, and what's next. The reasoning beh
 
 ## Next
 
-1. **Save and publish tracks with an account** ([039](decisions/039-open-site-accounts-for-saving.md)). Building stays free and open; an account gives you MY TRACKS, a short link and a leaderboard.
+1. **Save and publish tracks with an account** ([039](decisions/039-open-site-accounts-for-saving.md)). Building stays free and open; an account gives you MY TRACKS, a short link and a leaderboard. The race API for it is built but switched off, and needs its own rate limit before it's switched on.
 2. **Show the menu straight away**, and render the loop behind it.
-3. **Rate limits and a name filter**, before the public lobby gets busy.
+3. **A name filter**, before the public lobby gets busy.
 4. **AI that plays the game**: goes for pints, takes a portal when the line is easy, and fires back.
 5. **Re-bounce Drowsie Maggie** and bring its track up to date.
 

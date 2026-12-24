@@ -36,6 +36,8 @@ It never touches the database, which lives outside the folder being synced. New 
 
 **Keep `access_log off`** in the HTTPS block too. The [privacy page](features/analytics.md) tells people we don't hold on to IP addresses, and nginx logs them by default.
 
+**Keep `X-Forwarded-For`** in both the `/api/` and `/ws` blocks. The [rate limits](decisions/045-rate-limits.md) go by address, and without that line the server only sees nginx, so it lets everyone through.
+
 ## Admins
 
 An admin can change the default tracks for everyone and see the [visitor numbers](features/analytics.md). It's a flag in the database that can only be set from the server's own shell. There's no way to do it through the website, on purpose.

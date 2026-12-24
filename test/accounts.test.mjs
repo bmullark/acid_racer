@@ -4,6 +4,7 @@ import { createApi } from '../server/api.js';
 import { MemoryStore } from '../server/store.js';
 import { SqliteStore } from '../server/sqliteStore.js';
 import { SESSION_HEADER, ACCOUNT_LIMITS } from '../server/accounts.js';
+import { RATE_LIMITS } from '../server/rateLimit.js';
 import { hashPassword, verifyPassword } from '../server/passwords.js';
 import { encodeRace } from '../src/share/trackCodec.js';
 
@@ -13,8 +14,8 @@ const setup = () => {
   const clock = { t: 1000 };
   const store = makeStore();
   const api = createApi(store, { now: () => clock.t });
-  const call = (path, { method = 'GET', body, token } = {}) =>
-    api(new Request('http://x/api' + path, { method, body: body && JSON.stringify(body), headers: token ? { [SESSION_HEADER]: token } : {} }));
+  const call = (path, { method = 'GET', body, token, ip } = {}) =>
+    api(new Request('http://x/api' + path, { method, body: body && JSON.stringify(body), headers: token ? { [SESSION_HEADER]: token } : {} }), { ip });
   return { call, clock, store };
 };
 const signUp = async (call, name, password = 'correct horse') => (await call('/auth/register', { method: 'POST', body: { name, password } })).json();
@@ -69,10 +70,19 @@ both('repeated wrong passwords lock the name for a minute', async () => {
   const { call, clock } = setup();
   await signUp(call, 'Locked Out');
   const attempt = (password) => call('/auth/login', { method: 'POST', body: { name: 'Locked Out', password } });
-  for (let i = 0; i < ACCOUNT_LIMITS.maxFailures; i++) assert.equal((await attempt('wrong wrong')).status, 401);
+  for (let i = 0; i < RATE_LIMITS.wrongPassword.max; i++) assert.equal((await attempt('wrong wrong')).status, 401);
   assert.equal((await attempt('correct horse')).status, 429, 'even the right password waits');
-  clock.t += ACCOUNT_LIMITS.lockoutMs + 1;
+  clock.t += RATE_LIMITS.wrongPassword.per + 1;
   assert.equal((await attempt('correct horse')).status, 200);
+});
+
+both('a stranger guessing at your password locks out themselves, not you', async () => {
+  const { call } = setup();
+  await signUp(call, 'Owner');
+  const attempt = (password, ip) => call('/auth/login', { method: 'POST', ip, body: { name: 'Owner', password } });
+  for (let i = 0; i < RATE_LIMITS.wrongPassword.max; i++) assert.equal((await attempt('wrong wrong', '203.0.113.9')).status, 401);
+  assert.equal((await attempt('correct horse', '203.0.113.9')).status, 429);
+  assert.equal((await attempt('correct horse', '198.51.100.7')).status, 200);
 });
 
 both('sessions expire', async () => {

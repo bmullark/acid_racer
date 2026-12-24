@@ -6,7 +6,7 @@ import { cleanName } from '../server/validate.js';
 import { encodeRace } from '../src/share/trackCodec.js';
 
 const race = (name = 'TEST RACE', n = 10) => ({ name, songId: null, theme: { preset: 'ice', custom: {} }, weapon: { id: 'exhaust', cost: 3 }, pieces: Array.from({ length: n }, () => ({ type: 'straight', zone: 'none', items: 'none' })) });
-const setup = () => { let t = 1000; const api = createApi(new MemoryStore(), { now: () => (t += 10) }); return (path, init) => api(new Request('http://x' + path, init)); };
+const setup = () => { let t = 1000; const api = createApi(new MemoryStore(), { now: () => (t += 10), publishing: true }); return (path, init) => api(new Request('http://x' + path, init)); };
 const post = (body) => ({ method: 'POST', body: JSON.stringify(body) });
 
 test('publishing a race stores it and returns a stable id', async () => {
@@ -72,4 +72,12 @@ test('unknown routes and methods are refused cleanly', async () => {
   const call = setup();
   assert.equal((await call('/nope')).status, 404);
   assert.equal((await call('/races', { method: 'DELETE' })).status, 405);
+});
+
+test('publishing is off unless asked for: nothing can be read or written through /races', async () => {
+  const store = new MemoryStore(), api = createApi(store);
+  const call = (path, init) => api(new Request('http://x/api' + path, init));
+  assert.equal((await call('/races', post({ code: encodeRace(race()) }))).status, 404);
+  assert.equal((await call('/races')).status, 404);
+  assert.deepEqual(await store.listRaces(), []);
 });

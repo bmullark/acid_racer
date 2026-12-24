@@ -2,6 +2,8 @@ import { validateRaceCode, cleanName, LIMITS } from './validate.js';
 import { Presence } from './presence.js';
 import { createAccountRoutes } from './accountRoutes.js';
 import { createAnalytics } from './analytics.js';
+import { RateLimiter } from './rateLimit.js';
+import { addressKey } from './client.js';
 
 const ID_LENGTH = 12;
 const MAX_LIST = 50;
@@ -32,13 +34,16 @@ const publicRace = (r) => ({ id: r.id, code: r.code, name: r.name, songId: r.son
  *   GET  /stats?days=n                                           those numbers, for an admin
  *   /auth/..., /tracks/...                                       accounts and the default tracks (server/accountRoutes.js)
  *
+ * The /races routes answer 404 unless `publishing` is on: nothing in the game uses them yet, and an open door
+ * nobody uses is only there for someone to fill the database through (docs/decisions/045-rate-limits.md).
+ *
  * Paths may carry an /api prefix (nginx forwards /api/... unchanged).
  *
  * See docs/architecture/online.md for the plan this is stage 2 of.
  */
-export function createApi(store, { now = () => Date.now(), presence = new Presence({ now }) } = {}) {
+export function createApi(store, { now = () => Date.now(), presence = new Presence({ now }), limits = new RateLimiter({ now }), publishing = false } = {}) {
   const analytics = createAnalytics(store, { now });
-  const accountRoutes = createAccountRoutes(store, { now, json, fail, analytics });
+  const accountRoutes = createAccountRoutes(store, { now, json, fail, analytics, limits });
 
   async function publish(request) {
     const body = await request.json().catch(() => null);
@@ -99,6 +104,8 @@ export function createApi(store, { now = () => Date.now(), presence = new Presen
 
   /** `client` is what the transport knows about the caller: { ip, userAgent }. */
   return async function handle(request, client = {}) {
+    const address = addressKey(client.ip);
+    if (!limits.take('api', address)) return fail(429, 'too many requests, wait a minute');
     const url = new URL(request.url);
     const parts = url.pathname.split('/').filter(Boolean);
     if (parts[0] === 'api') parts.shift();
@@ -106,10 +113,10 @@ export function createApi(store, { now = () => Date.now(), presence = new Presen
     const [, id, sub] = parts;
     const { method } = request;
     try {
-      const answered = await accountRoutes(request, parts);
+      const answered = await accountRoutes(request, parts, address);
       if (answered) return answered;
       if (parts[0] === 'visits') return await record(request, id, sub, client);
-      if (parts[0] !== 'races') return fail(404, 'not found');
+      if (parts[0] !== 'races' || !publishing) return fail(404, 'not found');
       if (!id) return method === 'POST' ? await publish(request) : method === 'GET' ? await browse(url) : fail(405, 'method not allowed');
       if (!sub) return method === 'GET' ? await fetchOne(id) : fail(405, 'method not allowed');
       if (sub === 'runs') return method === 'POST' ? await submitRun(id, request) : fail(405, 'method not allowed');
