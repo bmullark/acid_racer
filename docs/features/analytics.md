@@ -30,6 +30,8 @@ A few things to keep in mind before celebrating:
 
 ## How it works
 
+Separately from all this, the server keeps addresses in memory for up to an hour or so to enforce its [rate limits](../decisions/045-rate-limits.md). They're never written to the database.
+
 `src/net/visit.js` makes up a random id when the page loads and keeps it in memory, so it's gone when the tab is. It tells the server about the visit, each race, and the time in view: once a minute, and whenever the page is hidden, since a phone will often kill a tab without a word.
 
 `server/analytics.js` checks everything it's sent, caps what one visitor can add in a day, and works out who's who with `SHA-256(salt + IP + browser)`. The salt is random, lives only in memory, and is thrown out at midnight UTC. Without it the hash can't be tied back to anyone, or matched to the next day's. Visits are deleted after 400 days.

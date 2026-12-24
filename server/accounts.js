@@ -1,8 +1,9 @@
 import { hashPassword, verifyPassword, newToken } from './passwords.js';
 import { cleanName } from './validate.js';
+import { RateLimiter } from './rateLimit.js';
 import { AUTH_RULES } from '../src/net/authRules.js';
 
-export const ACCOUNT_LIMITS = { ...AUTH_RULES, sessionDays: 30, maxFailures: 5, lockoutMs: 60_000 };
+export const ACCOUNT_LIMITS = { ...AUTH_RULES, sessionDays: 30 };
 const DAY_MS = 86_400_000;
 
 /** Names are unique whatever their case: "Robin" and "ROBIN" are one account. */
@@ -26,11 +27,10 @@ const bearer = (request) => /^[0-9a-f]{64}$/.exec(request.headers.get(SESSION_HE
  * `admin` is set only by the admin command on the server (server/admin.mjs); nothing in the API can grant it.
  * It is read on every request, so a grant or revoke takes effect at once.
  *
- * Failed logins are counted per name; after `maxFailures` the name is locked for `lockoutMs`.
+ * Wrong passwords are counted per name and address (`limits`, server/rateLimit.js): whoever keeps guessing is
+ * locked out for a minute, and the account's owner, somewhere else, is not.
  */
-export function createAccounts(store, { now = () => Date.now() } = {}) {
-  const failures = new Map();                     // name key -> { count, until }
-
+export function createAccounts(store, { now = () => Date.now(), limits = new RateLimiter({ now }) } = {}) {
   const publicUser = (user) => ({ name: user.name, admin: !!user.admin });
 
   async function startSession(user) {
@@ -60,19 +60,17 @@ export function createAccounts(store, { now = () => Date.now() } = {}) {
   }
 
   /** { token, user }, or { error, status }. */
-  async function login(body) {
+  async function login(body, address = null) {
     const c = checkCredentials(body);
     if (c.error) return { error: 'wrong name or password', status: 401 };
-    const lock = failures.get(c.key);
-    if (lock && lock.until > now()) return { error: 'too many tries, wait a minute', status: 429 };
+    const guesser = `${c.key}|${address}`;
+    if (limits.spent('wrongPassword', guesser)) return { error: 'too many tries, wait a minute', status: 429 };
     const user = await store.getUser(c.key);
     if (!user || !(await verifyPassword(c.password, user.hash))) {
-      const expired = lock && lock.until > 0;                // a lock that has run out starts the count again
-      const count = (expired ? 0 : lock?.count ?? 0) + 1;
-      failures.set(c.key, { count, until: count >= ACCOUNT_LIMITS.maxFailures ? now() + ACCOUNT_LIMITS.lockoutMs : 0 });
+      limits.take('wrongPassword', guesser);
       return { error: 'wrong name or password', status: 401 };
     }
-    failures.delete(c.key);
+    limits.clear('wrongPassword', guesser);
     return startSession(user);
   }
 

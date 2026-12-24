@@ -5,7 +5,7 @@ Three ways to race someone, each needing a bit more server than the last:
 | | What it needs | State |
 |---|---|---|
 | **Share a track or a challenge** | Nothing. The whole track fits in the link | Built |
-| **The race API** | A small Node server and a SQLite file | Built, though nothing in the game publishes or browses races yet |
+| **The race API** | A small Node server and a SQLite file | Built. Publishing and browsing races is switched off until the game uses it |
 | **Race live** | The same server, over a WebSocket | Built: private and public lobbies, leagues, chat, spectating |
 | **Ghosts and verified times** | Replays | Not built ([below](#replays-the-next-step)) |
 
@@ -32,13 +32,17 @@ Songs are never uploaded. A track names its song by id, and each player's game l
 
 | Endpoint | What it does |
 |---|---|
-| `POST /races` | Publish a share code. The server rebuilds the track to check it's sound. Same code, same id |
-| `GET /races`, `GET /races/:id` | Browse, or fetch one |
-| `POST /races/:id/runs`, `GET /races/:id/leaderboard` | Submit a time, or see the best |
+| `POST /races` (off) | Publish a share code. The server rebuilds the track to check it's sound. Same code, same id |
+| `GET /races`, `GET /races/:id` (off) | Browse, or fetch one |
+| `POST /races/:id/runs`, `GET /races/:id/leaderboard` (off) | Submit a time, or see the best |
 | `/auth/...` | Accounts ([035](../decisions/035-accounts.md)) |
 | `/tracks/...` | The library's default tracks, as edited by an admin |
 | `POST /presence` | How many people have the game open |
 | `/visits/...`, `GET /stats` | [Visitor numbers](../features/analytics.md) |
+
+The `/races` routes are built and tested but **switched off** (`publishing` in `createApi`) until the game has a use for them.
+
+The server limits what one address can do: sign-ups, logins, lobbies opened, codes tried and connections ([045](../decisions/045-rate-limits.md)). The numbers are in `server/rateLimit.js`.
 
 Storage sits behind one interface with two versions: in memory for the tests, and SQLite for everything else ([037](../decisions/037-sqlite-database.md)).
 

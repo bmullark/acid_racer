@@ -122,7 +122,7 @@ test('npm run admin: grant, revoke, list and backup', async () => {
 });
 
 test('the race API works end to end on SQLite', async () => {
-  const api = createApi(new SqliteStore(':memory:'), { now: () => 1000 });
+  const api = createApi(new SqliteStore(':memory:'), { now: () => 1000, publishing: true });
   const call = (p, init) => api(new Request('http://x/api' + p, init));
   const code = encodeRace({ name: 'SQL ROAD', songId: null, theme: { preset: 'ice', custom: {} }, pieces: Array.from({ length: 8 }, () => ({ type: 'straight', zone: 'none', items: 'none' })) });
   const { id } = await (await call('/races', { method: 'POST', body: JSON.stringify({ code }) })).json();
