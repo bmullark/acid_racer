@@ -68,13 +68,17 @@ test('the server URL comes from ?server=, else the page host on 8787, and reject
   assert.equal(raceServerUrl(loc('', 'https:', 'play.example.com'), {}), 'wss://play.example.com/ws');
   assert.equal(raceServerUrl(loc('?server=ws://10.0.0.5:8787/ws'), {}), 'ws://10.0.0.5:8787/ws');
   assert.equal(raceServerUrl(loc('?server=javascript:alert(1)'), {}), 'ws://localhost:8787/ws');
+  assert.equal(raceServerUrl(loc('?server=ws://10.0.0.5:8787/ws', 'http:', '192.168.1.20'), {}), 'ws://10.0.0.5:8787/ws');
+  for (const host of ['acidracer.ie', '10.evil.com', 'localhost.evil.com', '127.0.0.1.evil.com']) {
+    assert.equal(raceServerUrl(loc('?server=wss://evil.example/ws', 'https:', host), {}), `wss://${host}/ws`, 'a published page ignores it: the session token goes to this server');
+  }
   assert.equal(raceServerUrl(loc(''), { VITE_RACE_SERVER: 'wss://races.example.com/ws' }), 'wss://races.example.com/ws');
 });
 
 test('room codes are read from the hash and made into links', () => {
   assert.equal(roomCodeFromHash('#room=k7m2q'), 'K7M2Q');
   assert.equal(roomCodeFromHash('#join=abc'), null);
-  assert.equal(roomLink({ origin: 'https://x.io', pathname: '/', search: '' }, 'K7M2Q'), 'https://x.io/#room=K7M2Q');
-  assert.equal(roomLink({ origin: 'http://h', pathname: '/', search: '?server=ws://h:1/ws' }, 'AB2CD'), 'http://h/?server=ws%3A%2F%2Fh%3A1%2Fws#room=AB2CD');
+  assert.equal(roomLink({ origin: 'https://x.io', hostname: 'x.io', pathname: '/', search: '' }, 'K7M2Q'), 'https://x.io/#room=K7M2Q');
+  assert.equal(roomLink({ origin: 'http://h', hostname: 'localhost', pathname: '/', search: '?server=ws://h:1/ws' }, 'AB2CD'), 'http://h/?server=ws%3A%2F%2Fh%3A1%2Fws#room=AB2CD');
   assert.equal(cleanPlayerName('  <b>Robin</b>  '), 'bRobinb');
 });

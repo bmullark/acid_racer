@@ -1,4 +1,6 @@
 import { Track } from './sim/track.js';
+import { PIECES, ITEMS } from './sim/pieces.js';
+import { ZONES } from './sim/zones.js';
 import { STARTER } from './starterTrack.js';
 import { DEFAULT_THEME } from './gfx/themes.js';
 import { DEFAULT_WEAPON } from './sim/weapons.js';
@@ -81,14 +83,14 @@ export class Project {
     return { app: 'acid_racer', v: 1, name: this.name, bpmOverride: this.bpmOverride, songName: this.songName, songId: this.songId, theme: this.theme, weapon: this.weapon, pieces: this.pieces };
   }
   fromJSON(o) {
-    if (!o || !Array.isArray(o.pieces)) throw new Error('Not an Acid Racer track file');
+    if (!o || !Array.isArray(o.pieces) || !o.pieces.every((p) => PIECES[p?.type])) throw new Error('Not an Acid Racer track file');      // before touching the track you have
     this.name = o.name || 'IMPORTED';
     this.bpmOverride = o.bpmOverride || null;
     this.songName = o.songName || null;
     this.songId = o.songId || null;
     this.theme = { preset: o.theme?.preset || DEFAULT_THEME.preset, custom: o.theme?.custom || {} };
     this.weapon = { ...DEFAULT_WEAPON, ...(o.weapon || {}) };
-    this.pieces = o.pieces.map((p) => ({ type: p.type, zone: p.zone || 'none', items: p.items || 'none' }));
+    this.pieces = o.pieces.map((p) => ({ type: p.type, zone: ZONES[p.zone] ? p.zone : 'none', items: ITEMS[p.items] ? p.items : 'none' }));
     this.undoStack.length = 0; this.redoStack.length = 0;
     this.emit();
   }

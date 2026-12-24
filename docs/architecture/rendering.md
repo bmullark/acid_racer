@@ -1,6 +1,6 @@
 # Rendering
 
-Everything three.js lives in `src/gfx/`. `World` (`world.js`) is the only class other layers touch; it composes small single-purpose modules.
+It looks like 1996 on purpose. Everything three.js lives in `src/gfx/`. `World` (`world.js`) is the only class other layers touch; it composes small single-purpose modules.
 
 ## The look
 

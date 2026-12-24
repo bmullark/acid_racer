@@ -4,7 +4,7 @@
 
 ## Context
 
-"Proceed through the online plan as the head to head races are priority." Racing a friend at the same time, with the music in sync.
+Beating a friend's time is good. Beating the friend is better. That means racing at the same moment, with the music in step for everyone.
 
 ## Decision
 

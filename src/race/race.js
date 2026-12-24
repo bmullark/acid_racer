@@ -39,6 +39,7 @@ export class Race {
     this.audio = app.audio;
     this.setup = null;
     this.online = null;               // an OnlineRace while racing head-to-head (race/onlineRace.js)
+    this.onStart = null;              // set by app/raceFlow.js: called with the setup as each race (or retry) begins
     this.onResults = null;            // set by app/raceFlow.js: called with the finishing order when the results show
     this.hud = new Hud();
     this.camera = new CameraRig(this.world);
@@ -104,6 +105,7 @@ export class Race {
     this.finishedAt = null;
     this.results = null;
     this.accumulator = 0;
+    if (this.onStart) this.onStart(setup);
     beginStart(this, { intro });
   }
 

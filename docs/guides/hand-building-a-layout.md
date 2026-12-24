@@ -1,6 +1,6 @@
-# Hand-building a Layout
+# Hand-building a layout
 
-A hand-built layout is a small script in `tools/layouts/<id>.mjs` that lays pieces against the song's sections. The importer uses it automatically and the result is written into `song.json`. Real example: `tools/layouts/john-b-keane.mjs`.
+The generator does a decent job, but it has never been to a gig. When a song deserves better, build its track yourself. A hand-built layout is a small script in `tools/layouts/<id>.mjs` that lays pieces against the song's sections. The importer uses it automatically and the result is written into `song.json`. Every shipped track is generated at the moment, so the John B Keane numbers below are a worked example and there's no file to copy from.
 
 ## 1. Read the arrangement
 

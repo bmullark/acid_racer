@@ -1,23 +1,14 @@
 import { el } from '../../util/dom.js';
 import { CHARACTERS } from '../../sim/characters.js';
-import { getPlayerName, setPlayerName } from './playerName.js';
 import { roomLink } from '../../net/serverUrl.js';
 import { toast } from '../toast.js';
 import { roomLeaguePanel } from './roomLeague.js';
-
-/** A text field for the racer's name, remembered between visits. */
-function nameField() {
-  const input = el('input', { class: 'menu-input', maxlength: '18', placeholder: 'YOUR NAME', value: getPlayerName() });
-  input.oninput = () => setPlayerName(input.value);
-  return el('label', { class: 'field' }, el('span', {}, 'YOUR NAME'), input);
-}
 
 /** RACE ONLINE: open a room, or join one with a code. */
 export function onlineScreen(menu) {
   return el('div', { class: 'menu-screen online' },
     el('h2', {}, 'PRIVATE LOBBY'),
     el('p', { class: 'blurb' }, 'Head to head, live. Open a room and send the link, or enter a code a friend gave you.'),
-    nameField(),
     el('div', { class: 'menu-list' },
       menu.button('OPEN A ROOM', () => menu.show('tracks', { online: true }), 'go big'),
       menu.button('JOIN WITH A CODE', () => menu.show('join'), 'big'),

@@ -5,6 +5,7 @@ import { fullscreenButton } from '../fullscreen.js';
 import { isTouchDevice } from '../touchControls.js';
 import { radioDisplay, showOnRadio } from '../radioDisplay.js';
 import { accountLink } from './accountScreen.js';
+import { SOURCE_URL } from '../../app/credits.js';
 
 /** The landing page: RACE or BUILD TRACK, plus a banner if a friend's challenge or room link was opened. */
 export function mainScreen(menu) {
@@ -20,8 +21,8 @@ export function mainScreen(menu) {
   }
   if (app.roomInvite) {
     items.push(el('div', { class: 'challenge' },
-      el('b', {}, `YOU'RE INVITED TO ROOM ${app.roomInvite}`),
-      menu.button('JOIN ▶', () => { const code = app.roomInvite; app.roomInvite = null; menu.startJoin(code); }, 'go')));
+      el('b', {}, app.roomInvite.dropped ? `YOU DROPPED OUT OF ROOM ${app.roomInvite.code}` : `YOU'RE INVITED TO ROOM ${app.roomInvite.code}`),
+      menu.button(app.roomInvite.dropped ? 'REJOIN ▶' : 'JOIN ▶', () => { const { code } = app.roomInvite; app.roomInvite = null; menu.startJoin(code); }, 'go')));
   }
   items.push(
     menu.button('RACE', () => menu.show('race'), 'go big'),
@@ -36,7 +37,9 @@ export function mainScreen(menu) {
       el('div', { class: 'foot-links' },
         accountLink(menu),
         el('button', { class: 'foot-link', onclick: () => menu.show('sound') }, 'SOUND'),
-        el('button', { class: 'foot-link', onclick: () => menu.show('music') }, 'MUSIC & CREDITS'))));
+        el('button', { class: 'foot-link', onclick: () => menu.show('music') }, 'MUSIC & CREDITS'),
+        el('button', { class: 'foot-link', onclick: () => menu.show('privacy') }, 'PRIVACY'),
+        el('a', { class: 'foot-link', href: SOURCE_URL, target: '_blank', rel: 'noopener noreferrer' }, 'GITHUB ↗'))));
 }
 
 /** The radio card, following the menu radio until the landing page is left. */

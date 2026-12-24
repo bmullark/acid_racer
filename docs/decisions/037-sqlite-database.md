@@ -25,6 +25,6 @@ Accounts ([035](035-accounts.md)) went into the same JSON file as the saved race
 
 ## Alternatives considered
 
-* **Node's built-in `node:sqlite`**: no dependency, but it needs Node 22.13 or later. The Hetzner box runs Node 20 for several other apps (indy-kitty, the wedding site, n8n), so it meant upgrading Node under them or running a second Node just for this app.
+* **Node's built-in `node:sqlite`**: no dependency, but it needs Node 22.13 or later. The Hetzner box runs Node 20 for several other apps, so it meant upgrading Node under them or running a second Node just for this app.
 * **PostgreSQL**: another service to install, secure and back up, plus the `pg` dependency, for a game with a handful of users.
 * **Keeping the JSON file and moving it out of the app folder**: it fixes the deploy risk, but not rewriting the whole file on every change or admins in config.

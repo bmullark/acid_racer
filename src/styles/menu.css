@@ -1,16 +1,17 @@
 /* Landing menu: main, track select, character select, league standings. */
-#menu { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; overflow: auto;
+#menu { position: fixed; inset: 0; z-index: 30; display: flex; overflow: auto; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background: linear-gradient(180deg, var(--scrim), transparent 40%, var(--scrim)); }
 #menu.hidden { display: none; }
-.menu-screen { width: min(1180px, 96vw); padding: 16px; text-align: center; text-shadow: 2px 2px 0 var(--black); }
+/* auto margins centre a screen that fits and let a taller one scroll from its top (align-items: center would cut the top off) */
+.menu-screen { margin: auto; width: min(1180px, 96%); padding: 16px; text-align: center; text-shadow: 2px 2px 0 var(--black); }
 .menu-screen h2 { margin: 0 0 12px; font-weight: normal; letter-spacing: 6px; color: var(--mag); font-size: 40px; }
 .logo.big { font-size: 112px; line-height: 1; margin-bottom: 32px; }
 .menu-list { display: flex; flex-direction: column; gap: 14px; align-items: center; }
 .menu-foot { margin-top: 28px; color: var(--muted); letter-spacing: 3px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
-.foot-link { font: inherit; font-size: 14px; letter-spacing: 3px; color: var(--muted); background: none; border: 0; box-shadow: none; padding: 2px 4px; cursor: pointer; opacity: 0.7; text-shadow: none; }
+.foot-link { font: inherit; font-size: 14px; letter-spacing: 3px; color: var(--muted); background: none; border: 0; box-shadow: none; padding: 2px 4px; cursor: pointer; opacity: 0.7; text-shadow: none; text-decoration: none; }
 .foot-link:hover { background: none; color: var(--cyan); opacity: 1; }
 .fs-btn.icon { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); font-size: 26px; line-height: 1; padding: 6px 10px; }
-.foot-links { display: flex; gap: 18px; }
+.foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
 .sound-list { display: flex; flex-direction: column; gap: 14px; margin: 12px 0 18px; min-width: min(460px, 86vw); }
 .sound-row { display: grid; grid-template-columns: 150px 1fr 44px; align-items: center; gap: 14px; font-size: 22px; letter-spacing: 3px; color: var(--acid); text-align: left; }
 .sound-row input { accent-color: var(--mag); width: 100%; }
@@ -20,7 +21,7 @@
 
 .menu-btn { font: inherit; font-size: 26px; letter-spacing: 3px; padding: 6px 22px; color: var(--acid); background: var(--button); border: 3px solid var(--line); cursor: pointer; }
 .menu-btn:hover { border-color: var(--acid); }
-.menu-btn.big { font-size: 40px; padding: 10px 56px; min-width: 360px; }
+.menu-btn.big { font-size: 40px; padding: 10px 56px; min-width: min(360px, 100%); }
 .menu-btn.go { background: var(--acid); color: var(--ink); border-color: var(--acid); }
 .menu-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
 
@@ -105,3 +106,12 @@
 .music-list small.ai { color: var(--yellow); }
 .music-list b { font-weight: normal; color: var(--acid); letter-spacing: 2px; }
 .music .licence { color: var(--muted); font-size: 16px; max-width: 640px; margin: 18px auto 12px; text-shadow: none; }
+
+/* privacy, and an admin's visitor numbers */
+.prose { max-width: 640px; margin: 0 auto; text-align: left; color: var(--white); font-size: 21px; line-height: 1.15; }
+.figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin: 16px 0 8px; }
+.figure b { display: block; font-weight: normal; font-size: 44px; line-height: 1; color: var(--yellow); }
+.figure span { color: var(--muted); letter-spacing: 2px; font-size: 16px; }
+.tallies { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; text-align: left; }
+.tally { background: var(--panel); border: 2px solid var(--line); padding: 8px 12px; }
+.tally h3 { margin: 0 0 4px; font-weight: normal; color: var(--cyan); letter-spacing: 3px; }

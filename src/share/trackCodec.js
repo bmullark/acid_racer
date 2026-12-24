@@ -1,5 +1,4 @@
-import { PIECE_IDS } from '../sim/pieces.js';
-import { ITEMS } from '../sim/pieces.js';
+import { PIECE_IDS, ITEMS } from '../sim/pieces.js';
 import { ZONE_IDS } from '../sim/zones.js';
 import { WEAPON_IDS, DEFAULT_WEAPON } from '../sim/weapons.js';
 import { THEME_IDS, CUSTOM_COLORS, hexToRgb, rgbToHex } from '../gfx/themes.js';

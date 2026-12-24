@@ -1,59 +1,69 @@
-# Deployment (Hetzner)
+# Deployment
 
-Live site: **https://acidracer.mullark.ie**. It is public: anyone can play ([decision 039](decisions/039-open-site-accounts-for-saving.md)).
-**https://acidracer.ie** is the same site under its own name (see [acidracer.ie](#acidracerie) below).
-It shares the Hetzner box with indy-kitty, the wedding site and n8n.
+The game lives at **https://acidracer.ie**, with **https://acidracer.mullark.ie** as a second name for the same site. It runs on one small Hetzner box that it shares with a few other apps, so it's expected to mind its manners.
 
 | Piece | Where |
-|-------|-------|
-| Static game (`dist/`) | nginx, `/var/www/acidracer/dist` |
-| Race API + live rooms | PM2 app `acidracer`, `server/dev.mjs` on 127.0.0.1:3200 |
-| Database (users, races, default tracks) | SQLite, `/var/lib/acidracer/acidracer.db` (`DATA_DIR`; [decision 037](decisions/037-sqlite-database.md)) |
-| `/api/`, `/ws` | nginx proxies to :3200 (WebSocket upgrade headers on `/ws`) |
-| nginx site | `deploy/nginx.conf` → `/etc/nginx/sites-available/acidracer` |
-| nginx site (acidracer.ie) | `deploy/nginx-acidracer-ie.conf` → `/etc/nginx/sites-available/acidracer-ie` |
-| AI / TDM opt-out | `tdm-reservation` header in `deploy/nginx.conf`; `robots.txt` and `.well-known/tdmrep.json` ship in `dist/` ([decision 032](decisions/032-music-licence.md)) |
+|---|---|
+| The game (`dist/`) | nginx, from `/var/www/acidracer/dist` |
+| Race API and live rooms | PM2 app `acidracer`: `server/dev.mjs` on 127.0.0.1:3200 |
+| `/api/` and `/ws` | nginx passes both to :3200, with the upgrade headers on `/ws` |
+| Database | SQLite, `/var/lib/acidracer/acidracer.db` ([037](decisions/037-sqlite-database.md)) |
+| nginx sites | `deploy/nginx-acidracer-ie.conf` and `deploy/nginx.conf` |
+| AI and data-mining opt-out | A `tdm-reservation` header, `robots.txt` and `.well-known/tdmrep.json` ([032](decisions/032-music-licence.md)) |
 
-The client picks `wss://<host>/ws` automatically on https, so no build setting is needed.
+Both names share the same files and the same server, so accounts, rooms and edited tracks are common to the two.
 
-## Release
-`./deploy/deploy.sh` builds, rsyncs `dist server src deploy`, runs `npm ci --omit=dev`, reloads PM2.
-It never touches the database: it lives in `/var/lib/acidracer`, outside the folder `deploy.sh` syncs (the script only makes sure the folder exists). `src/` ships because the server shares sim and protocol code.
+## Releasing
 
-**`better-sqlite3` is pinned to 11.10.0**, the version the wedding site uses on the same box. The server runs Node 20, and newer `better-sqlite3` (12.x) ships ready-made Linux builds only for Node 22 and up. The server has no compiler, so `npm ci` failed. Unpin it once the box moves to Node 22 (the wedding site's own `better-sqlite3` then needs an `npm rebuild`).
+```bash
+./deploy/deploy.sh
+```
 
-## First-time setup (done once)
-1. A record `acidracer.mullark.ie` → server IP.
-2. Copy `deploy/nginx.conf` to sites-available, symlink to sites-enabled, `nginx -t`, reload.
-3. `./deploy/deploy.sh`, then `certbot --nginx -d acidracer.mullark.ie --redirect`.
+It builds, copies everything over, installs the server's dependencies and reloads PM2. Tell it where to go with `SERVER=user@host`, or put that one line in `deploy/server`, which git ignores.
 
-**Changing the nginx config later**: certbot added the 443 block to the server's copy of each file, so do not copy the repo file over it. Edit the server's copy in place, then run `nginx -t && systemctl reload nginx`. To make the site private again, add `auth_basic "Acid Racer";` and `auth_basic_user_file /etc/nginx/acidracer.htpasswd;` to both server blocks. The htpasswd file is still on the server.
+It never touches the database, which lives outside the folder being synced. New tables are added by the server itself when it starts. A release does end any race in progress, so have a look before you leap. Private lobby links survive it.
 
-## acidracer.ie
-The same `dist/` and the same PM2 app serve both names, so accounts, rooms and edited default tracks are shared. One-time setup:
+**`better-sqlite3` is pinned to 11.10.0.** The box runs Node 20, newer versions only ship ready-made builds for Node 22 and up, and there's no compiler on the server. Unpin it when the box moves up.
 
-1. **DNS** at the registrar: `A` records for `acidracer.ie` and `www.acidracer.ie` → `128.140.106.197`. Check from your machine with `dig +short acidracer.ie` and `dig +short www.acidracer.ie` (both must print the IP before step 4).
-2. **nginx**: `scp deploy/nginx-acidracer-ie.conf root@128.140.106.197:/etc/nginx/sites-available/acidracer-ie`, then on the server `ln -s /etc/nginx/sites-available/acidracer-ie /etc/nginx/sites-enabled/`, `nginx -t && systemctl reload nginx`.
-3. Check `http://acidracer.ie` loads the game.
-4. **HTTPS**: `certbot --nginx -d acidracer.ie -d www.acidracer.ie --redirect`. Then `https://acidracer.ie` should load, and the game's online count / rooms should work (the client picks `wss://acidracer.ie/ws` itself).
+## Setting up from scratch
 
-**Public since [decision 039](decisions/039-open-site-accounts-for-saving.md)**: there is no password on either name.
+1. **DNS:** point `A` records for the name (and its `www`) at the server. Check with `dig +short <name>`.
+2. **nginx:** copy the site file to `/etc/nginx/sites-available/`, link it into `sites-enabled/`, then run `nginx -t && systemctl reload nginx`.
+3. **The app:** `./deploy/deploy.sh`.
+4. **HTTPS:** `certbot --nginx -d <name> --redirect`.
+
+**Changing nginx later:** certbot adds the HTTPS block to the server's own copy of the file. Edit that copy in place. If you copy the repo's version over it, HTTPS goes with it.
+
+**Keep `access_log off`** in the HTTPS block too. The [privacy page](features/analytics.md) tells people we don't hold on to IP addresses, and nginx logs them by default.
 
 ## Admins
-An **admin** may change the default tracks for everyone. It is a flag on the account in the database, set only from the server's shell, never in the repo or through the website:
 
-1. Create the account in the game (LOG IN, then SIGN UP).
-2. On the server: `cd /var/www/acidracer && DATA_DIR=/var/lib/acidracer npm run admin -- grant <name>`.
+An admin can change the default tracks for everyone and see the [visitor numbers](features/analytics.md). It's a flag in the database that can only be set from the server's own shell. There's no way to do it through the website, on purpose.
 
-It takes effect at once (no restart, no new login). `revoke <name>` takes it away; `list` shows every account, admins starred. Locally the same commands work without `DATA_DIR` (the database is `server/data/acidracer.db`).
+```bash
+cd /var/www/acidracer
+export DATA_DIR=/var/lib/acidracer
+npm run admin -- grant <name>      # they need an account in the game first
+npm run admin -- revoke <name>
+npm run admin -- list
+npm run admin -- stats 7           # visitors over the last seven days
+npm run admin -- backup <file>
+```
 
-## Database
-* SQLite in `/var/lib/acidracer/acidracer.db` (WAL mode: the `-wal` / `-shm` files beside it are part of it). The schema migrates itself on start (`server/sqliteStore.js`).
-* **First start after upgrading** from the JSON file: if the database is empty, `server/dev-data.json` is imported (races, times, accounts with their passwords, sessions, edited tracks) and renamed `dev-data.json.imported`, kept as a backup. Nobody is an admin after the import: grant yourself again.
-* **Backup**, safe while the server runs: `DATA_DIR=/var/lib/acidracer npm run admin -- backup /root/acidracer-$(date +%F).db`, then copy it home with `scp`. A nightly cron line: `0 4 * * * cd /var/www/acidracer && DATA_DIR=/var/lib/acidracer npm run -s admin -- backup /root/backups/acidracer-$(date +\%F).db`.
-* **Restore**: `pm2 stop acidracer`, copy the backup over `acidracer.db` (delete the `-wal` / `-shm` files), `pm2 start acidracer`.
+Changes take effect straight away. Leave out `DATA_DIR` and the same commands work on your local database in `server/data/`.
 
-The session token travels in an `X-Acid-Session` header (chosen when the site was behind basic auth, which uses `Authorization`). nginx passes it through unchanged.
+## Backups
+
+`backup` is safe to run while people are playing. As a nightly cron job:
+
+```
+0 4 * * * cd /var/www/acidracer && DATA_DIR=/var/lib/acidracer npm run -s admin -- backup /root/backups/acidracer-$(date +\%F).db
+```
+
+Copy one off the box now and again. A backup sitting beside the thing it's backing up is only half a backup.
+
+To restore: `pm2 stop acidracer`, copy the backup over `acidracer.db`, delete the `-wal` and `-shm` files beside it, then `pm2 start acidracer`.
 
 ## Known limits
-Rooms live in server memory (a restart ends races); saved races, accounts and edited default tracks are one SQLite file on one box (back it up, above).
+
+It's one box. Live rooms are held in memory, so a restart ends whatever's being raced. That suits the size of the thing for now.

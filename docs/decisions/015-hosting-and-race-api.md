@@ -4,7 +4,7 @@
 
 ## Context
 
-Hosting, sharing built races and multiplayer were requested as architecture considerations.
+The game needed somewhere to live, and a way to share tracks and race other people, without signing up for more server than it's worth.
 
 ## Decision
 

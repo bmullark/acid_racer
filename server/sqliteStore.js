@@ -16,11 +16,23 @@ const MIGRATIONS = [
    CREATE TABLE users (key TEXT PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL, admin INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
    CREATE TABLE sessions (key TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(key), expires INTEGER NOT NULL);
    CREATE TABLE default_tracks (song_id TEXT PRIMARY KEY, code TEXT NOT NULL, by TEXT NOT NULL, updated_at INTEGER NOT NULL);`,
+  `CREATE TABLE lobbies (code TEXT PRIMARY KEY, course TEXT NOT NULL, league TEXT, used_at INTEGER NOT NULL);
+   CREATE INDEX lobbies_by_use ON lobbies(used_at);
+   CREATE TABLE visits (id TEXT PRIMARY KEY, visitor TEXT NOT NULL, started_at INTEGER NOT NULL, seconds INTEGER NOT NULL DEFAULT 0,
+     source TEXT NOT NULL, place TEXT NOT NULL, device TEXT NOT NULL);
+   CREATE INDEX visits_by_start ON visits(started_at);
+   CREATE INDEX visits_by_visitor ON visits(visitor);
+   CREATE TABLE plays (visit_id TEXT NOT NULL REFERENCES visits(id) ON DELETE CASCADE, n INTEGER NOT NULL, track TEXT NOT NULL, mode TEXT NOT NULL,
+     started_at INTEGER NOT NULL, finished INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (visit_id, n));
+   CREATE INDEX plays_by_start ON plays(started_at);`,
 ];
 
 const race = (r) => r && { id: r.id, code: r.code, name: r.name, songId: r.song_id, theme: r.theme, weapon: r.weapon, pieces: r.pieces, createdAt: r.created_at, plays: r.plays };
 const run = (r) => ({ raceId: r.race_id, name: r.name, timeMs: r.time_ms, createdAt: r.created_at, verified: !!r.verified });
 const user = (r) => r && { key: r.key, name: r.name, hash: r.hash, admin: !!r.admin, createdAt: r.created_at };
+const lobby = (r) => r && { code: r.code, course: JSON.parse(r.course), league: JSON.parse(r.league), usedAt: r.used_at };
+const visit = (r) => r && { id: r.id, visitor: r.visitor, startedAt: r.started_at, seconds: r.seconds, source: r.source, place: r.place, device: r.device };
+const play = (r) => ({ visitId: r.visit_id, n: r.n, track: r.track, mode: r.mode, startedAt: r.started_at, finished: !!r.finished });
 const track = (r) => ({ songId: r.song_id, code: r.code, by: r.by, updatedAt: r.updated_at });
 
 /** Bring a database up to the latest schema. Returns the version it is at. */
@@ -57,6 +69,18 @@ export class SqliteStore {
       putSession: q('INSERT OR REPLACE INTO sessions (key, user, expires) VALUES (@key, @user, @expires)'),
       deleteSession: q('DELETE FROM sessions WHERE key = ?'),
       pruneSessions: q('DELETE FROM sessions WHERE expires < ?'),
+      getLobby: q('SELECT * FROM lobbies WHERE code = ?'),
+      putLobby: q('INSERT OR REPLACE INTO lobbies (code, course, league, used_at) VALUES (@code, @course, @league, @usedAt)'),
+      pruneLobbies: q('DELETE FROM lobbies WHERE used_at < ? OR code IN (SELECT code FROM lobbies ORDER BY used_at DESC LIMIT -1 OFFSET ?)'),
+      getVisit: q('SELECT * FROM visits WHERE id = ?'),
+      putVisit: q(`INSERT INTO visits (id, visitor, started_at, seconds, source, place, device) VALUES (@id, @visitor, @startedAt, @seconds, @source, @place, @device)
+                   ON CONFLICT(id) DO UPDATE SET seconds = excluded.seconds`),
+      countVisits: q('SELECT COUNT(*) AS n FROM visits WHERE visitor = ?'),
+      putPlay: q(`INSERT INTO plays (visit_id, n, track, mode, started_at, finished) VALUES (@visitId, @n, @track, @mode, @startedAt, @finished)
+                  ON CONFLICT(visit_id, n) DO UPDATE SET finished = MAX(finished, excluded.finished)`),
+      listVisits: q('SELECT * FROM visits WHERE started_at >= ?'),
+      listPlays: q('SELECT * FROM plays WHERE started_at >= ?'),
+      deleteVisits: q('DELETE FROM visits WHERE started_at < ?'),
       listTracks: q('SELECT * FROM default_tracks'),
       putTrack: q(`INSERT INTO default_tracks (song_id, code, by, updated_at) VALUES (@songId, @code, @by, @updatedAt)
                    ON CONFLICT(song_id) DO UPDATE SET code = excluded.code, by = excluded.by, updated_at = excluded.updated_at`),
@@ -81,6 +105,18 @@ export class SqliteStore {
   async putSession(s) { this.sql.putSession.run(s); return s; }
   async deleteExpiredSessions(now) { this.sql.pruneSessions.run(now); }
   async deleteSession(key) { this.sql.deleteSession.run(key); }
+
+  async getLobby(code) { return lobby(this.sql.getLobby.get(code)) || null; }
+  async putLobby(l) { this.sql.putLobby.run({ ...l, course: JSON.stringify(l.course), league: JSON.stringify(l.league) }); }
+  async pruneLobbies(before, keep) { this.sql.pruneLobbies.run(before, keep); }
+
+  async getVisit(id) { return visit(this.sql.getVisit.get(id)) || null; }
+  async putVisit(v) { this.sql.putVisit.run(v); }
+  async countVisits(visitor) { return this.sql.countVisits.get(visitor).n; }
+  async putPlay(p) { this.sql.putPlay.run({ ...p, finished: p.finished ? 1 : 0 }); }
+  async listVisits(since) { return this.sql.listVisits.all(since).map(visit); }
+  async listPlays(since) { return this.sql.listPlays.all(since).map(play); }
+  async deleteVisitsBefore(time) { this.sql.deleteVisits.run(time); }
 
   async listDefaultTracks() { return this.sql.listTracks.all().map(track); }
   async putDefaultTrack(t) { this.sql.putTrack.run(t); return t; }

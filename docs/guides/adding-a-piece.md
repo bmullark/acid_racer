@@ -1,6 +1,6 @@
 # Adding a Piece
 
-A new track piece touches the catalogue, the track model, sometimes the AI, and the docs. Example: a "chicane".
+A new piece touches the catalogue, the track model, sometimes the AI, and always the docs. We'll add a chicane.
 
 1. **Catalogue** - add it to `PIECES` in `src/sim/pieces.js`:
    ```js

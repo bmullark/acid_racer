@@ -1,6 +1,6 @@
 # Adding a Song
 
-You can import any of your own Ableton projects. The importer reads the tempo and the position of every clip, turns named clips into cues, copies the audio, and gives you a starter track.
+Got a tune of your own? Bring it in. The importer works from an Ableton project. The importer reads the tempo and the position of every clip, turns named clips into cues, copies the audio, and gives you a starter track.
 
 ## You need
 

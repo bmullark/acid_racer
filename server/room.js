@@ -82,11 +82,11 @@ export class Room {
     return { ok: true };
   }
 
-  leave(id, now) {
+  leave(id) {
     if (!this.players.delete(id)) return;
     if (this.hostId === id) this.hostId = (this.racers[0] ?? [...this.players.values()][0])?.id ?? null;     // the next racer hosts
     this.announce();
-    if (this.phase === 'racing') this.checkDone(now);
+    if (this.phase === 'racing') this.checkDone();
   }
 
   // ------------------------------------------------------------------ lobby
@@ -107,11 +107,17 @@ export class Room {
 
   /** Host starts a league over library ids: the first one is raced next. */
   startLeague(id, songs) {
+    if (this.isPublic || id !== this.hostId || !this.between || !this.useLeague(songs)) return false;
+    this.reset();
+    return true;
+  }
+
+  /** Put the room on a new league, at its first track. False when the list cannot be raced. */
+  useLeague(songs) {
     const clean = cleanLeagueSongs(songs);
-    if (this.isPublic || id !== this.hostId || !this.between || !clean) return false;
+    if (!clean) return false;
     this.league = new RoomLeague(clean);
     this.course = this.league.course;
-    this.reset();
     return true;
   }
 
@@ -187,7 +193,7 @@ export class Room {
     p.finished = true; p.ms = Math.round(t);
     if (!this.firstFinishAt) this.firstFinishAt = now;
     this.broadcast({ t: 'finish', id, ms: p.ms });
-    this.checkDone(now);
+    this.checkDone();
   }
 
   /** Move the phases along. Call a few times a second. */
@@ -197,10 +203,8 @@ export class Room {
     if (this.phase === 'racing' && this.firstFinishAt && now - this.firstFinishAt > FINISH_GRACE_MS) this.endRace();
   }
 
-  checkDone(now) {
-    if (this.phase !== 'racing') return;
-    if (this.racers.every((p) => p.finished)) this.endRace();
-    else void now;
+  checkDone() {
+    if (this.phase === 'racing' && this.racers.every((p) => p.finished)) this.endRace();
   }
 
   endRace() {

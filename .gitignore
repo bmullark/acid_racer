@@ -12,3 +12,6 @@ server/dev-data.json
 
 server/data/
 server/dev-data.json.imported
+
+# where deploy.sh sends it
+deploy/server

@@ -20,6 +20,7 @@ export class RoomLeague {
     this.names = {};
   }
 
+  get songs() { return this.league.courseIds; }
   get course() { return { songId: this.league.courseId }; }
   get done() { return this.league.done; }
 

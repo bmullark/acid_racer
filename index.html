@@ -9,16 +9,16 @@
   <meta name="theme-color" content="#000000" />
   <title>ACID RACER</title>
   <link rel="icon" href="data:," />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+  <meta name="description" content="Build a track to a tune, then race it while the music reacts to how you drive. A 90s-style anti-gravity racer in the browser." />
+  <link rel="preload" href="/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body>
   <canvas id="view"></canvas>
 
-  <!-- ===================== BUILDER ===================== -->
   <!-- ===================== MENU ===================== -->
   <div id="menu"></div>
 
+  <!-- ===================== BUILDER ===================== -->
   <div id="build-ui" class="hidden">
     <header id="topbar" class="panel">
       <div class="logo">ACID<span>RACER</span></div>
@@ -113,7 +113,7 @@
   </div>
 
   <div id="rotate-hint">TURN YOUR PHONE SIDEWAYS<br />TO RACE</div>
-  <div id="loading"><div>RENDERING DEMO TRACK…</div></div>
+  <div id="loading"><div class="logo">ACID<span>RACER</span></div><p>WARMING UP THE ENGINES…</p></div>
   <div id="toast" class="hidden"></div>
   <div id="crt"></div>
 

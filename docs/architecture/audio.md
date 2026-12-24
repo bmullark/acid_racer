@@ -1,6 +1,6 @@
 # Audio
 
-All in `src/audio/`. `AudioEngine` (`engine.js`) is the facade the rest of the game uses; everything else is a collaborator it owns.
+The music isn't playing over the race; it's in it. All of this lives in `src/audio/`. `AudioEngine` (`engine.js`) is the facade the rest of the game uses; everything else is a collaborator it owns.
 
 | File | Role |
 |---|---|

@@ -31,6 +31,7 @@ export function accountScreen(menu) {
       ? 'You are an admin. To change a track everyone races: BUILD TRACK, pick the song from LIBRARY, edit it, then SAVE AS DEFAULT. SHIPPED TRACK puts the original back.'
       : 'Logged in.'),
     el('div', { class: 'menu-list' },
+      user.admin ? menu.button('SITE STATS', () => menu.show('stats'), 'go') : null,
       menu.button('LOG OUT', async () => { await account.signOut(); toast('LOGGED OUT'); menu.show('main'); }),
       menu.button('◀ BACK', () => menu.show('main'))));
 }

@@ -12,9 +12,11 @@ import { createDefaultTracks } from './defaultTracks.js';
  *   PUT    /tracks/:songId  { code }               admin only: make this the song's default track
  *   DELETE /tracks/:songId                         admin only: back to the track the song shipped with
  *
+ *   GET    /stats?days=n                           admin only: visitor numbers (server/analytics.js)
+ *
  * Returns a handler `(request, parts, reply) => Response | null`; null means "not one of mine".
  */
-export function createAccountRoutes(store, { now, json, fail }) {
+export function createAccountRoutes(store, { now, json, fail, analytics }) {
   const accounts = createAccounts(store, { now });
   const tracks = createDefaultTracks(store, { now });
   const body = (request) => request.json().catch(() => null);
@@ -43,8 +45,16 @@ export function createAccountRoutes(store, { now, json, fail }) {
     return answer(request.method === 'PUT' ? await tracks.save(songId, await body(request), user) : await tracks.remove(songId));
   }
 
+  async function stats(request) {
+    if (request.method !== 'GET') return fail(405, 'method not allowed');
+    const user = await accounts.userFor(request);
+    if (!user?.admin) return fail(403, 'only an admin can see the numbers');
+    return json(await analytics.report(new URL(request.url).searchParams.get('days') ?? undefined));
+  }
+
   return async function route(request, parts) {
     if (parts[0] === 'auth') return auth(parts[1], request);
+    if (parts[0] === 'stats') return stats(request);
     if (parts[0] === 'tracks') return defaultTracks(parts[1], request);
     return null;
   };

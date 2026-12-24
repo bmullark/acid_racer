@@ -1,5 +1,7 @@
 # Testing
 
+If it's a rule, it has a test. If it's a picture or a sound, you have to look at it or listen to it, and there's a checklist for that below.
+
 ```bash
 npm run check     # lint + unit tests + production build
 npm test          # unit tests only (node --test test/*.test.mjs)
@@ -14,7 +16,7 @@ Node's built-in runner; no browser needed because `src/sim/` is pure.
 |---|---|
 | `track.test.mjs` | Length, surface continuity, jump net rise and gap/ramp flags, corner walls on the outside only, wall pads and orb trails, pickup ordering, pints from cues |
 | `ship.test.mjs` | AI finishes at 90/120/160 BPM with no falls; centred driving clears jumps; braking into a jump no longer loops respawns; hop clears a box (and not hopping crashes); trick landings boost; pints are player-only; respawn never lands on a jump |
-| `layouts.test.mjs` | The John B Keane layout: only known pieces/zones/items, exactly 724 beats, never crosses itself, a pint for every drink cue and none on a gauntlet, wormhole followed by a jump |
+| `layouts.test.mjs` | Every shipped track: known pieces, zones and items, the right length for its song, never crosses itself |
 | `util.test.mjs` | Tempo conversion, formatting, math helpers, the seeded RNG |
 | `helpers.mjs` | `runShip()` drives a ship over a track and counts events |
 
@@ -38,7 +40,8 @@ Rendering and audio aren't unit tested (brittle, and they need a GPU/audio devic
 2. Pick a library song: pieces, timeline cues and the pint count appear; the track is as long as the song.
 3. Select pieces from the palette, timeline and the 3D view; undo/redo; export and re-import.
 4. Race: countdown on the beat, music starts on GO, rivals move, HUD updates, finish shows results, `R` retries only from the results card (not mid-race), `Esc` exits. Tap `F` with orbs: a bolt flies straight; `F` + Down with 3 pints: the rear weapon.
-5. Exercise what you changed: a jump (and a hop), a wall ride, a corner wall, a pint, a wormhole (cockpit view, filter sweep opening at the exit).
+5. The menu on a phone: in the browser's device mode, open each screen at 375 x 667 and 667 x 375. Nothing should be cut off at the side or the top.
+6. Exercise what you changed: a jump (and a hop), a wall ride, a corner wall, a pint, a wormhole (cockpit view, filter sweep opening at the exit).
 
 ## The `window.__acid` hook
 
@@ -61,4 +64,4 @@ Headless Chrome with `puppeteer-core` works well: launch with `--use-angle=swift
 
 ## Newer suites
 
-`terrain.test.mjs` (loops, steeps, sweeps), `gameplay.test.mjs` (weapons, portals/warp, themes), `share.test.mjs` (share codes and the append-only id tables), `server.test.mjs` (the race API against `MemoryStore`).
+`terrain.test.mjs` (loops, steeps, sweeps), `gameplay.test.mjs` (weapons, portals/warp, themes), `share.test.mjs` (share codes and the append-only id tables), `server.test.mjs` (the race API against `MemoryStore`), `room.test.mjs` and `netServer.test.mjs` (room rules, then real sockets), `lobbies.test.mjs` (reusable links), `analytics.test.mjs` (visitor numbers, and what must never be stored).

@@ -1,6 +1,6 @@
 # Terrain: steeps, sweeps, loops and corkscrews
 
-Four families of piece that make a circuit feel less like a flat ribbon.
+Left and right will only get you so far. These are the pieces that go everywhere else.
 
 | Piece | Length | What it does |
 |---|---|---|
@@ -22,6 +22,3 @@ Four families of piece that make a circuit feel less like a flat ribbon.
 
 See [Simulation: Loops](../architecture/simulation.md#loops-loopjs) for the maths and the per-sample normal that makes a loop fit the `(s, x, y)` model. A turning corkscrew is the same loop with curvature: the centre line already turns its heading while it circles, and the road's sideways axis stays level. A corkscrew rolls that sideways axis instead: each sample keeps the roll as `rollS` / `rollC`, the surface height gains `x * rollS`, its sideways reach shrinks by `rollC`, and the ship is glued on as in a loop ([decision 041](../decisions/041-corkscrews-and-hairpins.md)).
 
-## In the John B Keane track
-
-The hand-built layout uses all three: a steep climb and drop closing drop 1a, a long sweep in drop 2b, and a loop right after the jump in the final drop (`tools/layouts/john-b-keane.mjs`; `song.json`'s `layout` is regenerated from it).

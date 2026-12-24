@@ -1,6 +1,6 @@
 # Generating a track from a song
 
-For a song with no hand-built layout, the importer builds the track from the song's own arrangement (`tools/lib/generateFromEvents.mjs`). Every shipped track is generated (John B Keane's hand-built layout was retired with the move to race pace).
+Hand-building a six-minute track is a labour of love. Doing it for the whole catalogue is just labour, so the importer does it. For a song with no hand-built layout, the importer builds the track from the song's own arrangement (`tools/lib/generateFromEvents.mjs`). Every shipped track is generated (John B Keane's hand-built layout was retired with the move to race pace).
 
 ## How it reads the song
 

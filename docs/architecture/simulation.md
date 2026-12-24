@@ -1,6 +1,6 @@
 # Simulation
 
-Everything here lives in `src/sim/` and has no browser dependencies. It runs under `node --test`.
+The rules of the race, and nothing but. Everything here lives in `src/sim/` and has no browser dependencies. It runs under `node --test`.
 
 ## Tempo sync: one beat of the song = 15.5 units
 

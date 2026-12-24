@@ -1,6 +1,6 @@
 # Weapons
 
-Pints aren't only a boost: each one adds a **charge**. When you hold enough (3 by default) press **F + Down** (Down first or F first, either works; **REAR** on touch) to fire the track's rear weapon. The HUD shows ●●○ pips and the weapon's name; it lights up when you're ready.
+A pint in this game is never wasted. As well as the boost, each one adds a **charge**. When you hold enough (3 by default) press **F + Down** (Down first or F first, either works; **REAR** on touch) to fire the track's rear weapon. The HUD shows ●●○ pips and the weapon's name; it lights up when you're ready.
 
 | Weapon | Effect | Default |
 |---|---|---|

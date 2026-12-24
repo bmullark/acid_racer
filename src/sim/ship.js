@@ -268,7 +268,7 @@ export class Ship {
   respawn(track) {
     const s = Math.max(0, this.checkpoint - 2);
     const S = track.sample(s);
-    this.s = s; this.x = 0; this.vx = 0; this.vs = V0 * 0.9; this.spin = 0; this.pintHold = 0; this.slowMul = 1; this.slowT = 0; this.warp = 0; this.warp = 0;
+    this.s = s; this.x = 0; this.vx = 0; this.vs = V0 * 0.9; this.spin = 0; this.pintHold = 0; this.slowMul = 1; this.slowT = 0; this.warp = 0;
     this.y = track.height(S, 0) + HOVER; this.vy = 0;
     this.grounded = true; this.airTime = 0;
     this.crashEnv = 1; this.invuln = 1.5; this.boostEnv = 0; this.trickHold = 0;

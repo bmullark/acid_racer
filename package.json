@@ -2,6 +2,9 @@
   "name": "acid-racer",
   "version": "0.1.0",
   "private": true,
+  "description": "A browser racing game where you build the track against a song and the music reacts to how you race.",
+  "homepage": "https://acidracer.ie",
+  "repository": "github:bmullark/acid_racer",
   "license": "MIT",
   "type": "module",
   "scripts": {

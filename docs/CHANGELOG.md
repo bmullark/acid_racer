@@ -1,10 +1,20 @@
 # Changelog
 
-What changed and when, newest first. Dates are approximate for the earlier items (the project was built across a few long sessions). Decisions: [decisions/](decisions/README.md).
+What changed, newest first. The reasoning behind the bigger calls is in the [decision records](decisions/README.md).
+
+## Names, lobbies that last, visitor numbers and proper phone menus  (branch `feat/lobby-names-analytics-mobile`)
+
+* **Everyone gets a name.** Joining by link skipped the only screen with a name box, so guests were all "RACER". The box is now on the racer screen, which everybody going online passes through.
+* **Private lobby links can be reused**, after everyone has left and after a server restart ([decision 043](decisions/043-reusable-lobbies.md)). If you drop out, the menu offers **REJOIN**. A phone that goes quiet is dropped after half a minute, so it can't sit there as host.
+* **Visitor numbers without cookies**: visits, where they came from, tracks raced and time on the site, for admins in **SITE STATS** or `npm run admin -- stats` ([visitor numbers](features/analytics.md), [decision 044](decisions/044-cookieless-analytics.md)). There's a **PRIVACY** page, and the font is now served from the site.
+* **The menus fit a phone**, both ways up, and the loading screen has the logo on it.
+* **Security:** `?server=` on the address now only works on a local page. On the live site, a doctored link could have sent a player's login token to someone else's server.
+* **Fixed:** importing a file with pieces the game doesn't know wrecked the track you had open. Results are built as text, never HTML. Request bodies are capped at 64 KB.
+* **GITHUB** link in the footer, and the docs were rewritten.
 
 ## Deploy fix
 
-* `better-sqlite3` pinned to 11.10.0, which has ready-made Node 20 builds (the server's Node; 12.x needs Node 22) ([deployment](deployment.md#release)).
+* `better-sqlite3` pinned to 11.10.0, which has ready-made Node 20 builds (the server's Node; 12.x needs Node 22) ([deployment](deployment.md#releasing)).
 
 ## Race intro, songs in step with the race, combo tricks, a cleaner mix  (branch `feat/room-leagues`)
 
@@ -24,7 +34,7 @@ What changed and when, newest first. Dates are approximate for the earlier items
 
 ## Leagues in rooms, change track between races, John B Keane follows its mp3  (branch `feat/room-leagues`)
 
-* **Private rooms race leagues**: LEAGUE and SPRINT LEAGUE when opening a room or from the host's CHANGE TRACK. Points per finishing position, the table in the lobby, NEXT RACE after the results ([online-racing.md](features/online-racing.md#leagues-in-a-room)).
+* **Private rooms race leagues**: LEAGUE and SPRINT LEAGUE when opening a room or from the host's CHANGE TRACK. Points per finishing position, the table in the lobby, NEXT RACE after the results ([online-racing.md](features/online-racing.md#leagues)).
 * **The music is credited to YERRMAAN** on THE MUSIC screen, the radio card and in both licences.
 * **CHANGE TRACK** in a private room, in the lobby or after the results: the room moves on to another track without anyone leaving.
 * **John B Keane races to `moderation.mp3`'s arrangement**: the set's kick and bass came in 5 bars early and broke down 8 bars late compared with the mix, so the generated track's first break was in the wrong place. New `import-song --fit-drums` lets the mix's low end decide ([decision 040](decisions/040-mix-decides-the-drums.md)). The drink / moderation cues were checked against the mix and already lined up.
@@ -51,7 +61,7 @@ What changed and when, newest first. Dates are approximate for the earlier items
 * **Orb shots**: one orb is one shot, you carry up to five. A shot flies straight out of the nose instead of following the road, smashes the first obstacle it touches, and jolts the racer it hits; the third hit on the same racer stalls them.
 * **Fix:** the orb shot's cooldown never ran out, so only one orb shot could be fired per race.
 * **Accounts**: SIGN IN on the landing page, to create an account or sign in (name + password). Admins get **SAVE AS DEFAULT** and **SHIPPED TRACK** in the builder for library songs: the edited track is what everyone races for that song, in quick races, leagues and online ([decision 035](decisions/035-accounts.md), [deployment](deployment.md#admins)).
-* **acidracer.ie**: `deploy/nginx-acidracer-ie.conf` serves the same site under the new domain (www redirects to it); setup in [deployment](deployment.md#acidracerie). Deploys reload PM2 with `--update-env`.
+* **acidracer.ie**: `deploy/nginx-acidracer-ie.conf` serves the same site under the new domain (www redirects to it); setup in [deployment](deployment.md). Deploys reload PM2 with `--update-env`.
 * The server accepts tracks up to 20,000 units long (the library's own tracks had outgrown the old 12,000 limit).
 
 ## Race pace, volume controls, a Rubberbandits track  (branch `feat/radio-entry-points`)
@@ -108,7 +118,7 @@ What changed and when, newest first. Dates are approximate for the earlier items
 
 ## Test deployment  (branch `feature/drift-pump-online`)
 
-* **Live at https://acidracer.mullark.ie** on the Hetzner box shared with indy-kitty: nginx serves the build and proxies `/api` and `/ws` to a PM2 process; the whole site is behind basic auth because it hosts unreleased songs ([030](decisions/030-hetzner-test-deployment.md), [deployment.md](deployment.md)). `./deploy/deploy.sh` releases; `server/dev.mjs` honours `HOST`.
+* **Live at https://acidracer.mullark.ie** on a shared Hetzner box: nginx serves the build and proxies `/api` and `/ws` to a PM2 process; the whole site is behind basic auth because it hosts unreleased songs ([030](decisions/030-hetzner-test-deployment.md), [deployment.md](deployment.md)). `./deploy/deploy.sh` releases; `server/dev.mjs` honours `HOST`.
 
 ## Turning, drift, pump track and live racing  (branch `feature/drift-pump-online`)
 
@@ -150,10 +160,9 @@ What changed and when, newest first. Dates are approximate for the earlier items
 ## Modular restructure and documentation  (branch `feature/wormhole-and-restructure`)
 
 * Split the single-file prototype into `sim/`, `audio/`, `gfx/`, `race/`, `ui/`, `app/`, `util/`, `styles/` with a shared `app` context, a soft 300-line cap and ESLint ([004](decisions/004-pure-sim-layering.md), [017](decisions/017-workflow.md)).
-* Wrote `CLAUDE.md`, the `docs/` tree, standards and guides, adopting the rules from the author's `indy-kitty` project.
+* Wrote `CLAUDE.md`, the `docs/` tree, standards and guides.
 * Fixed the demo-load hang: the offline render of one 4000-node graph took 76 s; chunked rendering (8-bar chunks plus a 5 s tail) brings it to about 5 s.
 * **Wormhole:** closed light tube, cockpit camera blend, filter sweep, ghosted in the builder ([010](decisions/010-wormhole.md)); placed in the final drop of the John B Keane track before the jump finish.
-* Repo created (private) at `bmullark/acid_racer`, baseline `main` plus the feature branch pushed.
 
 ## Songs, pints and a track that fits  (on `main`)
 

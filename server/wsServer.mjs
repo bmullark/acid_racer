@@ -1,82 +1,83 @@
 import { WebSocketServer } from 'ws';
 import crypto from 'node:crypto';
 import { Room, validCourse } from './room.js';
+import { Lobbies } from './lobbies.js';
+import { MemoryStore } from './store.js';
 import { coursePool, findPublicRoom } from './matchmaking.js';
-import { SNAPSHOT_HZ, MAX_MESSAGE_BYTES, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from '../src/net/protocol.js';
+import { SNAPSHOT_HZ, MAX_MESSAGE_BYTES } from '../src/net/protocol.js';
 
 const MAX_ROOMS = 200;
 const TICK_MS = 1000 / SNAPSHOT_HZ;
 
-/** A short random room code. */
-function makeCode(taken) {
-  for (;;) {
-    let code = '';
-    const bytes = crypto.randomBytes(ROOM_CODE_LENGTH);
-    for (const b of bytes) code += ROOM_CODE_ALPHABET[b % ROOM_CODE_ALPHABET.length];
-    if (!taken.has(code)) return code;
-  }
-}
+const HEARTBEAT_MS = 15000;               // a phone that locks or loses signal never says goodbye: two missed beats and it has left
 
 /**
  * Attach live rooms to a Node http server at `path` (default /ws). One connection = one player.
  * The Room does all the thinking; this file only turns sockets into method calls (and a Cloudflare Durable
- * Object would be a second adapter doing the same).
+ * Object would be a second adapter doing the same). `store` keeps private rooms' codes so their links can be reused.
  * @returns {{ close: () => void, rooms: Map<string, Room> }}
  */
-export function attachRooms(server, { path = '/ws', now = () => Date.now() } = {}) {
+export function attachRooms(server, { path = '/ws', now = () => Date.now(), store = new MemoryStore(), heartbeatMs = HEARTBEAT_MS } = {}) {
   const wss = new WebSocketServer({ server, path, maxPayload: MAX_MESSAGE_BYTES });
   const rooms = new Map();
+  const lobbies = new Lobbies(store, { now });
   const sockets = new Map();                  // player id -> socket
   const roomOf = new Map();                   // player id -> room
 
   const send = (id, message) => { const ws = sockets.get(id); if (ws && ws.readyState === 1) ws.send(JSON.stringify(message)); };
   const fail = (id, message) => send(id, { t: 'error', message });
 
+  const remember = (room) => lobbies.remember(room).catch((e) => console.error('could not remember the lobby', e));
+
+  /** Put a player in a room (opening it if it is new). A lookup may have come first, so check they are still here and still roomless. */
+  function enter(id, room, msg, course) {
+    if (!sockets.has(id) || roomOf.has(id)) return false;
+    if (!rooms.has(room.code) && rooms.size >= MAX_ROOMS) { fail(id, 'the server is full, try again later'); return false; }
+    const result = room.join(id, msg, course);
+    if (!result.ok) { fail(id, result.error); return false; }
+    rooms.set(room.code, room);
+    roomOf.set(id, room);
+    return true;
+  }
+
   function leave(id) {
     const room = roomOf.get(id);
     roomOf.delete(id);
     if (!room) return;
-    room.leave(id, now());
-    if (room.isEmpty) rooms.delete(room.code);
+    room.leave(id);
+    if (room.isEmpty) { rooms.delete(room.code); remember(room); }
   }
 
-  function handle(id, msg) {
+  async function handle(id, msg) {
     const t = now();
     const room = roomOf.get(id);
     switch (msg.t) {
       case 'ping': send(id, { t: 'pong', c: msg.c, s: t }); break;
       case 'create': {
         if (room) return fail(id, 'you are already in a room');
-        if (rooms.size >= MAX_ROOMS) return fail(id, 'the server is full, try again later');
         if (!validCourse(msg.course)) return fail(id, 'that track cannot be raced');
-        const created = new Room(makeCode(rooms), { send });
-        rooms.set(created.code, created);
-        roomOf.set(id, created);
-        created.join(id, msg, msg.course);
+        const created = new Room(await lobbies.freeCode(rooms), { send });
+        if (!enter(id, created, msg, msg.course)) return;
         if (msg.league !== undefined && !created.startLeague(id, msg.league)) fail(id, 'that league cannot be raced: the room races one track');
+        remember(created);
         break;
       }
       case 'quick': {
         if (room) return fail(id, 'you are already in a room');
         const pool = coursePool(msg.songs);
         if (!pool.length) return fail(id, 'no tracks to race');
-        let target = findPublicRoom(rooms.values(), pool);
-        if (!target) {
-          if (rooms.size >= MAX_ROOMS) return fail(id, 'the server is full, try again later');
-          target = new Room(makeCode(rooms), { send, isPublic: true, pool });
-          rooms.set(target.code, target);
-          target.join(id, msg, pool[Math.floor(Math.random() * pool.length)]);
-        } else if (!target.join(id, msg).ok) return fail(id, 'room is full');
-        roomOf.set(id, target);
+        const code = await lobbies.freeCode(rooms);
+        const open = findPublicRoom(rooms.values(), pool);
+        enter(id, open ?? new Room(code, { send, isPublic: true, pool }), msg, pool[Math.floor(Math.random() * pool.length)]);
         break;
       }
       case 'join': {
         if (room) return fail(id, 'you are already in a room');
-        const target = rooms.get(String(msg.room || '').toUpperCase());
+        const code = String(msg.room || '').toUpperCase();
+        const reopened = rooms.has(code) ? null : await lobbies.reopen(code, { send });
+        const target = rooms.get(code) ?? reopened;             // someone else may have reopened it while we looked
         if (!target) return fail(id, 'no such room');
-        const result = target.join(id, msg);
-        if (!result.ok) return fail(id, result.error);
-        roomOf.set(id, target);
+        enter(id, target, msg);
         break;
       }
       case 'leave': leave(id); break;
@@ -102,10 +103,12 @@ export function attachRooms(server, { path = '/ws', now = () => Date.now() } = {
   wss.on('connection', (ws) => {
     const id = crypto.randomUUID().slice(0, 8);
     sockets.set(id, ws);
+    ws.isAlive = true;
+    ws.on('pong', () => { ws.isAlive = true; });
     ws.on('message', (data) => {
       let msg;
       try { msg = JSON.parse(data.toString()); } catch (e) { return; }
-      if (msg && typeof msg === 'object' && typeof msg.t === 'string') handle(id, msg);
+      if (msg && typeof msg === 'object' && typeof msg.t === 'string') handle(id, msg).catch((e) => { console.error(e); fail(id, 'server error'); });
     });
     ws.on('close', () => { leave(id); sockets.delete(id); });
     ws.on('error', () => ws.close());
@@ -120,5 +123,13 @@ export function attachRooms(server, { path = '/ws', now = () => Date.now() } = {
     }
   }, TICK_MS);
 
-  return { rooms, close: () => { clearInterval(timer); wss.close(); for (const ws of sockets.values()) ws.terminate(); } };
+  const heartbeat = setInterval(() => {
+    for (const ws of sockets.values()) {
+      if (!ws.isAlive) { ws.terminate(); continue; }
+      ws.isAlive = false;
+      ws.ping();
+    }
+  }, heartbeatMs);
+
+  return { rooms, close: () => { clearInterval(timer); clearInterval(heartbeat); wss.close(); for (const ws of sockets.values()) ws.terminate(); } };
 }

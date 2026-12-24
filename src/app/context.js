@@ -22,12 +22,14 @@ import { $ } from '../util/dom.js';
  *   radio    the menu's radio (audio/menuRadio.js, set by main.js)
  *   sound    the player's volume settings (app/soundSettings.js, set by main.js)
  *   account  the player's account on the race server (net/account.js, set by main.js)
+ *   visit    this visit, for the cookieless visitor numbers (net/visit.js, set by main.js)
+ *   roomInvite  a room link that was opened ({ code }), or the room just dropped out of ({ code, dropped }), or null
  *   mode     'menu' | 'build' | 'race'
  *   league   the league in progress, or null (race/league.js)
  *   challenge  a challenge link that was opened, or null (share/challenge.js)
  */
 export function createApp() {
-  const app = { mode: 'menu', league: null, challenge: null, character: DEFAULT_CHARACTER };
+  const app = { mode: 'menu', league: null, challenge: null, roomInvite: null, character: DEFAULT_CHARACTER };
   app.world = new World($('view'));
   app.audio = new AudioEngine();
   app.project = new Project();

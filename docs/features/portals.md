@@ -1,6 +1,6 @@
 # Portals
 
-Place a **Ghost Portal** (a bobbing blue ghost) or a **Tablet Portal** (a white pill with three red diamonds) on any piece from the inspector's ITEMS row. Each sits in its own off-centre lane (a different one per piece) and is small, with a spinning halo: you have to **aim** at it. The pickup window is 1.7 units either side (`PORTAL_REACH_X`), against 8 units of road each side.
+Small, off to one side, and well worth the bother of hitting. Place a **Ghost Portal** (a bobbing blue ghost) or a **Tablet Portal** (a white pill with three red diamonds) on any piece from the inspector's ITEMS row. Each sits in its own off-centre lane (a different one per piece) and is small, with a spinning halo: you have to **aim** at it. The pickup window is 1.7 units either side (`PORTAL_REACH_X`), against 8 units of road each side.
 
 Hit one and you get the **warp**, in the spirit of the mask in Crash Team Racing:
 

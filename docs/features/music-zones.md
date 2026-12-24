@@ -1,6 +1,6 @@
-# Music Zones
+# Music zones
 
-A zone is a per-piece audio treatment, chosen in the inspector. While the player is on a zone piece, `ReactiveMix` applies it; leaving the zone opens everything back up (opening is fast, the "snap").
+Every DJ has a few tricks for a breakdown. These are the track's. A zone is a per-piece audio treatment, chosen in the inspector. While the player is on a zone piece, `ReactiveMix` applies it; leaving the zone opens everything back up (opening is fast, the "snap").
 
 Definitions: `src/sim/zones.js`. Audio: `src/audio/reactiveMix.js`.
 

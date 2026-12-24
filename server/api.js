@@ -1,6 +1,7 @@
 import { validateRaceCode, cleanName, LIMITS } from './validate.js';
 import { Presence } from './presence.js';
 import { createAccountRoutes } from './accountRoutes.js';
+import { createAnalytics } from './analytics.js';
 
 const ID_LENGTH = 12;
 const MAX_LIST = 50;
@@ -27,6 +28,8 @@ const publicRace = (r) => ({ id: r.id, code: r.code, name: r.name, songId: r.son
  *   POST /races/:id/runs          { name, timeMs }               submit a time
  *   GET  /races/:id/leaderboard                                  best time per name
  *   POST /presence                { id }                        an open tab's heartbeat: { online }
+ *   POST /visits, POST /visits/:id/plays                          cookieless visitor numbers (server/analytics.js)
+ *   GET  /stats?days=n                                           those numbers, for an admin
  *   /auth/..., /tracks/...                                       accounts and the default tracks (server/accountRoutes.js)
  *
  * Paths may carry an /api prefix (nginx forwards /api/... unchanged).
@@ -34,7 +37,8 @@ const publicRace = (r) => ({ id: r.id, code: r.code, name: r.name, songId: r.son
  * See docs/architecture/online.md for the plan this is stage 2 of.
  */
 export function createApi(store, { now = () => Date.now(), presence = new Presence({ now }) } = {}) {
-  const accountRoutes = createAccountRoutes(store, { now, json, fail });
+  const analytics = createAnalytics(store, { now });
+  const accountRoutes = createAccountRoutes(store, { now, json, fail, analytics });
 
   async function publish(request) {
     const body = await request.json().catch(() => null);
@@ -86,7 +90,15 @@ export function createApi(store, { now = () => Date.now(), presence = new Presen
     return online === null ? fail(400, 'bad id') : json({ online });
   }
 
-  return async function handle(request) {
+  async function record(request, visitId, sub, client) {
+    if (request.method !== 'POST') return fail(405, 'method not allowed');
+    if (visitId && sub !== 'plays') return fail(404, 'not found');
+    const body = await request.json().catch(() => null);
+    return json({ counted: visitId ? await analytics.play(visitId, body) : await analytics.visit(body, client) });
+  }
+
+  /** `client` is what the transport knows about the caller: { ip, userAgent }. */
+  return async function handle(request, client = {}) {
     const url = new URL(request.url);
     const parts = url.pathname.split('/').filter(Boolean);
     if (parts[0] === 'api') parts.shift();
@@ -96,6 +108,7 @@ export function createApi(store, { now = () => Date.now(), presence = new Presen
     try {
       const answered = await accountRoutes(request, parts);
       if (answered) return answered;
+      if (parts[0] === 'visits') return await record(request, id, sub, client);
       if (parts[0] !== 'races') return fail(404, 'not found');
       if (!id) return method === 'POST' ? await publish(request) : method === 'GET' ? await browse(url) : fail(405, 'method not allowed');
       if (!sub) return method === 'GET' ? await fetchOne(id) : fail(405, 'method not allowed');

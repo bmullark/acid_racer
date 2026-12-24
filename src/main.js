@@ -12,6 +12,8 @@ import { toast } from './ui/toast.js';
 import { Menu } from './ui/menu/menu.js';
 import { bindRaceFlow } from './app/raceFlow.js';
 import { PresenceClient } from './net/presence.js';
+import { Visit, visitSource, optedOut } from './net/visit.js';
+import { isTouchDevice } from './ui/touchControls.js';
 import { MenuRadio } from './audio/menuRadio.js';
 import { SoundSettings } from './app/soundSettings.js';
 import { Account } from './net/account.js';
@@ -31,6 +33,8 @@ const refreshDefaultTrackControls = bindDefaultTrackControls(app);
 bindAccountButton(app);
 app.presence = new PresenceClient();
 app.presence.start();
+app.visit = new Visit();
+if (!optedOut(navigator)) app.visit.start({ source: visitSource(location, document.referrer), place: Intl.DateTimeFormat().resolvedOptions().timeZone, device: isTouchDevice() ? 'touch' : 'desktop' });
 app.radio = new MenuRadio();
 app.sound = new SoundSettings(app);
 app.menu = new Menu(app);
@@ -67,7 +71,7 @@ async function loadStartingSong() {
  */
 function readChallengeFromLink() {
   const room = roomCodeFromHash(location.hash);
-  if (room) { app.roomInvite = room; history.replaceState(null, '', location.pathname + location.search); return; }
+  if (room) { app.roomInvite = { code: room }; history.replaceState(null, '', location.pathname + location.search); return; }
   const join = joinCodeFromHash(location.hash), race = codeFromHash(location.hash);
   if (!join && !race) return;
   history.replaceState(null, '', location.pathname + location.search);
@@ -79,6 +83,10 @@ function readChallengeFromLink() {
 }
 
 readChallengeFromLink();
+window.addEventListener('hashchange', () => {             // a link opened in a tab that already has the game: no reload, only a new hash
+  readChallengeFromLink();
+  if (app.mode === 'menu' && !app.menu.online && app.menu.screen) app.menu.show('main');
+});
 loadStartingSong().then(() => {
   $('loading').classList.add('done');
   app.editor.refresh(true);

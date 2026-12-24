@@ -1,17 +1,19 @@
-# Development Standards & Conventions
+# Standards
+
+The house rules. None of them are complicated, and all of them are there because we were caught out at some stage.
 
 ## Core principles
 
-1. **Human readability is paramount.** Code is read far more than it is written. Name things for what they are, keep functions short, and put the *why* in a comment when the code can't say it.
+1. **Write it for the next person.** Code is read far more than it's written, and the next person is usually yourself with the context gone. Name things for what they are, keep functions short, and leave the *why* in a comment when the code can't say it.
 2. **One source of truth.** Constants in `src/sim/constants.js`; pieces in `pieces.js`; zones in `zones.js`; colours in `palette.js` and `tokens.css`. Never duplicate.
 3. **Small, composable files.** Build bottom-up: small single-purpose modules composed into a class that orchestrates them.
 4. **The sim is pure.** It runs in Node and is what the tests exercise.
-5. **Don't write code you don't need.** No handling for impossible cases, no abstractions for one use, no comments that restate the code.
+5. **Don't write code you don't need.** The best line is the one that isn't there. No handling for impossible cases, no abstractions for one use, no comments that restate the code.
 6. **Every non-trivial change ships with tests and docs**, and passes `npm run check`.
 
 ## File size and composition
 
-* **Soft cap ~300 lines** per file (ESLint `max-lines` warns; ~500+ is a defect). The largest file today is about 220 lines.
+* **Soft cap ~300 lines** per file (ESLint `max-lines` warns; ~500+ is a defect). The largest files today are about 280 lines.
 * One responsibility per file. If a file has a section comment like `// ---- pickups`, that section is probably its own module.
 * When you touch a file near the cap, split it *as part of the change*. Don't add to it and leave it oversized.
 * A class that orchestrates should read like a table of contents: short methods whose names describe the steps (`Ship.step`, `Track` construction, `Race.update`).
@@ -65,7 +67,7 @@ See [Testing](testing.md). Short version: sim, track layouts and tool logic have
 
 ## Dependencies
 
-Three.js is the only runtime dependency. Do not add a framework or a state library; the app is small enough that plain modules and one context are clearer. Dev dependencies: Vite, ESLint.
+Three.js is the game's only runtime dependency; the server adds `ws` and `better-sqlite3`. Do not add a framework or a state library; the app is small enough that plain modules and one context are clearer. Dev dependencies: Vite, ESLint.
 
 ## Branching and commits
 
@@ -82,7 +84,7 @@ chore/<name>      tooling, docs, refactors
 
 ## A note on TypeScript
 
-The code is JavaScript with JSDoc. The sim's shapes (`Track`, `Ship`, pickups, song cues) are small and stable, so a move to TypeScript would be a mechanical, low-risk step when it is wanted: `src/sim/` is already pure and has no `any`-style dynamism. It is deliberately not done yet to keep the build to a single dependency.
+The code is JavaScript with JSDoc. The sim's shapes (`Track`, `Ship`, pickups, song cues) are small and stable, so a move to TypeScript would be a mechanical, low-risk step when it is wanted: `src/sim/` is already pure and has no `any`-style dynamism. It hasn't been done because nothing has cried out for it yet.
 
 
 ## Append-only tables

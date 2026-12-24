@@ -1,6 +1,6 @@
 # Adding a Music Zone
 
-Example: a "flange" zone.
+Four or five steps and you're away. We'll add a "flange" zone.
 
 1. **Define it** - add to `ZONES` in `src/sim/zones.js` (`name`, `short` label for the inspector button, a linear-RGB `color` used for track tinting, and a one-line `note`). The inspector button, timeline stripe and track tint appear automatically.
 2. **Audio** - in `src/audio/reactiveMix.js`, add a branch where the other zones are handled (low-pass in `updateLowpass`, high-pass in `updateHighpass`, echo in `updateEchoAndLevel`, noise in `updateNoises`). Use `s.zone` and `s.zoneT` (0..1 through the run of pieces sharing the zone). Every parameter goes through `smooth()`.

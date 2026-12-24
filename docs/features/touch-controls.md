@@ -1,6 +1,6 @@
 # Touch controls and fullscreen
 
-Racing on a phone or tablet. The builder is still a desktop tool.
+Racing on the bus, basically. The game and all its menus work on a phone or tablet. The builder is still happier with a mouse.
 
 ## What the player sees
 
@@ -24,6 +24,14 @@ HOP in the air spins, as with Space. The controls are see-through and scale down
 * `ui/touchControls.js` composes the stick and the buttons. Each one captures its own pointer, so the two thumbs work independently. `setActive` shows them only for a race on a touch device (called from `app.setMode`), and lets go of anything held when the race ends.
 * `ui/fullscreen.js` wraps the Fullscreen API and asks for landscape on entry. The button is hidden where the API is missing.
 * `styles/touch.css` holds the layout, safe-area insets for notches, and disables page zoom, scroll and long-press menus.
+
+## The menus
+
+`styles/small-screens.css` refits the menu and the results card for a narrow (portrait) or short (landscape) screen:
+
+* Portrait is one column, and the racer cards fold up apart from the one you've picked. Landscape spreads out sideways.
+* The button that moves you on (**RACE**, **JOIN ROOM**) sticks to the bottom of the screen, however long the list above it.
+* Screens are centred with auto margins. `align-items: center` looks the same until a screen is taller than the phone, and then it cuts the top off where you can't scroll to it. We learned that one the hard way.
 
 ## iPhone
 

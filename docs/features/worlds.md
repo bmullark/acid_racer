@@ -1,6 +1,6 @@
 # Worlds
 
-A race can feel like a different place. Each project has a **theme**: `{ preset, custom }`.
+Same road, different planet. Each project has a **theme**: `{ preset, custom }`.
 
 | Preset | Look |
 |---|---|
