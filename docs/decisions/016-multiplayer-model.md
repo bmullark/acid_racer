@@ -1,10 +1,10 @@
 # 016. Live multiplayer: client-authoritative own ship, interpolated others, replay-verified results
 
-**Status:** Proposed
+**Status:** Accepted. Rooms were built as described in [028](028-live-rooms.md), on a plain Node server; replays have not been
 
 ## Context
 
-Multiple users should race on a built track.
+People should be able to race each other on a track one of them built.
 
 ## Decision
 

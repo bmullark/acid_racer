@@ -1,6 +1,6 @@
 # Adding a Weapon
 
-Weapons are data ([decision 012](../decisions/012-weapons.md)). Two cases: a new *entry* using an existing effect (a few lines), or a new *kind* of effect.
+Weapons are data ([decision 012](../decisions/012-weapons.md)). So it's either a few lines, if the effect already exists, or a bit of proper work if it doesn't.
 
 ## A new entry with an existing effect
 

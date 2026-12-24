@@ -44,7 +44,8 @@ Full documentation: [`docs/README.md`](docs/README.md) · why it is built this w
 | Race API | `server/api.js` · `validate.js` · `store.js` · `dev.mjs` (`npm run server`) |
 | Database | `server/sqliteStore.js` (schema + migrations) · `openStore.js` (DATA_DIR, legacy import) · `npm run admin` (`admin.mjs`, `adminCommands.js`) |
 | Accounts / admin-edited default tracks | `server/accounts.js` · `passwords.js` · `accountRoutes.js` · `defaultTracks.js` · `src/net/account.js` · `src/app/defaultTracks.js` · `src/ui/menu/accountScreen.js` |
-| Live rooms | `server/room.js` (rules, pure) · `server/wsServer.mjs` (sockets) · `src/net/` (protocol, clock, snapshots, session) · `src/race/onlineRace.js` |
+| Live rooms | `server/room.js` (rules, pure) · `server/wsServer.mjs` (sockets) · `server/lobbies.js` (remembered codes, so links can be reused) · `src/net/` (protocol, clock, snapshots, session) · `src/race/onlineRace.js` |
+| Visitor numbers (no cookies, no stored IPs) | `server/analytics.js` · `src/net/visit.js` · `src/ui/menu/{statsScreen,privacyScreen}.js` (keep the privacy page true to what is collected) |
 | Drift / pump | `src/sim/drift.js` · `src/sim/pump.js` |
 | AI drivers / ship collisions | `src/sim/aiDriver.js` · `src/sim/collisions.js` |
 | App context, mode switch | `src/app/context.js` |
@@ -54,7 +55,7 @@ Full documentation: [`docs/README.md`](docs/README.md) · why it is built this w
 | Race loop | `src/race/race.js` (composes `playerInput`, `cameraRig`, `hud`, `effects`, `playerEvents`...) |
 | Builder UI | `src/ui/editor.js` (composes `orbitCamera`, `piecePalette`, `inspector`, `timeline`, `hotkeys`) |
 | Audio | `src/audio/engine.js` (facade) · `graph.js` · `reactiveMix.js` · `soundEffects.js` · `analysis.js` · `demo.js` |
-| Styles | `src/styles/` (`tokens.css` first) |
+| Styles | `src/styles/` (`tokens.css` first, `small-screens.css` last: the menu on phones) |
 | Song import tool | `tools/import-song.mjs` + `tools/lib/` · hand-built tracks `tools/layouts/<id>.mjs` |
 | Song library data | `public/songs/index.json` + `public/songs/<id>/song.json` |
 | Tests | `test/*.test.mjs` (Node's built-in runner) |

@@ -19,8 +19,8 @@
 #countdown { position: absolute; top: 28%; width: 100%; text-align: center; font-size: 220px; line-height: 1; color: var(--acid); text-shadow: 6px 6px 0 var(--mag); }
 #hud-hint { position: absolute; bottom: 118px; width: 100%; text-align: center; color: var(--white); opacity: 0.85; transition: opacity 1s; }
 #hud-hint.dim { opacity: 0; }
-#results { position: absolute; z-index: 30; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; pointer-events: auto; }
-.results-card { background: var(--panel); border: 3px solid var(--acid); box-shadow: 8px 8px 0 var(--black); padding: 16px 28px; min-width: 460px; }
+#results { position: absolute; z-index: 30; inset: 0; background: var(--scrim); display: flex; overflow: auto; pointer-events: auto; }
+.results-card { margin: auto; max-width: 96%; background: var(--panel); border: 3px solid var(--acid); box-shadow: 8px 8px 0 var(--black); padding: 16px 28px; min-width: min(460px, 94%); }
 .results-card h2 { margin: 0 0 10px; font-size: 48px; color: var(--mag); letter-spacing: 6px; font-weight: normal; }
 .results-card table { width: 100%; border-collapse: collapse; font-size: 26px; }
 .results-card th { text-align: left; color: var(--muted); font-weight: normal; letter-spacing: 3px; font-size: 18px; }

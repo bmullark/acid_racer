@@ -1,79 +1,67 @@
-# Online: hosting, sharing and multiplayer
+# Online: sharing, the race API and live rooms
 
-Status: **stages 0, 2 (started) and 4 (basic) are implemented; stage 3 (replays, verified leaderboards) is not.** Share links work with no server; the race API stores and lists races; live head-to-head rooms work over WebSocket ([online racing](../features/online-racing.md)). Each stage is useful on its own and none forces a rewrite of the one before.
+Three ways to race someone, each needing a bit more server than the last:
 
-## What we have that makes this easy
+| | What it needs | State |
+|---|---|---|
+| **Share a track or a challenge** | Nothing. The whole track fits in the link | Built |
+| **The race API** | A small Node server and a SQLite file | Built, though nothing in the game publishes or browses races yet |
+| **Race live** | The same server, over a WebSocket | Built: private and public lobbies, leagues, chat, spectating |
+| **Ghosts and verified times** | Replays | Not built ([below](#replays-the-next-step)) |
 
-* `src/sim/` is pure JavaScript with no DOM, three.js or audio. It already runs in Node (the tests do). So a server can run the *same* physics as the browser.
-* The simulation is a **fixed 1/60 step in beat time**, so a run is determined by the track and the stream of inputs. Rivals use a seeded RNG.
-* A track is **data**: a few hundred bytes (pieces, zone, items, world, weapon, song id). Audio is not part of it.
-* Ships are in track space `(s, x, y)`: a position is three numbers plus a few timers, cheap to send.
+How it plays is in [Online racing](../features/online-racing.md). This page is about how it works.
 
-## The hard constraint: music
+## What makes it manageable
 
-Songs are the author's own work and the mp3 is the largest, most sensitive file. The design never uploads or stores audio on a shared service:
+* `src/sim/` is plain JavaScript with no browser in it, so the server can run the *same* physics as the game ([004](../decisions/004-pure-sim-layering.md)).
+* The simulation moves in fixed steps, so a run is decided entirely by the track and the inputs.
+* A track is a few hundred bytes. Audio is never part of it.
+* A ship's position is three numbers, `(s, x, y)`, so it's cheap to send.
 
-* A race names its song by **id plus a content hash** of the exported mix.
-* The host either serves the audio itself (the author's own static host), or each player supplies the file locally; the client checks the SHA-256 matches before use. Without the file the race still runs on the built-in demo song (the beat grid is the same BPM), and the pints are placed from `cues`, which are tiny JSON and can be shared.
-* Cue samples (`drink.wav`) are served with the song, never uploaded to the race store.
+## The music stays put
 
-## Stages
+Songs are never uploaded. A track names its song by id, and each player's game loads that song from the site. A track built on your own mp3 carries no audio; whoever opens the link races it to the built-in loop.
 
-### 0. Share by link (done)
+## Share codes
 
-`#race=<code>`: `share/trackCodec.js` packs the project to ~450 characters. No server, no accounts, works on any static host. Limits: no discovery, no versions, no thumbnails.
+`#race=<code>` holds a whole track in about 450 characters (`src/share/trackCodec.js`), and `#join=<code>` holds a challenge with a time to beat (`src/share/challenge.js`). Both work on any static host. The code refers to pieces, zones and items by their position in a table, which is why those tables are append-only ([014](../decisions/014-share-codes.md)).
 
-### 1. Hosting the game
+## The race API
 
-A static build (`npm run build` -> `dist/`) on any CDN (Cloudflare Pages, Netlify, GitHub Pages). `public/songs/` holds audio only for songs you are happy to serve; otherwise leave them out and rely on the hash scheme above.
+`server/api.js` is written against the web's own `Request` and `Response`, so it isn't tied to Node ([015](../decisions/015-hosting-and-race-api.md)). `server/dev.mjs` puts it on a port; despite the name, it runs in production too.
 
-### 2. A track store (shared, discoverable races)
-
-A thin API on Cloudflare Workers (or any serverless host) with a small database:
-
-| Table | Columns |
+| Endpoint | What it does |
 |---|---|
-| `races` | `id` (content hash of the canonical code), `code`, `name`, `author_id`, `song_id`, `song_hash`, `theme`, `created_at`, `plays`, `schema_version` |
-| `users` | `id`, `handle`, auth provider id |
-| `runs` | `race_id`, `user_id`, `time_ms`, `replay` (blob), `verified`, `created_at` |
+| `POST /races` | Publish a share code. The server rebuilds the track to check it's sound. Same code, same id |
+| `GET /races`, `GET /races/:id` | Browse, or fetch one |
+| `POST /races/:id/runs`, `GET /races/:id/leaderboard` | Submit a time, or see the best |
+| `/auth/...` | Accounts ([035](../decisions/035-accounts.md)) |
+| `/tracks/...` | The library's default tracks, as edited by an admin |
+| `POST /presence` | How many people have the game open |
+| `/visits/...`, `GET /stats` | [Visitor numbers](../features/analytics.md) |
 
-Endpoints: `POST /races` (body: share code; the server **decodes and rebuilds the `Track`** to validate it, and rejects oversize or malformed ones), `GET /races/:id`, `GET /races?sort=new|top`, `POST /races/:id/runs`, `GET /races/:id/leaderboard`. Content addressing makes `POST` idempotent and links permanent. Rate-limit by user; sanitise names (they are shown in the UI).
+Storage sits behind one interface with two versions: in memory for the tests, and SQLite for everything else ([037](../decisions/037-sqlite-database.md)).
 
-Versioning: the share code carries a version byte; old codes are decoded by the old reader kept in `share/`. Never reorder the id tables (see data formats).
+Times are self-reported and stored as `verified: false`. We take people at their word until there are replays to check it against.
 
-**Started:** `server/` holds the stage-2 API: `api.js` (web-standard `Request` -> `Response`, so the same file runs on Node and on Cloudflare Workers), `validate.js` (decode the code, rebuild the `Track`, enforce limits, clean names), `store.js` (the interface, and `MemoryStore` for tests), `sqliteStore.js` (what the server runs; a D1 adapter would be the next implementation, [decision 037](../decisions/037-sqlite-database.md)) and `dev.mjs` (`npm run server`, port 8787, data in `DATA_DIR`, locally `server/data/`). Endpoints: `POST /races`, `GET /races/:id`, `GET /races?sort=new|top`, `POST /races/:id/runs`, `GET /races/:id/leaderboard`. Times are accepted unverified (`verified: false`) until replays exist (stage 3). Accounts and admin-edited default tracks are built (`server/accounts.js`, `accountRoutes.js`, `defaultTracks.js`; [decision 035](../decisions/035-accounts.md)). Not yet: rate limiting beyond the login lockout, and the client UI for publish / browse.
+## Live rooms
 
-### 3. Leaderboards and ghosts (asynchronous racing)
+**Everyone simulates only their own ship** and tells the room where it is about 20 times a second. The room passes that on. Nobody waits on the network to steer, and the server does next to no work ([016](../decisions/016-multiplayer-model.md), [028](../decisions/028-live-rooms.md)).
 
-Record a run as the **input stream per sim step** (steer -1..1 quantised to 2 bits, plus hop / fire / trick bits), about 60 steps per second but run-length encoded to a few KB. Because the sim is deterministic, a ghost is the replay of those inputs, and the server can **re-simulate the run in Node to verify the time** (anti-cheat with no trust in the client). Ghost ships render as translucent hulls beside you. This gives races against friends' best runs with no real-time networking.
+* **Other ships are drawn 100 ms in the past**, gliding between the last two positions received.
+* **The start is one instant on the server's clock.** Each client works out how far its own clock is off from a few pings (`src/net/clockSync.js`), counts down to that instant and starts the song on GO.
+* **Weapons are applied by the victim.** The shot is relayed with the shooter's position, and each player's own machine decides if it was hit. Nobody else can ever move your ship.
+* **The room is sceptical.** It clamps every number, limits how often you can send, ignores ships that teleport, and turns down finish times nobody could manage. That's plenty among friends. It wouldn't do for prize money.
+* **Rules and sockets are kept apart** ([029](../decisions/029-transport-independent-rooms.md)). `server/room.js` knows the rules and nothing about the network; `server/wsServer.mjs` is the reverse.
+* **Links outlive the room** ([043](../decisions/043-reusable-lobbies.md)). A private room's code and track are kept in the database, so its link works after everyone has left or the server has restarted.
 
-Determinism rules to keep: no `Math.random` or wall-clock in `src/sim/`, no dependence on frame rate (already true), and replays store the BPM override and track code.
+The message types are listed at the top of `src/net/protocol.js`, which both sides import.
 
-### 4. Live multiplayer (implemented: basic)
+## Replays: the next step
 
-**Built:** rooms of up to 8 (`server/room.js`, `server/wsServer.mjs`), the protocol (`src/net/protocol.js`), clock sync, snapshot interpolation, lobby UI, shared countdown, relayed weapons (victim-authoritative), finish times and results, rematch. **Not built:** a Durable Object adapter, accounts, spectators, reconnection, ship-ship collisions, replay-verified results. The public lobby (quick match, no chat) is built: `server/matchmaking.js`, `Room` with `isPublic`. The notes below are the original design; where they say "will" they are now mostly done.
+Record the inputs of a run, one set per simulation step, and compress the repeats: a few KB for a whole race. As the simulation always gives the same answer for the same inputs, that buys two things:
 
+* **Ghosts.** Play the inputs back and race your friend's best run whenever suits.
+* **Verified times.** The server replays the run and sees for itself.
 
-Rooms of up to 8 on **WebSocket** via Cloudflare Durable Objects (one object per room; it is also where a server-side authoritative clock lives). WebRTC data channels are an alternative if a relay is undesirable.
-
-* **Model: client-authoritative own ship, interpolated others.** Each client simulates only its own ship from its own input (no input lag), and sends `{ s, x, y, vs, vx, vy, flags }` ~20 times a second. Others are rendered with snapshot interpolation 100 ms behind. Cheap, responsive, and adequate for friends. (Ship-to-ship collisions are turned off online at first; weapons are the interaction.)
-* **Shared start and song sync.** The room fixes a start time on the server clock. Clients estimate clock offset with a few ping round trips (NTP style) and begin their countdown and `audio.play()` at the matching instant. The sim runs in beat time, so a player at a different BPM override is not allowed in a room: the room's BPM wins.
-* **Weapons and pickups.** The shooter sends `fire`. The server checks `charge` against the room's weapon spec, then tells each victim; each victim applies `Ship.applySlow` to itself (victim-authoritative, so nobody's own ship is moved by another client). Pints are per player (everyone collects the same ones). Portals warp only their toucher.
-* **Anti-cheat.** Clients are trusted for position, so the server sanity-checks speed and progress (an `s` that advances faster than `V0 * 1.8` allows is rejected) and the final time is verified from the replay as in stage 3. Good enough for friendly races; not for money.
-* **Results.** The server collects finish times and publishes the room result to `runs`.
-
-### Code layout when we build it
-
-```
-server/            Worker + Durable Object (imports src/sim/ and src/share/)
-src/net/           client: socket, clock sync, remote-ship interpolation
-src/share/         codec (exists); api client
-```
-
-`src/sim/` stays the single source of truth for rules and is shared by browser and server, which is why it must never import the DOM.
-
-## Open questions
-
-* Which host (Cloudflare gives Pages + Workers + Durable Objects + D1 in one account; Supabase is the alternative if SQL and auth are preferred).
-* Accounts: anonymous handle first, OAuth later.
-* Whether to let racers fire at each other before collisions exist.
+It only works while `src/sim/` stays honest: no `Math.random`, no clock, no dependence on frame rate. Hence the rule.

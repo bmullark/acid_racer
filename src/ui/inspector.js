@@ -1,6 +1,5 @@
-import { PIECES } from '../sim/pieces.js';
+import { PIECES, ITEMS } from '../sim/pieces.js';
 import { ZONES, ZONE_IDS } from '../sim/zones.js';
-import { ITEMS } from '../sim/pieces.js';
 import { unitsToSeconds, unitsToBeats } from '../sim/tempo.js';
 import { formatClock } from '../util/format.js';
 import { $ } from '../util/dom.js';

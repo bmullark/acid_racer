@@ -1,6 +1,6 @@
 # The rhythm layer
 
-A track can be *played by its own song*. For songs imported with their instrument tracks (`events.json`), the road fills with things that land exactly on the kick, snare, hats, bass and melody, so a perfect run feels like tapping along while you drive. [Decision 018](../decisions/018-rhythm-spawner.md) explains why it works this way.
+The road plays the song, and if you drive it well, so do you. For songs imported with their instrument tracks (`events.json`), the road fills with things that land exactly on the kick, snare, hats, bass and melody, so a perfect run feels like tapping along while you drive. [Decision 018](../decisions/018-rhythm-spawner.md) explains why it works this way.
 
 ## How busy it is
 

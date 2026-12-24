@@ -1,4 +1,6 @@
-# Architecture Overview
+# Architecture overview
+
+The whole thing in ten minutes. If you only remember one line, make it this one: the rules of the race live in `src/sim/`, and everything else is there to draw them, play them or send them somewhere.
 
 ## Layers
 
@@ -19,7 +21,7 @@
                          (no DOM, no three.js, no Web Audio - runs in Node)
 ```
 
-The rule that keeps this readable: **dependencies point downward.** `sim` imports nothing from the other layers (only `util`). `gfx`, `audio`, `race` and `ui` read sim state and never mutate it from outside a ship's own `step()`. `app` is the only place that knows about all of them.
+The rule that keeps it all from turning into a plate of spaghetti: **dependencies point downward.** `sim` imports nothing from the other layers (only `util`). `gfx`, `audio`, `race` and `ui` read sim state and never mutate it from outside a ship's own `step()`. `app` is the only place that knows about all of them.
 
 ## The data flow of one frame
 
@@ -44,13 +46,14 @@ keyboard ──► PlayerInput ──► Ship.step() ──► ship state + even
 | `src/audio/` | Song loading and analysis, the Web Audio graph, reactive mix, one-shot effects, demo synth | `engine.js`, `graph.js`, `reactiveMix.js`, `soundEffects.js`, `analysis.js`, `demo.js` |
 | `src/gfx/` | Everything three.js: scene, track meshes, scenery, pickups, portals, smoke, wormhole and warp-tunnel shader, ships, sky, themes | `world.js` composes the rest |
 | `src/race/` | The race state machine and its collaborators | `race.js`, `playerInput.js`, `cameraRig.js`, `hud.js`, `playerEvents.js`, `weaponEvents.js`, `effects.js` |
-| `src/ui/` | Builder mode: palette, inspector, world and weapon panel, timeline, orbit camera, hotkeys | `editor.js` composes the rest |
+| `src/ui/` | The builder, the menu and the touch controls | `editor.js`, `menu/menu.js` and `touchControls.js` compose the rest |
+| `src/net/` | Accounts, live rooms, presence and visitor numbers, from the browser's side | `protocol.js`, `session.js`, `account.js`, `visit.js` |
 | `src/share/` | Share codes: a whole race as a URL-safe string | `trackCodec.js` |
-| `server/` | The race API: validation, storage, web-standard handler, Node dev server | `api.js`, `validate.js`, `store.js`, `dev.mjs` |
+| `server/` | The race API, accounts, live rooms, visitor numbers and storage | `api.js`, `room.js`, `wsServer.mjs`, `sqliteStore.js`, `dev.mjs` |
 | `src/app/` | The shared context, mode switching, toolbar wiring, song library | `context.js` |
 | `src/util/` | Math, formatting, DOM helpers | |
 | `src/styles/` | CSS split by concern; `tokens.css` holds every colour | |
-| `tools/` | Node CLI: import an Ableton project as a song | `import-song.mjs`, `lib/`, `layouts/` |
+| `tools/` | Node CLI: import an Ableton project as a song | `import-song.mjs`, `lib/` |
 | `public/songs/` | The song library (audio gitignored) | `index.json`, `<id>/song.json` |
 | `test/` | Node test runner suites for the sim, layouts, tools-adjacent logic | `*.test.mjs` |
 

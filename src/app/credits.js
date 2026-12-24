@@ -5,6 +5,7 @@
 export const ARTIST = 'YERRMAAN';
 export const ARTIST_URL = 'https://soundcloud.com/yerrmaan';
 export const COPYRIGHT_YEAR = 2026;
+export const SOURCE_URL = 'https://github.com/bmullark/acid_racer';
 
 /**
  * A library entry's SoundCloud link, or null. index.json is hand-edited, so anything that is not

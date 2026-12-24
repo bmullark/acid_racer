@@ -4,11 +4,11 @@
 
 ## Context
 
-A portfolio codebase has to be readable, and a game that will one day be raced online needs rules that can run on a server.
+Rules that are tangled up with drawing and sound are hard to read, harder to test, and no use at all to a server. A game that people race online needs its rules to run in all three places.
 
 ## Decision
 
-`src/sim/` imports only `util/` and never touches the DOM, three.js, Web Audio or `window`. `gfx`, `audio`, `race` and `ui` read sim state and never mutate it outside a ship's own `step()`. One shared `app` context is passed instead of long argument lists. Files stay under about 300 lines (ESLint `max-lines` warns) and orchestrator classes compose small single-purpose modules. These rules were adopted from the author's `indy-kitty` project.
+`src/sim/` imports only `util/` and never touches the DOM, three.js, Web Audio or `window`. `gfx`, `audio`, `race` and `ui` read sim state and never mutate it outside a ship's own `step()`. One shared `app` context is passed instead of long argument lists. Files stay under about 300 lines (ESLint `max-lines` warns) and orchestrator classes compose small single-purpose modules.
 
 ## Consequences
 

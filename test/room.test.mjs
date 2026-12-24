@@ -170,13 +170,13 @@ test('stragglers are ranked by progress once the grace period after the first fi
 test('when the host leaves the next player hosts; leaving mid-race can end it; a rematch resets the room', () => {
   const { room, go } = racing();
   room.finish('host', 120000, go);
-  room.leave('guest', go + 5);
+  room.leave('guest');
   assert.equal(room.phase, 'done', 'the only one left had finished');
   room.rematch('host');
   assert.equal(room.phase, 'lobby');
   assert.equal(room.players.get('host').finished, false);
   const r2 = lobby();
-  r2.room.leave('host', 0);
+  r2.room.leave('host');
   assert.equal(r2.room.hostId, 'guest');
 });
 
@@ -215,7 +215,7 @@ test('spectators are capped separately from racers, and do not count towards sta
 test('when the host leaves, a racer hosts rather than a spectator', () => {
   const { room } = racing();
   room.join('fan', { name: 'Watcher' });
-  room.leave('host', room.go + 10);
+  room.leave('host');
   assert.equal(room.hostId, 'guest');
 });
 

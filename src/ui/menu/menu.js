@@ -1,7 +1,7 @@
 import { $, el } from '../../util/dom.js';
 import { toast } from '../toast.js';
 import { loadSongAssets, libraryEntries } from '../../app/songLibrary.js';
-import { courseFromProject, courseFromSong, courseFromShareCode } from '../../race/course.js';
+import { courseFromProject, courseFromSong, courseFromShareCode, courseShareCode } from '../../race/course.js';
 import { League } from '../../race/league.js';
 import { CHARACTER_IDS } from '../../sim/characters.js';
 import { mainScreen } from './mainScreen.js';
@@ -17,9 +17,10 @@ import { ChatPanel } from './chatPanel.js';
 import { OnlineSession } from '../../net/session.js';
 import { raceServerUrl } from '../../net/serverUrl.js';
 import { getPlayerName } from './playerName.js';
-import { courseShareCode } from '../../race/course.js';
+import { privacyScreen } from './privacyScreen.js';
+import { statsScreen } from './statsScreen.js';
 
-const SCREENS = { main: mainScreen, race: raceScreen, tracks: trackScreen, character: characterScreen, standings: standingsScreen, music: musicScreen, sound: soundScreen, account: accountScreen, login: loginScreen, signup: signupScreen, online: onlineScreen, join: joinScreen, lobby: lobbyScreen };
+const SCREENS = { main: mainScreen, race: raceScreen, tracks: trackScreen, character: characterScreen, standings: standingsScreen, music: musicScreen, sound: soundScreen, account: accountScreen, login: loginScreen, signup: signupScreen, online: onlineScreen, join: joinScreen, lobby: lobbyScreen, privacy: privacyScreen, stats: statsScreen };
 
 /**
  * The landing menu: RACE / BUILD TRACK, then a track (or a league), then a character. Each screen is a
@@ -145,8 +146,8 @@ export class Menu {
     session.on('room', (m) => this.onRoom(m));
     session.on('start', () => this.onOnlineStart());
     session.on('error', (m) => toast(m.message.toUpperCase(), 4000));
-    session.on('closed', () => { if (this.online === session) { this.online = null; this.chat?.dispose(); this.chat = null; toast('DISCONNECTED FROM THE ROOM', 4000); if (this.app.mode !== 'build') this.open('main'); } });
-    const name = getPlayerName() || 'RACER';
+    session.on('closed', () => this.onDropped(session));
+    const name = getPlayerName();
     if (this.pick.online === 'quick') session.quick({ name, character, songs: libraryEntries().map((e) => e.id) });
     else if (this.pick.online === 'create') session.create({ name, character, course: this.courseSpec(this.pick.course), league: this.pick.leagueSongs });
     else session.join({ room: this.pick.roomCode, name, character });
@@ -187,6 +188,17 @@ export class Menu {
   watchRace() {
     if (!this.pick.course || !this.online) return;
     this.app.startRace({ course: this.pick.course, character: this.app.character, online: this.online, from: 'online', spectate: true });
+  }
+
+  /** The connection went (a locked phone, a tunnel). A private room keeps its code, so offer the way back in. */
+  onDropped(session) {
+    if (this.online !== session) return;
+    this.online = null;
+    this.chat?.dispose();
+    this.chat = null;
+    if (session.code && !session.isPublic) this.app.roomInvite = { code: session.code, dropped: true };
+    toast('DISCONNECTED FROM THE ROOM', 4000);
+    if (this.app.mode !== 'build') this.open('main');
   }
 
   leaveRoom() {

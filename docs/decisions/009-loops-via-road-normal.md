@@ -4,7 +4,7 @@
 
 ## Context
 
-Steeper sections and a loop were requested. The track model is a centre line with a height; a loop turns the road upside down and the centre line comes back to where it started.
+Steeper sections and a loop were wanted. The track model is a centre line with a height; a loop turns the road upside down and the centre line comes back to where it started.
 
 ## Decision
 

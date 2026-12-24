@@ -1,4 +1,6 @@
-# Data Formats
+# Data formats
+
+What gets saved, sent and shared, and the shape it's in.
 
 ## Project (autosaved and exported)
 

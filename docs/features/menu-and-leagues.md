@@ -1,6 +1,6 @@
-# Menu, characters, leagues and challenges
+# Menu, racers, leagues and challenges
 
-The game opens on a **menu**: **RACE** or **BUILD TRACK**. [Decision 023](../decisions/023-menu-and-courses.md) covers how it hangs together.
+Two buttons to start with: **RACE** or **BUILD TRACK**. Everything else can wait until you've picked one. [Decision 023](../decisions/023-menu-and-courses.md) covers how it hangs together.
 
 ## Flow
 
@@ -9,13 +9,15 @@ RACE -> QUICK RACE -> choose a track (or a league) -> choose a racer -> race -> 
      -> PRIVATE LOBBY -> open a room or join with a code (online-racing.md)
      -> PUBLIC LOBBY (shows how many are online) -> choose a racer -> matched with strangers
 BUILD TRACK -> the builder (RACE ▶ in the builder races that track; MENU goes back)
+a room link -> banner on the menu -> JOIN -> name and racer -> lobby
 a challenge link -> banner on the menu -> ACCEPT -> choose a racer -> race
 ```
 
-* **The landing page** has only RACE and BUILD TRACK. The fullscreen toggle is an icon in the top-right corner, and **SOUND** (volumes: [racing](racing.md#sound)) and **MUSIC & CREDITS** are small links in the footer (licence, sample credits, SoundCloud links: [decision 032](../decisions/032-music-licence.md)).
+* **The landing page** has only RACE and BUILD TRACK. The fullscreen toggle is an icon in the top-right corner, and **SOUND** (volumes: [racing](racing.md#sound)) and **MUSIC & CREDITS** are small links in the footer (licence, sample credits, SoundCloud links: [decision 032](../decisions/032-music-licence.md)), beside **PRIVACY** ([what's counted](analytics.md)) and a link to the code on **GITHUB**.
+* **Your name.** Going online, you put in a name on the racer screen, whichever way you came: your own lobby, an invite link or the public one. It's remembered for next time, and filled in from your account if you have one.
 * **Online count.** Every open tab pings `POST /api/presence` with a random id every 30 s while visible (`net/presence.js`); the server (`server/presence.js`) counts ids heard from in the last 75 s and the PUBLIC LOBBY button shows the number once it reaches 3 (fewer reads as an empty room). No IP or name is kept; a server restart resets it. If the server cannot be reached, no number is shown.
 * **Tracks.** One card per song in the library (name, BPM, length, world) plus **YOUR TRACK** (whatever is in the builder). Choosing a track loads its song and shows the track turning behind the menu.
-* **Leagues.** **LEAGUE · ALL TRACKS** races every library track, shortest first; **SPRINT LEAGUE** the three shortest. Each race scores 10 / 7 / 5 / 3 / 2 points by finishing order (`race/league.js`); after each one you get a standings table and **NEXT RACE**. Ties go to the most wins. There is no retry mid-league: the points are banked. A private room can race the same leagues against people instead of the AI ([online-racing.md](online-racing.md#leagues-in-a-room)).
+* **Leagues.** **LEAGUE · ALL TRACKS** races every library track, shortest first; **SPRINT LEAGUE** the three shortest. Each race scores 10 / 7 / 5 / 3 / 2 points by finishing order (`race/league.js`); after each one you get a standings table and **NEXT RACE**. Ties go to the most wins. There is no retry mid-league: the points are banked. A private room can race the same leagues against people instead of the AI ([online-racing.md](online-racing.md#leagues)).
 * **Racers.** Five characters (below). You drive one; the other four are the AI field, each with their own stats.
 
 ## The racers
@@ -57,4 +59,4 @@ In a race the same card shows the race's song under the HUD (library songs only;
 
 ## Files
 
-`ui/menu/` (menu.js and one module per screen: main, race, tracks, character, standings, online, music) · `net/presence.js` + `server/presence.js` (online count) · `audio/menuRadio.js` + `audio/radioPlaylist.js` (the radio) · `ui/radioDisplay.js` (its card, also in the race HUD) · `race/course.js` (what a race runs on) · `race/league.js` · `app/raceFlow.js` (results buttons, league and challenge verdicts) · `app/challengeLink.js` · `share/challenge.js` · `sim/characters.js` · `race/rivals.js`.
+`ui/menu/` (menu.js and one module per screen: main, race, tracks, character, standings, online, music, privacy, stats) · `net/presence.js` + `server/presence.js` (online count) · `audio/menuRadio.js` + `audio/radioPlaylist.js` (the radio) · `ui/radioDisplay.js` (its card, also in the race HUD) · `race/course.js` (what a race runs on) · `race/league.js` · `app/raceFlow.js` (results buttons, league and challenge verdicts) · `app/challengeLink.js` · `share/challenge.js` · `sim/characters.js` · `race/rivals.js`.

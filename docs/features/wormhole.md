@@ -1,6 +1,6 @@
 # Wormhole
 
-A closed light tube with a driver's-eye view. Set a piece's music zone to **WORM**. Several worm pieces in a row form one tube.
+A closed tube of light, seen from the driver's seat, for when the tune is about to go off. Set a piece's music zone to **WORM**. Several worm pieces in a row form one tube.
 
 Code: `src/gfx/wormhole.js` (geometry + shader), `src/race/cameraRig.js` (cockpit), `src/audio/reactiveMix.js` (filter sweep), `src/styles/hud.css` (cockpit frame).
 

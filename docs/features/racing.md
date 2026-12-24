@@ -1,5 +1,7 @@
 # Racing
 
+Hold the throttle, mind the walls, and don't let go of a drift too early. The rest is detail, and here it is.
+
 Code: `src/race/` (the loop) over `src/sim/` (the physics). Press **RACE** or `Enter` in the builder.
 
 ## Controls
@@ -12,7 +14,9 @@ Code: `src/race/` (the loop) over `src/sim/` (the physics). Press **RACE** or `E
 | `F` (tap) | **Orb shot** straight ahead, one orb a shot ([weapons](weapons.md#the-orb-shot)) |
 | `F` + Down / `S` | The track's **rear weapon** (pint exhaust, oil slick, shockwave), either key first |
 | `R` | Retry, on the results card only (mid-race it was too easy to hit by accident). Not in a league or online |
-| `Esc` | Back to the builder |
+| `Shift` / `Z` | Drift while steering on the ground; let go for a boost ([drift and pump](drift-and-pump.md)). In the air, spin |
+| `Space` on a pump track | Pump, on the crests |
+| `Esc` | Leave the race: back to the menu, the builder or the room |
 
 ## Flow
 
@@ -48,7 +52,7 @@ Hitting an obstacle, a bad landing or colliding hard costs speed, dips the music
 
 ## Rivals
 
-Three AI pilots (NEON, VOLT, CHROME) with slightly different skill. They hold the throttle like you and boost every beat (standing in for the orbs only you can collect), rubber-band toward you, dodge obstacles, ride walls, and spin in the air. Their proximity drives the engine voices and the tension tone; being chased sounds worse than chasing.
+The four racers you didn't pick, each with their own stats ([the racers](menu-and-leagues.md#the-racers)). They hold the throttle like you and boost every beat (standing in for the orbs only you can collect), rubber-band toward you, dodge obstacles, ride walls, and spin in the air. Their proximity drives the engine voices and the tension tone; being chased sounds worse than chasing.
 
 ## Sound
 
@@ -69,9 +73,5 @@ Position, pints collected, song progress with a dot per ship, time, speed, boost
 | `cameraRig.js` | Chase and cockpit camera |
 | `hud.js`, `effects.js`, `rivals.js`, `moderationCues.js` | One concern each |
 
-
-## Newer controls
-
-`Shift` / `Z` on the ground while steering: **drift** (release for a boost; see [Drift and pump](drift-and-pump.md)). `Space` on a pump track: **pump** on the crests. `F`: an orb shot; `F` with Down: the rear weapon. `Esc`: leave the race (to the menu, builder or room).
 
 On phones and tablets the same controls are on-screen buttons: see [Touch controls](touch-controls.md).

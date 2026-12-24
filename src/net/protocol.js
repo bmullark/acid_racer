@@ -5,7 +5,7 @@
  * client -> server
  *   create { name, character, course, league? }   open a private room (course: { songId } or { race: <share code> }; league: library ids to race in turn)
  *   quick  { name, character, songs }        public lobby: join an open public room, or open one (songs: library ids the room may pick from)
- *   join   { room, name, character }         enter a room
+ *   join   { room, name, character }         enter a room (a private room everyone has left opens again under its code)
  *   ready  { ready }                          my song is loaded / not
  *   course { course }                         host changes the track (in the lobby, or after the results: ends any league)
  *   league { songs }                          host starts a league over these library ids (in the lobby, or after the results)
@@ -42,8 +42,8 @@ export const MAX_MESSAGE_BYTES = 4096;
 export const MAX_CHAT_LENGTH = 200;         // characters per chat line
 export const PUBLIC_START_DELAY_MS = 8000; // a public lobby starts this long after two racers are ready (nobody is host)
 export const PUBLIC_REMATCH_MS = 20000;     // a public room returns to its lobby, on a new track, this long after the results
-export const MAX_QUICK_SONGS = 50;
-export const MAX_LEAGUE_RACES = 20;         // tracks in a private room's league          // library ids a 'quick' request may offer
+export const MAX_QUICK_SONGS = 50;          // library ids a 'quick' request may offer
+export const MAX_LEAGUE_RACES = 20;         // tracks in a private room's league
 export const CHAT_MIN_INTERVAL_MS = 600;    // a player may not chat faster than this
 export const CHAT_HISTORY = 40;             // lines kept for people who join later
 export const MAX_SPEED = 95;                // units per second a ship can plausibly cover (cruise is 20; a stacked boost about 60)

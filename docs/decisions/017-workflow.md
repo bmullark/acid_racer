@@ -4,7 +4,7 @@
 
 ## Context
 
-A portfolio repo needs a trail a reader can follow, and the author's other projects use the same rules.
+Six months on, nobody remembers why a thing was done, least of all the person who did it. The project needs a trail you can follow back.
 
 ## Decision
 
@@ -12,7 +12,7 @@ Work happens on feature branches; nothing is pushed or merged to `main` except t
 
 ## Consequences
 
-* `main` currently holds the pre-refactor baseline; the refactor, wormhole, terrain, weapons and portals are on the feature branches awaiting a PR.
+* Every change arrives as a pull request with its tests and its docs, so the history explains itself.
 * The loop that follows from this is: branch, build, check, commit, push the branch, PR.
 
 ## Alternatives considered

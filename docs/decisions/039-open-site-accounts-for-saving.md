@@ -4,7 +4,7 @@ Status: accepted (supersedes the "behind basic auth" part of [030](030-hetzner-t
 
 ## Context
 
-The whole site sat behind an nginx basic-auth password because it held unreleased music ([030](030-hetzner-test-deployment.md)). The owner wants anyone to be able to race, starting with colleagues, without being given a password. The music licence ([032](032-music-licence.md)) already gives free-listening permission and opts out of AI training and text and data mining.
+The whole site sat behind an nginx basic-auth password because it held unreleased music ([030](030-hetzner-test-deployment.md)). A password on the door is a poor way to get people to play a game. Anyone with the link should be able to race. The music licence ([032](032-music-licence.md)) already gives free-listening permission and opts out of AI training and text and data mining.
 
 ## Decision
 

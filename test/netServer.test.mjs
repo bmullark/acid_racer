@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import WebSocket from 'ws';
 import { attachRooms } from '../server/wsServer.mjs';
+import { MemoryStore } from '../server/store.js';
 
 /** A real server on an ephemeral port and tiny clients that record what they receive. */
-async function setup() {
+async function setup(options) {
   const server = http.createServer();
-  const rooms = attachRooms(server);
+  const rooms = attachRooms(server, options);
   await new Promise((resolve) => server.listen(0, resolve));
   const url = `ws://127.0.0.1:${server.address().port}/ws`;
   const clients = [];
@@ -76,7 +77,7 @@ test('bad input gets an error, not a crash: unknown room, bad track, junk messag
   } finally { net.close(); }
 });
 
-test('a room disappears when its last player leaves, and the host passes on when they disconnect', async () => {
+test('a room closes when its last player leaves, and the host passes on when they disconnect', async () => {
   const net = await setup();
   try {
     const a = await net.connect(), b = await net.connect();
@@ -126,5 +127,48 @@ test('strangers who ask for a quick match land in the same public lobby; a later
     await new Promise((r) => setTimeout(r, 100));
     assert.equal(b.find('chat').length, 0, 'no chat in a public lobby');
     c.send({ t: 'leave' });
+  } finally { net.close(); }
+});
+
+test('an invite link works after everyone has left, and after the server restarts', async () => {
+  const store = new MemoryStore();
+  let net = await setup({ store });
+  let code;
+  try {
+    const a = await net.connect();
+    a.send({ t: 'create', name: 'Robin', course: { songId: 'mumbro-top' } });
+    code = (await net.until(() => a.find('room')[0])).code;
+    a.send({ t: 'leave' });
+    await net.until(() => net.rooms.rooms.size === 0);
+    const b = await net.connect(), c = await net.connect();
+    b.send({ t: 'join', room: code, name: 'Sam' }); c.send({ t: 'join', room: code, name: 'Kim' });      // both at once: one room, not two
+    const seen = await net.until(() => { const r = c.find('room').pop(); return r?.players.length === 2 && r; });
+    assert.equal(seen.code, code);
+    assert.deepEqual(seen.course, { songId: 'mumbro-top' });
+    assert.deepEqual(seen.players.map((p) => p.name).sort(), ['Kim', 'Sam']);
+    assert.equal(net.rooms.rooms.size, 1);
+  } finally { net.close(); }
+  net = await setup({ store });
+  try {
+    const d = await net.connect();
+    d.send({ t: 'join', room: code, name: 'Later' });
+    const room = await net.until(() => d.find('room')[0]);
+    assert.equal(room.code, code);
+    assert.equal(room.hostId, room.you);
+  } finally { net.close(); }
+});
+
+test('two creates at once open one room; a player whose connection dies silently is dropped', async () => {
+  const net = await setup({ heartbeatMs: 60 });
+  try {
+    const a = await net.connect(), b = await net.connect();
+    a.send({ t: 'create', name: 'A', course: { songId: 'x' } }); a.send({ t: 'create', name: 'A', course: { songId: 'x' } });
+    const { code } = await net.until(() => a.find('room')[0]);
+    b.send({ t: 'join', room: code, name: 'B' });
+    await net.until(() => b.find('room').pop()?.players.length === 2);
+    assert.equal(net.rooms.rooms.size, 1);
+    a.ws.pong = () => {}; a.ws._autoPong = false;                      // a phone gone to sleep: the socket stays open and says nothing
+    const left = await net.until(() => { const r = b.find('room').pop(); return r.players.length === 1 && r; });
+    assert.equal(left.hostId, left.you, 'the friend hosts now');
   } finally { net.close(); }
 });

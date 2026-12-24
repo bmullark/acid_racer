@@ -1,5 +1,7 @@
 # Turning, drifting and the pump track
 
+This is where the time is made up. Anyone can hold the throttle; the boost is in how you take the corners.
+
 ## The craft turns
 
 The nose points where the craft is going, and a little further into the turn: heading is the track direction plus a **slip** angle (`Ship.slip`) that follows lateral speed and steering, and the craft rolls into it. The chase camera swings a little with the nose. On a straight the nose is along the road; steer right and it swings right; slide and it points well inside the corner.

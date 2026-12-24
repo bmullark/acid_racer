@@ -1,0 +1,75 @@
+/* The menu and the results on phones: narrow (portrait) or short (landscape). The race HUD's own phone layout is in touch.css. Loaded last. */
+@media (max-width: 640px), (max-height: 480px) {
+  .menu-screen { width: 100%; padding: 14px; }
+  .menu-screen h2 { font-size: 28px; letter-spacing: 3px; margin-bottom: 8px; }
+  .menu-list { gap: 10px; }
+  .menu-btn { font-size: 22px; letter-spacing: 2px; padding: 6px 16px; }
+  .menu-btn.big { font-size: 30px; padding: 8px 20px; min-width: min(300px, 100%); }
+  .menu-row { gap: 10px; margin-top: 12px; }
+  .blurb { font-size: 18px; margin-bottom: 8px; }
+  .challenge { padding: 8px 14px; }
+  .challenge b { font-size: 24px; letter-spacing: 1px; }
+  .menu-input { font-size: 24px; min-width: 0; width: min(300px, 100%); }
+  .menu-input.code { font-size: 36px; min-width: 0; }
+  .field { max-width: 100%; margin: 4px 0 10px; }
+  .field span { flex: none; font-size: 16px; letter-spacing: 1px; }
+
+  /* the button that moves you on stays on screen however long the list above it is */
+  .menu-row.sticky { position: sticky; bottom: 0; z-index: 1; margin: 12px -14px 0; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 2px solid var(--line); }
+
+  .menu-foot { margin-top: 16px; gap: 4px; letter-spacing: 1px; font-size: 16px; }
+  .foot-links { gap: 0 8px; }
+  .foot-link { font-size: 17px; letter-spacing: 1px; padding: 8px 6px; opacity: 1; }
+
+  .lobby table, .room-league table, .standings table { min-width: 0; width: 100%; font-size: 20px; }
+  .lobby th, .standings th { font-size: 15px; letter-spacing: 1px; padding: 0 6px; }
+  .lobby td, .standings td { padding: 2px 6px; overflow-wrap: anywhere; }
+  .lobby-track { font-size: 19px; letter-spacing: 1px; }
+  .chat { width: 100%; }
+  .chat-log { height: 110px; }
+
+  .track-grid { gap: 8px; }
+  .track-card { padding: 8px 12px; }
+  .track-card b { font-size: 24px; letter-spacing: 1px; }
+  .char-grid { gap: 8px; }
+  .char-card p { min-height: 0; font-size: 16px; }
+  .legend-note { margin-left: 0; }
+  .music-list { font-size: 22px; }
+
+  .results-card { padding: 10px 16px; }
+  .results-card h2 { font-size: 32px; letter-spacing: 3px; margin-bottom: 4px; }
+  .results-card table { font-size: 21px; }
+  .results-card td, .results-card th { padding-right: 8px; }
+  #results-actions button { font-size: 19px; padding: 6px 12px; }
+
+  #toast { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
+}
+
+/* portrait: one column, and only the chosen racer is opened out */
+@media (max-width: 640px) {
+  .logo.big { font-size: min(27vw, 104px); letter-spacing: 1px; margin-bottom: 22px; }
+  .logo.big span { display: block; }
+  .radio.landing { position: static; max-width: calc(100% - 56px); margin: 0 56px 20px 0; }
+  .radio-artist { letter-spacing: 1px; }
+  .char-grid { grid-template-columns: 1fr; }
+  .char-card:not(.on) :is(p, .stats, .chips) { display: none; }
+}
+
+/* landscape: spread out sideways instead of down */
+@media (max-height: 480px) and (min-width: 560px) {
+  .logo.big { font-size: 64px; margin: 8px 0 14px; }
+  .radio.landing { max-width: 28vw; padding: 4px 8px; }
+  .radio.landing .radio-title { font-size: 20px; letter-spacing: 1px; }
+  .radio.landing .radio-artist { display: none; }
+  .main .menu-list, .race .menu-list, .online .menu-list { flex-flow: row wrap; justify-content: center; }
+  .main .menu-btn.big, .race .menu-btn.big, .online .menu-btn.big { min-width: 220px; }
+  .challenge { flex-flow: row wrap; justify-content: center; flex-basis: 100%; }
+  .track-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .char-grid { grid-template-columns: repeat(5, 1fr); }
+  .char-card { padding: 6px 8px; }
+  .char-card b { font-size: 20px; }
+  .char-card small { font-size: 14px; letter-spacing: 0; }
+  .char-card p { display: none; }
+  .stat { font-size: 13px; letter-spacing: 0; grid-template-columns: 5em 1fr; }
+  .char-grid ~ .legend { display: none; }
+}

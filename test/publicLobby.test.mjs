@@ -34,7 +34,7 @@ test('a public lobby starts itself a few seconds after two racers are ready, wit
 test('the start countdown is cancelled when a racer leaves, and the host cannot start or change the track', () => {
   const { room } = ready2();
   room.tick(1000);
-  room.leave('b', 2000);
+  room.leave('b');
   room.tick(2100);
   assert.equal(room.autoStartAt, 0);
   assert.match(room.start('a', 0).error, /by itself/);

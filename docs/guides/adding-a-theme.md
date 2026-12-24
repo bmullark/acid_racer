@@ -1,6 +1,6 @@
 # Adding a World (Theme)
 
-A theme recolours the sky, fog, ground grid and road ([decision 011](../decisions/011-live-theme-palette.md)).
+The easiest thing to add in the whole project, so a grand place to start. A theme recolours the sky, fog, ground grid and road ([decision 011](../decisions/011-live-theme-palette.md)).
 
 1. Copy the `acid` entry in `THEMES` (`src/gfx/themes.js`) to the **end** of the table (the order is part of the share-code format) and change the values. All colours are linear RGB triples (0..1) except `fog` and `grid`, which are hex numbers.
 2. That is all the code. The builder's preset select, the colour pickers' defaults and the share code pick it up.

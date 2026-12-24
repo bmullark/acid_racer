@@ -4,7 +4,7 @@
 
 ## Context
 
-The brief was a browser game with a 90s look and a soundtrack that is part of the race, built by a professional JavaScript engineer as a portfolio piece. The audio needs filter sweeps, Doppler, beat-synced delay and sample-accurate one-shots; the visuals need a cheap, flat, low-resolution look.
+The idea was a browser game with a 90s look and a soundtrack that's part of the race, in code that anyone who knows JavaScript could sit down and read. The audio needs filter sweeps, Doppler, beat-synced delay and sample-accurate one-shots; the visuals need a cheap, flat, low-resolution look.
 
 ## Decision
 

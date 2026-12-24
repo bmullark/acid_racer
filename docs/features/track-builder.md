@@ -1,6 +1,6 @@
-# Track Builder
+# Track builder
 
-Modelled on the old Tony Hawk Pro Skater park editors: pick a piece, click again to keep extending. New pieces are inserted **after the current selection**, so the track grows from the cursor.
+If you ever lost a weekend to the park editor in Tony Hawk's Pro Skater, you'll be right at home. Pick a piece, click again to keep going. New pieces are inserted **after the current selection**, so the track grows from the cursor.
 
 Code: `src/ui/editor.js` composes `orbitCamera.js`, `piecePalette.js`, `inspector.js`, `timeline.js`, `hotkeys.js` and `layoutTools.js`.
 
@@ -51,7 +51,7 @@ Every change autosaves to `localStorage`. **EXPORT** downloads JSON, **IMPORT** 
 
 ## Terrain pieces
 
-Beyond the original twelve: **Steep Up / Down** (30 units over 60), **Sweep Left / Right** (long, strongly banked 90s, 12 beats) and **Loop / Loop (L)** (a full vertical circle that drifts to the right / left) **Corkscrew / Corkscrew (L)** (a barrel roll that carries straight on) and **Turning Cork L / R** (a loop that comes out turned 90 degrees). See [Terrain](terrain.md).
+For when flat won't do: **Steep Up / Down** (30 units over 60), **Sweep Left / Right** (long, strongly banked 90s, 12 beats), **Loop / Loop (L)** (a full vertical circle that drifts to the right / left), **Corkscrew / Corkscrew (L)** (a barrel roll that carries straight on) and **Turning Cork L / R** (a loop that comes out turned 90 degrees). See [Terrain](terrain.md).
 
 ## World & weapon panel
 
@@ -59,4 +59,4 @@ At the top of the inspector, **WORLD & WEAPON** picks the race's look (five pres
 
 ## Portals and sharing
 
-The inspector's ITEMS row has **GHOST PORTAL** and **TABLET PORTAL**: drive through one and you're thrown into the next wormhole. See [Portals](portals.md). **SHARE** copies a link that contains the whole race.
+The inspector's ITEMS row has **GHOST PORTAL** and **TABLET PORTAL**: drive through one for a couple of seconds of invincible speed. See [Portals](portals.md). **SHARE** copies a link that contains the whole race.

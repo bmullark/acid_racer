@@ -3,7 +3,7 @@ import { DRIFT_TIERS } from '../sim/drift.js';
 import { clamp } from '../util/math.js';
 import { MAX_ORBS } from '../sim/constants.js';
 import { formatRaceTime } from '../util/format.js';
-import { $, setHidden } from '../util/dom.js';
+import { $, el, setHidden } from '../util/dom.js';
 import { radioDisplay, showOnRadio, songOnRadio } from '../ui/radioDisplay.js';
 
 const WARN_AHEAD = 90;           // units: how far ahead we announce the next feature
@@ -124,9 +124,9 @@ export class Hud {
   }
 
   showResults(ranking) {
-    const rows = ranking.map((s, i) =>
-      `<tr class="${s.isPlayer ? 'me' : ''}"><td>${i + 1}</td><td>${s.name}</td><td>${s.finished ? formatRaceTime(s.finishTime) : 'DNF'}</td><td>${s.trickScore || ''}</td></tr>`).join('');
-    $('results-body').innerHTML = `<table><thead><tr><th>POS</th><th>PILOT</th><th>TIME</th><th>TRICKS</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const row = (tag, cells, cls = '') => el('tr', { class: cls }, ...cells.map((c) => el(tag, {}, String(c))));       // names come from other players: text, never HTML
+    const rows = ranking.map((s, i) => row('td', [i + 1, s.name, s.finished ? formatRaceTime(s.finishTime) : 'DNF', s.trickScore || ''], s.isPlayer ? 'me' : ''));
+    $('results-body').replaceChildren(el('table', {}, el('thead', {}, row('th', ['POS', 'PILOT', 'TIME', 'TRICKS'])), el('tbody', {}, ...rows)));
     setHidden($('results'), false);
   }
 }

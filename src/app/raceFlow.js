@@ -11,8 +11,10 @@ import { listenLink } from '../ui/menu/musicScreen.js';
  * the buttons on the results card (retry, next race, standings, challenge link, menu).
  */
 export function bindRaceFlow(app) {
+  app.race.onStart = (setup) => { if (!setup.spectate) app.visit.raceStarted(setup); };
   app.race.onResults = (ranking, player) => {
     const { setup } = app.race;
+    if (player.finished && !setup.spectate) app.visit.raceFinished();
     const order = ranking.map((s) => s.character);
     if (setup.league && !setup.online && !setup.recorded) { setup.league.record(order); setup.recorded = true; }
     $('results-extra').replaceChildren(...extras(app, setup, player));

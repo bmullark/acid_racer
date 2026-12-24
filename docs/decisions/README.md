@@ -1,8 +1,10 @@
 # Decision Records
 
-Each file records one significant choice: the situation, what we decided, what follows from it and what we rejected. They are written after the fact for the work up to now and should be added to (not rewritten) as decisions change; a superseded decision stays, marked as such, with a pointer to its replacement.
+One file for each decision that somebody might later ask "why in the name of God?" about. Each one covers the situation, what we decided, what came of it, and what we turned down.
 
-To add one: copy the shape of any record (Status, Context, Decision, Consequences, Alternatives), number it next, and add a row below.
+Records aren't rewritten when we change our minds. The old one stays, marked as superseded, with a pointer to its replacement. Being wrong in public is part of the exercise.
+
+To add one, copy the shape of any record here, give it the next number, and add a row below.
 
 | # | Decision | Status |
 |---|---|---|
@@ -10,7 +12,7 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [002](002-track-space-simulation.md) | Ships live in track space (s, x, y) | Accepted |
 | [003](003-beat-time.md) | Time is beats: 10 track units per beat, piece lengths in whole beats (the song's pace along the track: [034](034-race-pace.md)) | Accepted |
 | [004](004-pure-sim-layering.md) | A pure `sim/` layer; dependencies point downward | Accepted |
-| [005](005-songs-from-ableton.md) | Songs come from the author's Ableton projects; audio is never committed | Accepted |
+| [005](005-songs-from-ableton.md) | Songs come from Ableton projects; audio is never committed | Accepted |
 | [006](006-layout-generation.md) | Tracks are hand-built per song, with a generator as a fallback | Accepted |
 | [007](007-pints-and-cues.md) | Pints are song cues: a drink sample places a pint, "in moderation" ends the boost | Accepted |
 | [008](008-reactive-audio.md) | Gameplay drives the music through one smoothed mix object | Accepted |
@@ -21,7 +23,7 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [013](013-portal-warp.md) | Portals are a small, aimed pickup that starts an invincible warp burst | Accepted (supersedes the first design) |
 | [014](014-share-codes.md) | Races travel as a compact binary share code in the URL hash | Accepted |
 | [015](015-hosting-and-race-api.md) | Static hosting for the game; a web-standard race API; audio never hosted | Accepted (API started) |
-| [016](016-multiplayer-model.md) | Live multiplayer: client-authoritative own ship, interpolated others, replay-verified results | Proposed |
+| [016](016-multiplayer-model.md) | Live multiplayer: client-authoritative own ship, interpolated others, replay-verified results | Accepted (replays not built) |
 | [017](017-workflow.md) | Feature branches, `npm run check`, tests and docs with every change | Accepted |
 | [018](018-rhythm-spawner.md) | The rhythm layer spawns objects ahead of the player, timed to the song | Accepted |
 | [019](019-timing-alignment.md) | Measure the beat-grid offset and tempo drift from the mix | Accepted |
@@ -48,3 +50,5 @@ To add one: copy the shape of any record (Status, Context, Decision, Consequence
 | [040](040-mix-decides-the-drums.md) | `--fit-drums`: when a set and its bounce disagree about the kick and bass, the bounce's low end wins (John B Keane); private rooms race leagues and change track between races | Accepted |
 | [041](041-corkscrews-and-hairpins.md) | Corkscrews: a barrel roll (the road's sideways axis rolls round a helix) and a turning one (a loop with a 90 degree turn); the generator cycles loop, corkscrew, turning corkscrew and lays hairpins (two sharps the same way) and switchbacks | Accepted |
 | [042](042-song-sync.md) | Race in step with the song: `RACE_PACE` 1.55, a song pull for racers who fall behind, the finish line on the outro (and a crossfade to it for early finishers), road between launches | Accepted |
+| [043](043-reusable-lobbies.md) | A private lobby's code and track are remembered, so its link works after everyone has left or the server restarts | Accepted |
+| [044](044-cookieless-analytics.md) | Visitor numbers on our own server with no cookies and no stored IP addresses; the font is self-hosted for the same reason | Accepted |
