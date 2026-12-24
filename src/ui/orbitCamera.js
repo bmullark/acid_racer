@@ -1,9 +1,14 @@
 import * as THREE from 'three';
 import { clamp } from '../util/math.js';
+import { bindPointerGestures } from './pointerGestures.js';
+import { framePoints } from './framing.js';
+
+const FOV = 55;
+const DISTANCE = [25, 9000];       // the longest shipped track needs 8300 on a tall phone; the camera draws 15000
 
 /**
  * Orbit camera for the builder: drag to orbit, shift/right-drag to pan,
- * wheel to zoom. Eases toward a goal point so selection changes glide.
+ * wheel to zoom; on a touchscreen two fingers pan and zoom. Eases toward a goal point so selection changes glide.
  */
 export class OrbitCamera {
   constructor(camera) {
@@ -23,50 +28,40 @@ export class OrbitCamera {
     if (this.distance > 320) { this.distance = 200; this.elevation = Math.min(this.elevation, 0.8); }
   }
 
-  /** Frame the whole track. */
-  frameTrack(track) {
-    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < track.n; i += 3) {
-      const p = [track.px[i], track.py[i], track.pz[i]];
-      for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); }
-    }
-    const centre = new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
-    const radius = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2;
-    this.target.copy(centre);
-    this.goal.copy(centre);
-    this.distance = clamp(radius * 2.0 + 40, 80, 1200);
+  /** Frame the whole track, in the middle `fill` of the view. */
+  frameTrack(track, fill) {
+    const points = [];
+    for (let i = 0; i < track.n; i += 3) points.push([track.px[i], track.py[i], track.pz[i]]);
     this.elevation = 0.95;
+    const { centre, azimuth, distance } = framePoints(points, { elevation: this.elevation, fov: FOV * Math.PI / 180, aspect: this.camera.aspect, fill });
+    this.target.set(...centre);
+    this.goal.copy(this.target);
+    this.azimuth = azimuth;
+    this.distance = clamp(distance, 80, DISTANCE[1]);
   }
+
+  zoom(scale) { this.distance = clamp(this.distance / scale, ...DISTANCE); }
 
   /**
    * Wire pointer + wheel input on the canvas.
    * @param {{isActive: () => boolean, onClick: (e: PointerEvent) => void, onHover: (e: PointerEvent) => void}} h
    */
   bind(canvas, h) {
-    let drag = null;
-    canvas.addEventListener('pointerdown', (e) => {
-      if (!h.isActive()) return;
-      canvas.setPointerCapture(e.pointerId);
-      drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 2 || e.shiftKey };
-    });
-    canvas.addEventListener('pointermove', (e) => {
-      if (!h.isActive()) return;
-      if (!drag) { h.onHover(e); return; }
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-      if (drag.pan) this.pan(dx, dy);
-      else { this.azimuth -= dx * 0.008; this.elevation = clamp(this.elevation + dy * 0.008, 0.08, 1.5); }
-    });
-    canvas.addEventListener('pointerup', (e) => {
-      if (!h.isActive() || !drag) return;
-      if (drag.moved < 5 && !drag.pan) h.onClick(e);          // a click, not a drag
-      drag = null;
+    bindPointerGestures(canvas, {
+      isActive: h.isActive,
+      onHover: h.onHover,
+      onTap: (e) => { if (e.button !== 2 && !e.shiftKey) h.onClick(e); },
+      onDrag: (dx, dy, e) => {
+        if (e.shiftKey || e.buttons & 2) this.pan(dx, dy);
+        else { this.azimuth -= dx * 0.008; this.elevation = clamp(this.elevation + dy * 0.008, 0.08, 1.5); }
+      },
+      onPinch: ({ scale, dx, dy }) => { this.zoom(scale); this.pan(dx, dy); },
     });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('wheel', (e) => {
       if (!h.isActive()) return;
       e.preventDefault();
-      this.distance = clamp(this.distance * Math.exp(e.deltaY * 0.0012), 25, 1200);
+      this.zoom(Math.exp(-e.deltaY * 0.0012));
     }, { passive: false });
   }
 
@@ -87,7 +82,7 @@ export class OrbitCamera {
       this.target.y + r * Math.sin(this.elevation),
       this.target.z + r * Math.cos(this.elevation) * Math.cos(this.azimuth));
     c.lookAt(this.target);
-    c.fov = 55;
+    c.fov = FOV;
     c.updateProjectionMatrix();
   }
 }

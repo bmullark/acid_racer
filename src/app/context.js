@@ -49,13 +49,14 @@ export function createApp() {
     $('build-ui').classList.toggle('hidden', mode !== 'build');
     $('race-ui').classList.toggle('hidden', !racing);
     $('view').style.cursor = racing ? 'none' : mode === 'build' ? 'grab' : 'default';
+    document.body.classList.toggle('building', mode === 'build');
+    app.world.resize();
     app.editor.setActive(mode === 'build');
     app.touch.setActive(racing && isTouchDevice() && !app.race.setup?.spectate);
     app.radio?.setOn(mode === 'menu');
     if (racing) { app.race.attach(); app.race.start(); }
     else {
       if (was === 'race') { app.race.detach(); app.race.stop(); }
-      if (mode === 'build') app.editor.refresh(true);
     }
   };
 

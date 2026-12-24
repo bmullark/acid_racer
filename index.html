@@ -23,29 +23,32 @@
     <header id="topbar" class="panel">
       <div class="logo">ACID<span>RACER</span></div>
       <input id="proj-name" maxlength="24" spellcheck="false" title="Track name" />
-      <div class="grp">
-        <select id="song-lib" title="Songs imported with tools/import-song.mjs"></select>
-        <button id="btn-demo" title="Use the built-in 128 BPM acid track">DEMO SONG</button>
-        <button id="btn-song" title="Load an mp3 / wav / ogg from your computer">LOAD SONG…</button>
-        <input id="file-song" type="file" accept="audio/*" hidden />
-        <label class="bpm-box" title="Detected automatically - fix it here if it is wrong (halve / double is common)">BPM <input id="bpm" type="number" min="60" max="200" step="0.1" /></label>
-        <button id="btn-half" title="Halve BPM">½</button><button id="btn-double" title="Double BPM">×2</button>
-        <button id="btn-preview">▶ PREVIEW</button>
+      <div id="topbar-more">
+        <div class="grp">
+          <select id="song-lib" title="Songs imported with tools/import-song.mjs"></select>
+          <button id="btn-demo" title="Use the built-in 128 BPM acid track">DEMO SONG</button>
+          <button id="btn-song" title="Load an mp3 / wav / ogg from your computer">LOAD SONG…</button>
+          <input id="file-song" type="file" accept="audio/*" hidden />
+          <label class="bpm-box" title="Detected automatically - fix it here if it is wrong (halve / double is common)">BPM <input id="bpm" type="number" min="60" max="200" step="0.1" /></label>
+          <button id="btn-half" title="Halve BPM">½</button><button id="btn-double" title="Double BPM">×2</button>
+        </div>
+        <div class="grp right">
+          <span id="song-name"></span><span id="song-info"></span>
+          <button id="btn-rez" title="Cycle render resolution">240p</button>
+          <button id="btn-export">EXPORT</button>
+          <button id="btn-share" title="Copy a link that contains this whole race">SHARE</button>
+          <button id="btn-import">IMPORT</button>
+          <input id="file-import" type="file" accept=".json,application/json" hidden />
+          <button id="btn-reset" title="Replace with the starter track">RESET</button>
+          <button id="btn-default-save" class="admin hidden" title="Admin: make this the track everyone races for this song">SAVE AS DEFAULT</button>
+          <button id="btn-default-revert" class="admin hidden" title="Admin: throw away the edit, back to the track the song shipped with">SHIPPED TRACK</button>
+          <button id="btn-menu" title="Back to the main menu">MENU</button>
+          <button id="btn-account" class="account-btn" title="Log in to save and share tracks">LOG IN</button>
+        </div>
       </div>
-      <div class="grp right">
-        <span id="song-name"></span><span id="song-info"></span>
-        <button id="btn-rez" title="Cycle render resolution">240p</button>
-        <button id="btn-export">EXPORT</button>
-        <button id="btn-share" title="Copy a link that contains this whole race">SHARE</button>
-        <button id="btn-import">IMPORT</button>
-        <input id="file-import" type="file" accept=".json,application/json" hidden />
-        <button id="btn-reset" title="Replace with the starter track">RESET</button>
-        <button id="btn-default-save" class="admin hidden" title="Admin: make this the track everyone races for this song">SAVE AS DEFAULT</button>
-        <button id="btn-default-revert" class="admin hidden" title="Admin: throw away the edit, back to the track the song shipped with">SHIPPED TRACK</button>
-        <button id="btn-menu" title="Back to the main menu">MENU</button>
-        <button id="btn-race" class="go">RACE ▶</button>
-        <button id="btn-account" class="account-btn" title="Log in to save and share tracks">LOG IN</button>
-      </div>
+      <button id="btn-preview">▶ PREVIEW</button>
+      <button id="btn-race" class="go">RACE ▶</button>
+      <button id="btn-more" title="Song, share and settings" aria-label="Song, share and settings" aria-expanded="false">☰</button>
     </header>
 
     <aside id="palette" class="panel">
@@ -66,9 +69,11 @@
       <div id="inspector-body"></div>
     </aside>
 
+    <div id="build-tools"></div>
     <section id="timeline" class="panel">
       <canvas id="tl"></canvas>
     </section>
+    <nav id="build-tabs"></nav>
   </div>
 
   <!-- ===================== RACE HUD ===================== -->

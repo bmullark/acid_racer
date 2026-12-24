@@ -4,6 +4,10 @@ import fs from 'node:fs';
 import { Track } from '../src/sim/track.js';
 import { PIECES } from '../src/sim/pieces.js';
 import { UNITS_PER_BEAT } from '../src/sim/constants.js';
+import { Ship } from '../src/sim/ship.js';
+import { AIDriver } from '../src/sim/aiDriver.js';
+import { CHARACTERS } from '../src/sim/characters.js';
+import { runShip } from './helpers.mjs';
 // ---------------------------------------------------------------- the generated catalogue
 const library = JSON.parse(fs.readFileSync(new URL('../public/songs/index.json', import.meta.url)));
 for (const { id } of library) {
@@ -37,3 +41,26 @@ for (const { id } of library) {
     }
   });
 }
+
+test('double-dropping-yokes: a ghost then a pill, each just before a drop, and every racer can hit both without the warp throwing them off', () => {
+  const meta = JSON.parse(fs.readFileSync(new URL('../public/songs/double-dropping-yokes/song.json', import.meta.url)));
+  const T = new Track(meta.layout, { cues: meta.cues });
+  const portals = T.pickups.filter((q) => q.kind === 'portal');
+  assert.deepEqual(portals.map((q) => q.style), ['ghost', 'tablet']);
+  for (const q of portals) assert.ok(meta.layout.slice(q.piece + 1, q.piece + 3).some((p) => p.type === 'booster'), 'the drop is next');
+
+  for (const [character, { ai }] of Object.entries(CHARACTERS)) for (const portal of portals) {
+    const ship = new Ship('t', { character, skill: ai });
+    const driver = new AIDriver(ship, () => 0.5);
+    const end = portal.s + 900;
+    const drive = (sh, t) => {
+      if (sh.s > end) sh.finished = true;
+      const input = driver.control(T, sh.s, 1 / 60, t);
+      const aiming = portal.s - sh.s > 0 && portal.s - sh.s < 90;
+      return aiming ? { ...input, steer: Math.max(-1, Math.min(1, (portal.x - sh.x) * 0.55 - sh.vx * 0.3)) } : input;
+    };
+    const run = runShip(T, drive, { bpm: meta.bpm, start: portal.s - 250, startSpeed: 60, ship });
+    assert.ok(ship.got.has(portal.id), `${character} hits the ${portal.style}`);
+    assert.equal(run.respawn, 0, `${character} stays on the road after the ${portal.style}`);
+  }
+});

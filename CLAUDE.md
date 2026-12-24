@@ -55,6 +55,7 @@ Full documentation: [`docs/README.md`](docs/README.md) · why it is built this w
 | three.js scene | `src/gfx/world.js` (composes `trackMesh`, `decoration`, `wormhole`, `pickupMeshes`, `sky`...) |
 | Race loop | `src/race/race.js` (composes `playerInput`, `cameraRig`, `hud`, `effects`, `playerEvents`...) |
 | Builder UI | `src/ui/editor.js` (composes `orbitCamera`, `piecePalette`, `inspector`, `timeline`, `hotkeys`) |
+| Builder on phones | `src/ui/compact.js` (when) · `builderDock.js` (tools, tabs, ☰) · `pointerGestures.js` · `src/styles/builder-compact.css` |
 | Audio | `src/audio/engine.js` (facade) · `graph.js` · `reactiveMix.js` · `soundEffects.js` · `analysis.js` · `demo.js` |
 | Styles | `src/styles/` (`tokens.css` first, `small-screens.css` last: the menu on phones) |
 | Song import tool | `tools/import-song.mjs` + `tools/lib/` · hand-built tracks `tools/layouts/<id>.mjs` |

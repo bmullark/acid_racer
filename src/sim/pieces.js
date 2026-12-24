@@ -36,8 +36,8 @@ export const PIECES = {
   loopL:     { name: 'Loop (L)',    len: 80,  kind: 'loop', loop: true, drift: -LOOP_DRIFT, glyph: '◯', color: '#d020b0' },
   pump:      { name: 'Pump Track', len: 60,  kind: 'pump', glyph: '≈', color: '#00e5c0' },
   // a 90 in two thirds of the length of left90 / right90: a radius of 25 instead of 38
-  sharpL:    { name: 'Sharp Left',  len: 40,  kind: 'road', turn:  D90, glyph: '⮢', color: '#00d0ff' },
-  sharpR:    { name: 'Sharp Right', len: 40,  kind: 'road', turn: -D90, glyph: '⮣', color: '#00d0ff' },
+  sharpL:    { name: 'Sharp Left',  len: 40,  kind: 'road', turn:  D90, glyph: '┐', color: '#00d0ff' },
+  sharpR:    { name: 'Sharp Right', len: 40,  kind: 'road', turn: -D90, glyph: '┌', color: '#00d0ff' },
   // a long, high launch: a big floaty jump (ramp, then a wide gap, then a long landing)
   leap:      { name: 'Leap',        len: 120, kind: 'jump', jump: LEAP_JUMP, glyph: '⤴', color: '#ff7bea' },
   // the road rolls right over as it runs straight on: a barrel roll round a helix

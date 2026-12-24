@@ -1,0 +1,81 @@
+/* The builder on phones, tablets and small windows (`body.compact`, set by ui/compact.js). Same panels, laid out as one
+   stack with nothing overlapping: bar, 3D view, tools, timeline, one drawer at a time, tabs. Landscape moves the drawer
+   to the side. `body[data-drawer]` names the open drawer ('' = none). The sizes are variables on <body> because the
+   3D canvas sits outside #build-ui and has to be cut to the hole that is left for it. */
+body.compact {
+  --bar: calc(56px + env(safe-area-inset-top)); --tools: 48px; --strip: 92px; --drawer: clamp(150px, 31vh, 400px); --tabs: calc(50px + env(safe-area-inset-bottom)); --side: 0px;
+}
+body.compact[data-drawer=''] { --drawer: 0px; }
+body.compact.building #view { height: calc(100% - var(--bar) - var(--tools) - var(--strip) - var(--drawer) - var(--tabs)); width: calc(100% - var(--side)); top: var(--bar); touch-action: none; }
+
+.compact #build-ui { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: grid;
+  grid-template: 'bar' var(--bar) 'view' minmax(0, 1fr) 'tools' var(--tools) 'strip' var(--strip) 'drawer' var(--drawer) 'tabs' var(--tabs) / minmax(0, 1fr); }
+.compact #build-ui > * { position: static; pointer-events: auto; width: auto; height: auto; min-width: 0; min-height: 0; border: 0; box-shadow: none; }
+.compact #build-ui button, .compact #build-ui select, .compact #build-ui input:not([type=color]) { min-height: 44px; }
+.compact #build-ui button { touch-action: manipulation; box-shadow: none; }
+.compact #build-ui button:disabled { opacity: 0.35; }
+.compact #build-ui .panel-title, .compact .help, .compact .items-note, .compact .piece-btn .key, .compact .key-hint, .compact #topbar .logo { display: none; }
+
+/* bar: name, preview, race, and ☰ for the rest */
+.compact #build-ui #topbar { grid-area: bar; position: relative; inset: auto; z-index: 12; flex-wrap: nowrap; gap: 6px; border-bottom: 2px solid var(--line); background: var(--bg);
+  padding: env(safe-area-inset-top) max(6px, env(safe-area-inset-right)) 0 max(6px, env(safe-area-inset-left)); }
+.compact #topbar > button { flex: none; white-space: nowrap; }
+.compact #proj-name { flex: 1; width: 0; min-width: 0; }
+.compact #btn-more { display: block; order: 4; width: 44px; padding: 0; font-size: 24px; }
+.compact #topbar-more { display: none; }
+.compact #topbar-more.open { display: flex; flex-direction: column; gap: 10px; position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - var(--bar)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: var(--bg); border-bottom: 2px solid var(--line); }
+.compact #topbar-more .grp { flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 0; }
+.compact #topbar-more .grp > button { flex: 1 0 auto; }
+.compact .touch-hint { display: inline; }
+.compact #song-lib { flex: 1 0 100%; max-width: none; }
+.compact #topbar-more :is(#btn-demo, #btn-song) { flex: 1 0 40%; }
+.compact .bpm-box { flex: 1 0 40%; }
+.compact #topbar-more :is(#btn-half, #btn-double) { flex: 1 0 60px; }
+.compact #bpm { flex: 1; width: 0; }
+.compact #song-name { flex: 1 1 60%; max-width: none; }
+
+/* tools and tabs */
+.compact #build-tools, .compact #build-tabs { display: flex; background: var(--bg); padding: 2px max(4px, env(safe-area-inset-right)) 2px max(4px, env(safe-area-inset-left)); gap: 4px; }
+.compact #build-tools { grid-area: tools; border-top: 2px solid var(--line); }
+.compact #build-tabs { grid-area: tabs; border-top: 2px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.compact #build-tools button, .compact #build-tabs button { flex: 1; padding: 0; min-width: 0; }
+.compact #build-tabs button { border-color: transparent; background: none; color: var(--muted); font-size: 20px; letter-spacing: 2px; }
+.compact #build-tabs button[aria-pressed=true] { background: var(--line); color: var(--white); }
+
+.compact #timeline { grid-area: strip; background: var(--well); }
+.compact #tl { touch-action: none; }
+
+/* the drawer: pieces, the selected piece, or the world */
+.compact #palette, .compact #inspector { grid-area: drawer; display: none; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.compact[data-drawer=pieces] #palette, .compact[data-drawer=edit] #inspector, .compact[data-drawer=world] #inspector { display: block; }
+.compact[data-drawer=edit] #world-panel, .compact[data-drawer=world] #inspector-body, .compact #world-panel summary { display: none; }
+.compact #palette-list { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); overflow: visible; padding: 6px; }
+.compact .piece-btn { min-height: 54px; }
+.compact .piece-btn .nm { font-size: 15px; letter-spacing: 0; }
+.compact .zones { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.compact #inspector-body { display: flex; flex-direction: column; }
+.compact .piece-actions { order: -1; margin: 0 0 6px; }
+.compact .sel-title { order: -2; }
+.compact #inspector-body .row button { flex: 1; padding: 0 4px; white-space: nowrap; }
+.compact #world-panel { border: 0; }
+.compact #world-panel select { flex: 1; min-width: 0; }
+.compact #world-panel input[type=number] { width: 4em; }
+.compact .swatch { min-height: 44px; }
+.compact .swatch input { width: 44px; height: 36px; }
+body.compact.building #toast { top: calc(var(--bar) + 6px); bottom: auto; left: calc((100% - var(--side)) / 2); max-width: calc(96% - var(--side)); }
+
+/* landscape: the drawer and its tabs stand to the right of everything else */
+@media (orientation: landscape) {
+  body.compact { --strip: 84px; --drawer: 0px; --tabs: 0px; --side: calc(clamp(230px, 36vw, 380px) + env(safe-area-inset-right)); }
+  body.compact[data-drawer=''] { --side: calc(92px + env(safe-area-inset-right)); }
+  .compact #build-ui { grid-template: 'bar bar' var(--bar) 'view tabs' 50px 'view drawer' minmax(0, 1fr) 'tools drawer' var(--tools) 'strip drawer' var(--strip) / minmax(0, 1fr) var(--side); }
+  .compact #build-tabs { border-top: 0; padding: 2px max(4px, env(safe-area-inset-right)) 2px 4px; border-left: 2px solid var(--line); }
+  .compact #build-tabs button { font-size: 18px; letter-spacing: 1px; }
+  .compact #palette, .compact #inspector { padding-left: 0; border-left: 2px solid var(--line) !important; }
+  .compact[data-drawer=''] #build-tabs { grid-row: 2 / -1; flex-direction: column; }
+  .compact #build-tools { padding-right: 4px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  body.compact { --bar: calc(48px + env(safe-area-inset-top)); --strip: 72px; }
+}

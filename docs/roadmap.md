@@ -9,10 +9,10 @@ Where things stand, what's still a bit rough, and what's next. The reasoning beh
 | Builder | 26 pieces, zones, items, worlds, weapons, undo, autosave, import and export, share links |
 | Racing | Hop, tricks, drift, pump track, wall rides, loops and corkscrews, weapons, portals, four AI rivals |
 | Music | Reactive mix, zones, song cues, a rhythm layer from the song's own arrangement |
-| Songs | Seven, all with generated tracks |
+| Songs | Seven, all with generated tracks (Double Dropping Yokes has two portals added by hand) |
 | Online | Private lobbies with links you can keep, public lobbies, leagues, chat, spectating |
 | Accounts | Sign up and log in. Admins can edit the default tracks and see visitor numbers |
-| Phones | Racing and the menus. The builder still wants a mouse and a decent screen |
+| Phones | Racing, the menus and the builder. Not yet tried on many real phones |
 
 ## Known limitations
 
@@ -26,7 +26,6 @@ Where things stand, what's still a bit rough, and what's next. The reasoning beh
 * Track generation works from how busy the music is. It has no notion of a chorus.
 * Working out which instrument is which is educated guesswork, and `--role` is there for when it guesses wrong.
 * Drowsie Maggie is unfinished, and its bounce is older than its project file.
-* A long track doesn't fit in the builder's "see the whole track" view.
 
 **Online**
 * Times are taken on trust until there are replays to check them against.
@@ -49,7 +48,6 @@ Where things stand, what's still a bit rough, and what's next. The reasoning beh
 * **Replays**, which bring ghosts to race against and times the server can check for itself ([online](architecture/online.md#replays-the-next-step)).
 * **Reconnecting** to a race in progress.
 * **Tap grades**: a hit button with Perfect and Good, scored per song.
-* **A builder that works on a phone.**
 * **More terrain**: ceilings, branching routes, moving obstacles.
 * **Accessibility**: a reduced-motion option for the warp and smoke, and colour-blind safe worlds.
 * **Other people's music.** This needs an uploader agreement, a takedown process and moderation before it needs any code ([032](decisions/032-music-licence.md)).

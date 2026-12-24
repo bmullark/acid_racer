@@ -2,6 +2,13 @@
 
 What changed, newest first. The reasoning behind the bigger calls is in the [decision records](decisions/README.md).
 
+## The builder on a phone, and portals on Double Dropping Yokes  (branch `feat/mobile-builder`)
+
+* **The track builder works on phones and tablets**, both ways up: one stack of name bar, 3D view, tools, timeline and a tabbed drawer, where there used to be four panels on top of each other ([track builder](features/track-builder.md#on-a-phone-or-tablet), [decision 046](decisions/046-compact-builder.md)). Two fingers move and zoom the view. UNDO, REDO, DEL and FIT have buttons. The timeline scrolls and zooms.
+* **Double Dropping Yokes has a ghost and a tablet portal**, one ahead of each of its back-to-back drops ([portals](features/portals.md#in-the-shipped-tracks)).
+* **FIT (`F`) shows the whole track**, however long, on any screen. Long ones used to run off the edge.
+* **Fixed:** the Sharp Left and Sharp Right pieces had an icon most fonts don't have, so it showed as an empty box.
+
 ## Names, lobbies that last, visitor numbers and proper phone menus  (branch `feat/lobby-names-analytics-mobile`)
 
 * **Everyone gets a name.** Joining by link skipped the only screen with a name box, so guests were all "RACER". The box is now on the racer screen, which everybody going online passes through.
