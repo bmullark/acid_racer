@@ -31,4 +31,4 @@ input { background: var(--well); color: var(--cyan); border: 2px solid var(--lin
 #loading p { margin: 0; font-size: 24px; letter-spacing: 4px; color: var(--muted); animation: blink 1s steps(2) infinite; }
 #loading.done { display: none; }
 @keyframes blink { 50% { opacity: 0.5; } }
-#toast { position: fixed; left: 50%; bottom: 220px; transform: translateX(-50%); width: max-content; max-width: 92vw; text-align: center; z-index: 40; background: var(--mag); color: var(--black); padding: 4px 16px; border: 2px solid var(--white); box-shadow: 4px 4px 0 var(--black); }
+#toast { position: fixed; pointer-events: none; left: 50%; bottom: 220px; transform: translateX(-50%); width: max-content; max-width: 92vw; text-align: center; z-index: 40; background: var(--mag); color: var(--black); padding: 4px 16px; border: 2px solid var(--white); box-shadow: 4px 4px 0 var(--black); }

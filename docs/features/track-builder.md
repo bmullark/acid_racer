@@ -2,7 +2,7 @@
 
 If you ever lost a weekend to the park editor in Tony Hawk's Pro Skater, you'll be right at home. Pick a piece, click again to keep going. New pieces are inserted **after the current selection**, so the track grows from the cursor.
 
-Code: `src/ui/editor.js` composes `orbitCamera.js`, `piecePalette.js`, `inspector.js`, `timeline.js`, `hotkeys.js` and `layoutTools.js`.
+Code: `src/ui/editor.js` composes `orbitCamera.js`, `piecePalette.js`, `inspector.js`, `timeline.js`, `hotkeys.js`, `builderDock.js` (phones) and `layoutTools.js`.
 
 ## Layout
 
@@ -14,6 +14,20 @@ Code: `src/ui/editor.js` composes `orbitCamera.js`, `piecePalette.js`, `inspecto
 | Inspector (right) | The selected piece: start time, length, music zone, items, move/duplicate/delete. Below it: track vs song length with FILL / TRIM |
 | Timeline (bottom) | Waveform, beat grid, detected drops, song cues (gold = drink, cyan = moderation), and every piece laid out in song time |
 
+## On a phone or tablet
+
+Anything you touch rather than click, and any window under 900 px wide or 560 px tall, gets the **compact** layout: the same panels, stacked so that nothing overlaps ([decision 046](../decisions/046-compact-builder.md)).
+
+| Area | What it does |
+|---|---|
+| Top bar | Name, PREVIEW, RACE, and **☰** for everything else: song, BPM, share, import, export, reset, menu, account |
+| 3D view | Drag to turn, two fingers to move and zoom, tap a piece to select it |
+| Tools | ◀ ▶ select, UNDO, REDO, DEL, and FIT for the whole track |
+| Timeline | Opens close enough to tap a piece. Drag to scroll, pinch to zoom, tap the waveform to preview from there. The thin bar underneath shows where you are in the song |
+| Tabs | PIECES, EDIT (the selected piece) and WORLD share one drawer. Tap the open tab to shut it and get a bigger view |
+
+Held sideways, the drawer moves to the right-hand side. `ui/compact.js` decides which layout you get and puts `compact` on `<body>`; `styles/builder-compact.css` does the rest. `?touch` on the address shows it on a desktop.
+
 ## Hotkeys
 
 | Key | Action |
@@ -23,7 +37,7 @@ Code: `src/ui/editor.js` composes `orbitCamera.js`, `piecePalette.js`, `inspecto
 | `Delete` / `Backspace` | Remove the selected piece |
 | `[` `]` | Move the selected piece earlier / later |
 | `Cmd/Ctrl+Z`, `+Shift` | Undo / redo (100 steps) |
-| `F` | Frame the whole track |
+| `F` | Frame the whole track, however long, turned to suit the screen |
 | `Space` | Preview the song from where you left off |
 | `Enter` | Race |
 
@@ -46,6 +60,7 @@ Every change autosaves to `localStorage`. **EXPORT** downloads JSON, **IMPORT** 
 
 * `Editor.refresh()` rebuilds the `Track`, re-sends it to the `World` and re-renders the inspector and timeline. Panels never render themselves in response to each other; they all go through `refresh`.
 * `Timeline` and `Inspector` receive the editor (or a `view()` function) rather than long argument lists.
+* `pointerGestures.js` turns pointer events into taps, drags and pinches for both the 3D view and the timeline. `TimelineWindow` (the part of the song on show) and `framePoints` (the FIT camera) are pure, and tested in `test/builderView.test.mjs`.
 * Layout helpers (`layoutTools.js`) are pure functions of pieces, song and BPM.
 
 

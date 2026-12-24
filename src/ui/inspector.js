@@ -20,7 +20,7 @@ export class Inspector {
     const song = audio.song, bpm = this.editor.bpm;
     const piece = project.pieces[selected];
     const body = $('inspector-body');
-    body.innerHTML = (piece ? this.pieceSection(piece, track, song, bpm) : '<div class="note">No piece selected. Click a piece in the palette to start laying track.</div>')
+    body.innerHTML = (piece ? this.pieceSection(piece, track, song, bpm) : '<div class="note">No piece selected. Pick one from PIECES to start laying track.</div>')
       + this.summarySection(project, track, song, bpm);
     this.bind(body);
     this.renderTopBar(song, bpm);
@@ -41,8 +41,8 @@ export class Inspector {
       <div class="sub">MUSIC ZONE</div><div class="zones">${zoneButtons}</div>
       <div class="note">${ZONES[piece.zone].note}</div>
       <div class="sub">ITEMS</div><div class="zones">${itemButtons}</div>
-      <div class="note">Orbs give a small speed boost. Wall rides and banked corners get wall boost pads automatically.</div>
-      <div class="row"><button data-act="left">◀ [</button><button data-act="right">] ▶</button><button data-act="dup">DUP</button><button data-act="del" class="danger">DEL</button></div>`;
+      <div class="note items-note">Orbs give a small speed boost. Wall rides and banked corners get wall boost pads automatically.</div>
+      <div class="row piece-actions"><button data-act="left" title="Move it earlier">◀ <span class="key-hint">[</span><span class="touch-hint">MOVE</span></button><button data-act="right" title="Move it later"><span class="key-hint">]</span><span class="touch-hint">MOVE</span> ▶</button><button data-act="dup">DUP</button><button data-act="del" class="danger">DEL</button></div>`;
   }
 
   summarySection(project, track, song, bpm) {

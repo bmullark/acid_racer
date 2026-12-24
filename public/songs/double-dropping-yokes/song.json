@@ -413,7 +413,8 @@
   },
   {
    "type": "straight",
-   "zone": "hype"
+   "zone": "hype",
+   "items": "ghost"
   },
   {
    "type": "short",
@@ -473,7 +474,8 @@
   },
   {
    "type": "straight",
-   "zone": "hype"
+   "zone": "hype",
+   "items": "tablet"
   },
   {
    "type": "booster",

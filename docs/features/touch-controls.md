@@ -1,6 +1,6 @@
 # Touch controls and fullscreen
 
-Racing on the bus, basically. The game and all its menus work on a phone or tablet. The builder is still happier with a mouse.
+Racing on the bus, basically. The game, its menus and the [track builder](track-builder.md#on-a-phone-or-tablet) all work on a phone or tablet.
 
 ## What the player sees
 
@@ -40,6 +40,5 @@ iPhone Safari has no Fullscreen API for pages, so the button is not shown there.
 ## Not done
 
 * Tilt steering.
-* A touch-friendly builder (the track builder needs a mouse and keyboard).
 * Holding DRIFT and tapping HOP at the same time takes two fingers on the right.
 * Tested in unit tests and a phone-sized browser frame with synthetic touches, not yet on a real phone.

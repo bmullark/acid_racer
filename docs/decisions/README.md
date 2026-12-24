@@ -53,3 +53,4 @@ To add one, copy the shape of any record here, give it the next number, and add 
 | [043](043-reusable-lobbies.md) | A private lobby's code and track are remembered, so its link works after everyone has left or the server restarts | Accepted |
 | [044](044-cookieless-analytics.md) | Visitor numbers on our own server with no cookies and no stored IP addresses; the font is self-hosted for the same reason | Accepted |
 | [045](045-rate-limits.md) | Rate limits per address, in memory, in the server we have; wrong passwords lock out the guesser and not the name; publishing races is off until it is used | Accepted |
+| [046](046-compact-builder.md) | The builder on phones is the desktop's panels in a compact layout, not a second builder; one drawer at a time, and the 3D canvas is cut to the space left | Accepted |

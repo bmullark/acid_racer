@@ -18,6 +18,10 @@ Nothing is teleported: you stay on the track, just much faster. Rivals trigger p
 * A portal and an orb trail can't share a piece (one item per piece).
 * Both shapes behave identically. A new style is a builder in `gfx/portalMeshes.js` plus an `ITEMS` entry with a `portal` field (append to `ITEMS`).
 
+## In the shipped tracks
+
+**Double Dropping Yokes** has one of each: the ghost just before the drop at 2:12, the tablet just before the next one at 2:35. They're added to the generated track in `tools/layouts/double-dropping-yokes.mjs`, so regenerating keeps them.
+
 ## How it works
 
 `collectPickups` calls `Ship.enterPortal()`, which sets `warp`, invulnerability and full boost and emits a `warp` event; `tickTimers` counts it down and emits `warpEnd`. `Ship.warpLevel` (0..1, easing in and out) drives the tunnel opacity, the FOV and the camera shake. `race/audioState.js` reports zone `worm` while `warp > 0`.

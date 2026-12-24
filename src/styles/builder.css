@@ -11,6 +11,13 @@
 #song-name { color: var(--cyan); max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #song-info { color: var(--muted); }
 
+/* on the desktop the bar is one run of controls; order puts RACE last */
+#topbar-more { display: contents; }
+#btn-preview { order: 1; }
+#topbar-more .grp.right { order: 2; }
+#btn-race { order: 3; }
+#btn-more, #build-tools, #build-tabs, .touch-hint { display: none; }        /* builder-compact.css */
+
 /* palette */
 #palette { top: 112px; left: 8px; width: 190px; bottom: 214px; display: flex; flex-direction: column; }
 #palette-list { flex: 1; min-height: 0; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow: auto; }

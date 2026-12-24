@@ -4,15 +4,19 @@ import { OrbitCamera } from './orbitCamera.js';
 import { buildPiecePalette } from './piecePalette.js';
 import { Inspector } from './inspector.js';
 import { Timeline } from './timeline.js';
+import { BuilderDock } from './builderDock.js';
+import { isCompact } from './compact.js';
 import { bindHotkeys } from './hotkeys.js';
 import { piecesToFillSong, piecesTrimmedToSong } from './layoutTools.js';
+
+const DESKTOP_FILL = 0.56;         // the panels cover the edges of the desktop view
 
 /**
  * Builder mode. Pieces are appended after the current selection, like laying
  * track in a THPS park editor: pick a piece, click again to keep extending.
  *
  * This class holds the selection and the actions; the panels it composes
- * (palette, inspector, timeline, orbit camera, hotkeys) live in their own files.
+ * (palette, inspector, timeline, orbit camera, hotkeys, compact dock) live in their own files.
  * `app` is the shared context ({ world, audio, project }) - see app/context.js.
  */
 export class Editor {
@@ -27,6 +31,7 @@ export class Editor {
 
     this.orbit = new OrbitCamera(this.world.camera);
     this.inspector = new Inspector(this);
+    this.dock = new BuilderDock(this);
     this.timeline = new Timeline($('tl'), {
       audio: this.audio,
       view: () => ({ track: this.track, bpm: this.bpm, selected: this.selected, previewing: this.previewing }),
@@ -116,7 +121,7 @@ export class Editor {
   togglePreview(forceOn, at) {
     if (!this.audio.song) return;
     if (this.previewing && !forceOn) { this.audio.stop(); this.previewing = false; }
-    else { this.audio.play(at ?? (this.audio.songTime() || 0), { loop: false }); this.previewing = true; }
+    else { this.audio.play(at ?? (this.audio.songTime() || 0), { loop: false }); this.previewing = this.timeline.following = true; }
     $('btn-preview').textContent = this.previewing ? '■ STOP' : '▶ PREVIEW';
   }
 
@@ -124,10 +129,10 @@ export class Editor {
     this.active = on;
     this.world.setFog(!on);
     if (!on && this.previewing) this.togglePreview();
-    if (on) this.refresh(true);
+    if (on) { this.refresh(true); this.dock.greet(); } else this.dock.leave();
   }
 
-  fitAll() { this.orbit.frameTrack(this.track); }
+  fitAll() { this.orbit.frameTrack(this.track, isCompact() ? 0.92 : DESKTOP_FILL); }
 
   // ------------------------------------------------------------------ view sync
   /** Rebuild the track and re-render every panel. */
@@ -141,6 +146,8 @@ export class Editor {
     this.world.setCursor(this.track, this.selected);
     this.focusSelected(recenter);
     this.inspector.render();
+    this.dock.render();
+    this.timeline.reveal(this.selected);
     this.timeline.draw();
     $('proj-name').value = project.name;
   }

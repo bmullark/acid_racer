@@ -31,7 +31,7 @@ export class World {
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(HEX.fog, 90, 600);
     this.scene.background = new THREE.Color(HEX.fog);
-    this.camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.5, 5000);
+    this.camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.5, 15000);
 
     this.scene.add(new THREE.AmbientLight(0x8060c0, 1.6));
     const sun = new THREE.DirectionalLight(0xffe0ff, 2.2);
@@ -59,7 +59,7 @@ export class World {
     this.wormholeMaterial = createWormholeMaterial(GHOSTED_WORMHOLE);
 
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    new ResizeObserver(() => { this.resize(); this.render(); }).observe(canvas);       // the compact builder's drawers resize it, not only the window
   }
 
   buildCursor() {
