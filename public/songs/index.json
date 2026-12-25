@@ -1,58 +1,63 @@
 [
  {
   "id": "john-b-keane",
-  "name": "John B Keane",
+  "name": "the legend",
   "bpm": 129.9938,
   "beats": 724,
   "theme": "acid",
   "samples": [
    "John B. Keane (voice)"
-  ]
+  ],
+  "soundcloud": "https://soundcloud.com/yerrmaan/og-keano"
  },
  {
   "id": "oro-mo-bhadin",
-  "name": "Oro Mo Bhadin",
+  "name": "is flying",
   "bpm": 131.9921,
   "beats": 820,
   "theme": "inferno",
   "samples": [
    "Óró Mo Bháidín (traditional), sung by Mary Keane"
-  ]
+  ],
+  "soundcloud": "https://soundcloud.com/yerrmaan/yerrmaan-churaichin"
  },
  {
   "id": "yu-ming-lush",
-  "name": "Yu Ming Lush",
+  "name": "is mingin'",
   "bpm": 131.9412,
   "beats": 822,
   "theme": "ice",
   "samples": [
    "Yu Ming Is Ainm Dom (short film, 2003)"
-  ]
+  ],
+  "soundcloud": "https://soundcloud.com/yerrmaan/mingin"
  },
  {
   "id": "well-below-remix",
-  "name": "Well Below Remix",
+  "name": "State of",
   "bpm": 130.033,
   "beats": 528,
   "theme": "toxic",
   "samples": [
    "Bodhrán loop from \"Well Below the Valley\" (traditional), Christy Moore, Live at the Point"
-  ]
+  ],
+  "soundcloud": "https://soundcloud.com/yerrmaan/juno"
  },
  {
   "id": "mumbro-top",
-  "name": "Mumbro Top",
+  "name": "has lost the plot",
   "bpm": 131.9929,
   "beats": 480,
   "theme": "mono",
   "samples": [
    "Words from a Leaving Certificate reading passage (Sliocht 1)"
   ],
-  "ai": "the spoken vocal is a placeholder read by an AI voice; a real voice will replace it."
+  "ai": "the spoken vocal is a placeholder read by an AI voice; a real voice will replace it.",
+  "soundcloud": "https://soundcloud.com/yerrmaan/has-lost-the-plot"
  },
  {
   "id": "drowsie-maggie",
-  "name": "Drowsie Maggie",
+  "name": "is drowsey",
   "bpm": 131.9975,
   "beats": 866,
   "theme": "acid"
@@ -65,6 +70,8 @@
   "theme": "toxic",
   "samples": [
    "\"Double Dropping Yokes with Eamon de Valera\" by The Rubberbandits: their song, lightly reworked (a tribute; the recording is theirs)"
-  ]
+  ],
+  "artist": "Rubberbandits",
+  "soundcloud": "https://soundcloud.com/yerrmaan"
  }
 ]

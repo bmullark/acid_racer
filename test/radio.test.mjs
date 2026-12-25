@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nextStation, tuneInAt } from '../src/audio/radioPlaylist.js';
-import { listenUrl, ARTIST_URL } from '../src/app/credits.js';
+import { artistOf, listenUrl, ARTIST, ARTIST_URL } from '../src/app/credits.js';
 
 const songs = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 
@@ -28,6 +28,11 @@ test('listening goes to the song on SoundCloud, else to the artist page', () => 
   assert.equal(listenUrl({ soundcloud: 'https://soundcloud.com/yerrmaan/song' }), 'https://soundcloud.com/yerrmaan/song');
   assert.equal(listenUrl({ soundcloud: 'https://evil.example/x' }), ARTIST_URL);
   assert.equal(listenUrl({}), 'https://soundcloud.com/yerrmaan');
+});
+
+test('a song is by the artist unless its library entry names someone else', () => {
+  assert.equal(artistOf({}), ARTIST);
+  assert.equal(artistOf({ artist: 'Rubberbandits' }), 'Rubberbandits');
 });
 
 // ---------------------------------------------------------------- entry points (tools/lib/entryPoints.mjs)

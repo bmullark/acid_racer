@@ -1,5 +1,5 @@
 import { el } from '../util/dom.js';
-import { ARTIST, listenUrl } from '../app/credits.js';
+import { artistOf, listenUrl } from '../app/credits.js';
 import { libraryEntries } from '../app/songLibrary.js';
 
 const STATION = 'ACID FM';
@@ -11,10 +11,11 @@ const STATION = 'ACID FM';
 export function radioDisplay(extraClass = '') {
   const station = el('small', { class: 'radio-station' }, STATION);
   const title = el('b', { class: 'radio-title' });
+  const artist = el('small', { class: 'radio-artist' });
   const node = el('a', { class: `radio hidden ${extraClass}`, target: '_blank', rel: 'noopener noreferrer', title: 'Listen on SoundCloud' },
     el('span', { class: 'radio-eq', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'), el('i')),
-    el('span', { class: 'radio-text' }, station, title, el('small', { class: 'radio-artist' }, `${ARTIST} · SOUNDCLOUD ↗`)));
-  node.parts = { station, title };
+    el('span', { class: 'radio-text' }, station, title, artist));
+  node.parts = { station, title, artist };
   return node;
 }
 
@@ -29,6 +30,7 @@ export function showOnRadio(node, song, { playing = true, hint = '' } = {}) {
   }
   node.parts.title.textContent = song.title.toUpperCase();
   node.parts.station.textContent = hint ? `${STATION} · ${hint}` : STATION;
+  node.parts.artist.textContent = `${song.artist.toUpperCase()} · SOUNDCLOUD ↗`;
   node.href = song.href;
   node.classList.toggle('on', playing);
 }
@@ -36,5 +38,5 @@ export function showOnRadio(node, song, { playing = true, hint = '' } = {}) {
 /** What the card shows for the song the engine holds: library songs only (not the demo or a file you loaded). */
 export function songOnRadio(song) {
   const entry = song?.id ? libraryEntries().find((e) => e.id === song.id) : null;
-  return entry ? { title: entry.name, href: listenUrl(entry) } : null;
+  return entry ? { title: entry.name, artist: artistOf(entry), href: listenUrl(entry) } : null;
 }

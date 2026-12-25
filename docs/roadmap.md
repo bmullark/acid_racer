@@ -25,7 +25,7 @@ Where things stand, what's still a bit rough, and what's next. The reasoning beh
 **Tracks and songs**
 * Track generation works from how busy the music is. It has no notion of a chorus.
 * Working out which instrument is which is educated guesswork, and `--role` is there for when it guesses wrong.
-* Drowsie Maggie is unfinished, and its bounce is older than its project file.
+* *is drowsey* (`drowsie-maggie`) is unfinished, and its bounce is older than its project file.
 
 **Online**
 * Times are taken on trust until there are replays to check them against.
@@ -41,7 +41,7 @@ Where things stand, what's still a bit rough, and what's next. The reasoning beh
 2. **Show the menu straight away**, and render the loop behind it.
 3. **A name filter**, before the public lobby gets busy.
 4. **AI that plays the game**: goes for pints, takes a portal when the line is easy, and fires back.
-5. **Re-bounce Drowsie Maggie** and bring its track up to date.
+5. **Re-bounce *is drowsey*** and bring its track up to date.
 
 ## Later
 

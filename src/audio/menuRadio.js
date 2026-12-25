@@ -1,5 +1,5 @@
 import { libraryEntries } from '../app/songLibrary.js';
-import { listenUrl } from '../app/credits.js';
+import { artistOf, listenUrl } from '../app/credits.js';
 import { nextStation, tuneInAt } from './radioPlaylist.js';
 
 const RADIO_VOLUME = 0.8;
@@ -20,7 +20,7 @@ export class MenuRadio {
     this.audio.volume = RADIO_VOLUME;           // until setVolume() hands over the player's music setting
     this.on = false;
     this.blocked = false;
-    this.now = null;                   // { id, title, href }
+    this.now = null;                   // { id, title, artist, href }
     this.failures = 0;
     this.listeners = new Set();
     this.audio.addEventListener('ended', () => this.tune({ fromStart: true }));
@@ -49,7 +49,7 @@ export class MenuRadio {
   async tune({ fromStart = false } = {}) {
     const entry = nextStation(this.entries(), this.now?.id, this.random);
     if (!entry) return;
-    this.now = { id: entry.id, title: entry.name, href: listenUrl(entry) };
+    this.now = { id: entry.id, title: entry.name, artist: artistOf(entry), href: listenUrl(entry) };
     this.emit();
     try {
       const meta = await (await fetch(`songs/${entry.id}/song.json`)).json();

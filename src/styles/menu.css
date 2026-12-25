@@ -35,7 +35,6 @@
 .track-card b { font-weight: normal; font-size: 30px; color: var(--acid); letter-spacing: 2px; }
 .track-card span { color: var(--cyan); font-size: 20px; }
 .track-card em { color: var(--muted); font-style: normal; letter-spacing: 3px; font-size: 16px; }
-.track-card.mine b { color: var(--yellow); }
 
 .char-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .char-card { font: inherit; text-align: left; padding: 10px 12px 12px; color: var(--white); background: var(--panel); border: 3px solid var(--line); cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
