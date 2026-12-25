@@ -21,7 +21,7 @@ npm run check          # lint + tests + production build
 - **Music that races with you.** Leave the ground and the mix goes underwater. Hit a wall and the filter dives. Rivals go past with a proper Doppler. In a wormhole, the filter opens as you reach the way out.
 - **A road that plays the song.** Tunes imported from Ableton bring their arrangement with them: green orbs on the hats, magenta pads on the snare, blue gems on the melody, orange orbs on the bass. Each one reaches you as its note sounds.
 - **Live racing.** Open a private lobby and send the link, or chance your arm against strangers in the public one. Private links keep working, so Friday's lobby is still there the Friday after.
-- **Five racers, leagues, weapons and portals.** Pints charge the weapon. In the John B Keane track you get one each time the man himself says "drink", and the boost is cut off when he says "in moderation".
+- **Five racers, leagues, weapons and portals.** Pints charge the weapon. In *the legend*, the John B Keane track, you get one each time the man himself says "drink", and the boost is cut off when he says "in moderation".
 - **Sharing.** A whole track fits in a link, with no server involved. So does a challenge to beat your time.
 
 ## Controls

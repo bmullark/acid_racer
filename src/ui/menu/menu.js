@@ -1,7 +1,7 @@
 import { $, el } from '../../util/dom.js';
 import { toast } from '../toast.js';
 import { loadSongAssets, libraryEntries } from '../../app/songLibrary.js';
-import { courseFromProject, courseFromSong, courseFromShareCode, courseShareCode } from '../../race/course.js';
+import { courseFromSong, courseFromShareCode, courseShareCode } from '../../race/course.js';
 import { League } from '../../race/league.js';
 import { CHARACTER_IDS } from '../../sim/characters.js';
 import { mainScreen } from './mainScreen.js';
@@ -44,9 +44,8 @@ export class Menu {
 
   show(screen, props) { this.screen = screen; this.root.replaceChildren(SCREENS[screen](this, props)); }
 
-  /** A course the menu can race for a library song id (loads its audio) or 'builder'. */
+  /** A course the menu can race for a library song id (loads its audio). */
   async courseFor(id) {
-    if (id === 'builder') return courseFromProject(this.app.project);
     const loaded = await loadSongAssets(this.app, id);
     if (!loaded) throw new Error('that track is not in the library');
     return courseFromSong(loaded.entry, loaded.meta, loaded.events);
@@ -77,7 +76,7 @@ export class Menu {
   }
 
   // ------------------------------------------------------------------ online
-  /** Open a room on a library track (or the builder's): pick a racer next. */
+  /** Open a room on a library track: pick a racer next. */
   async chooseOnlineTrack(id, label) {
     const course = await this.withLoading(label, () => this.courseFor(id));
     if (!course) return;

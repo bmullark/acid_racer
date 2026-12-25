@@ -2,6 +2,12 @@
 
 What changed, newest first. The reasoning behind the bigger calls is in the [decision records](decisions/README.md).
 
+## Songs named as they are on SoundCloud  (branch `feat/soundcloud-names`)
+
+* **The songs have their SoundCloud names**, and each links to its own page: John B Keane is *the legend*, Oro Mo Bhadin *is flying*, Yu Ming Lush *is mingin'*, Well Below Remix *State of*, Mumbro Top *has lost the plot*. Drowsie Maggie is now *is drowsey*; it isn't on SoundCloud yet, so the radio links to the artist's page. The song ids haven't changed, so old links and scores still work.
+* **The radio credits Double Dropping Yokes to Rubberbandits**, still linking to YERRMAAN's SoundCloud (`artist` in [index.json](architecture/data-formats.md#song-library)).
+* **YOUR TRACK is gone from the track list.** Race the track you're building with RACE in the builder.
+
 ## The builder on a phone, and portals on Double Dropping Yokes  (branch `feat/mobile-builder`)
 
 * **The track builder works on phones and tablets**, both ways up: one stack of name bar, 3D view, tools, timeline and a tabbed drawer, where there used to be four panels on top of each other ([track builder](features/track-builder.md#on-a-phone-or-tablet), [decision 046](decisions/046-compact-builder.md)). Two fingers move and zoom the view. UNDO, REDO, DEL and FIT have buttons. The timeline scrolls and zooms.

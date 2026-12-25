@@ -5,7 +5,7 @@ import { formatClock } from '../../util/format.js';
 const SPRINT = 3;
 
 /**
- * Pick a track (or a league). One card per library song, plus the track in the builder.
+ * Pick a track (or a league). One card per library song.
  * props.online: opening a private room · props.change: the host picking what the room races next.
  */
 export function trackScreen(menu, props = {}) {
@@ -21,8 +21,6 @@ export function trackScreen(menu, props = {}) {
       el('span', {}, `${e.bpm ? `${Math.round(e.bpm)} BPM` : ''}${length ? ` · ${length}` : ''}`),
       el('em', {}, theme.name));
   });
-  cards.push(el('button', { class: 'track-card mine', onclick: () => pickTrack('builder', 'YOUR TRACK') },
-    el('b', {}, 'YOUR TRACK'), el('span', {}, menu.app.project.name || 'from the builder'), el('em', {}, 'BUILDER')));
 
   const ids = entries.map((e) => e.id);
   const back = change ? () => menu.show('lobby') : online ? () => menu.show('online') : () => menu.show('race');

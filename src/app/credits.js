@@ -31,5 +31,8 @@ export function songCredits(entry) {
   return { samples, ai };
 }
 
+/** Who a song is by: the artist, unless index.json names someone else (a rework of another act's song). */
+export const artistOf = (entry) => entry?.artist || ARTIST;
+
 /** Where "listen" goes for a song: its own SoundCloud page, or the artist's when it has none. */
 export const listenUrl = (entry) => soundcloudUrl(entry) ?? ARTIST_URL;
