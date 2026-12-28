@@ -3,12 +3,14 @@ import { HEX, applyTheme } from './palette.js';
 import { resolveTheme, DEFAULT_THEME } from './themes.js';
 import { Particles } from './particles.js';
 import { Smoke } from './smoke.js';
+import { Spray } from './spray.js';
 import { WarpTunnel } from './warpTunnel.js';
 import { Sky } from './sky.js';
 import { buildPieceGeometry } from './trackMesh.js';
 import { buildDecoration } from './decoration.js';
 import { buildObstacleMeshes, buildObstacleMesh, updateObstacleMeshes, pruneObstacles } from './obstacleMeshes.js';
 import { buildPickupMeshes, buildPickupMesh, animatePickupMeshes } from './pickupMeshes.js';
+import { buildGapEdges } from './gapMesh.js';
 import { RhythmScenery } from './rhythmScenery.js';
 import { buildGates } from './gates.js';
 import { buildGround } from './ground.js';
@@ -43,6 +45,7 @@ export class World {
     this.sky = new Sky(this.scene, this.theme);
     this.particles = new Particles(this.scene);
     this.smoke = new Smoke(this.scene);
+    this.spray = new Spray(this.scene);
     this.warpTunnel = new WarpTunnel(this.camera, this.scene);
     this.scenery = new RhythmScenery(this.scene);
     this.songBeat = 0;                  // set by the race each frame; scenery and pickups glow to it
@@ -143,10 +146,20 @@ export class World {
     buildGates(track, this.trackGroup);
   }
 
-  /** Add an obstacle that appeared mid-race (a rhythm hurdle or cone), already inserted into the track. */
+  /** Add an obstacle that appeared mid-race (a rhythm hurdle), already inserted into the track. */
   addObstacleMesh(obstacle) { buildObstacleMesh(this.track, obstacle, this.trackGroup); }
 
-  /** Add a pickup that appeared mid-race (rhythm taps and notes). */
+  /** Cut a hole that opened mid-race (behind a fence), already in `track.gaps`, out of the road. */
+  cutGap(gap) {
+    const { from, to } = gap;
+    this.trackGroup.add(buildGapEdges(this.track, gap));
+    for (let pi = this.track.pieceIndexAt(from); pi <= this.track.pieceIndexAt(to - 1); pi++) {
+      this.pieceMeshes[pi].geometry.dispose();
+      this.pieceMeshes[pi].geometry = buildPieceGeometry(this.track, pi);
+    }
+  }
+
+  /** Add a pickup that appeared mid-race (the rhythm layer's orbs). */
   addPickupMesh(pickup) { this.pickupMeshes.push(buildPickupMesh(this.track, pickup, this.trackGroup)); }
 
   /** Drop the meshes of spawned pickups the player has left behind. */
@@ -155,7 +168,6 @@ export class World {
     this.pickupMeshes = this.pickupMeshes.filter((m) => {
       if (!m.pickup.dynamic || m.pickup.s > playerS - 14) return true;
       this.trackGroup.remove(m.group);
-      m.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
       return false;
     });
   }
@@ -206,6 +218,7 @@ export class World {
     animateWormhole(this.wormholeMaterial, seconds, pulse);
     this.particles.update(dt);
     this.smoke.update(dt);
+    this.spray.update(dt);
     this.warpTunnel.update(this.warpLevel, seconds, pulse);
     this.sky.follow(cameraPosition || this.camera.position);
   }

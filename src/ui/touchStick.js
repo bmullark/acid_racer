@@ -8,14 +8,15 @@ import { el } from '../util/dom.js';
 
 export const STICK_RADIUS = 56;        // px from the centre to full lock
 const DEAD_ZONE = 0.12;                // a resting thumb wobbles; ignore the first 12% of travel
-const BRAKE_PULL = 0.6;                // pull down past 60% of the radius to brake: a firm, deliberate gesture
+const BRAKE_PULL = 0.6;                // pull down past 60% of the radius to brake: a firm, deliberate gesture,
+                                       // and more down than sideways: a thumb steering hard swings in an arc and must not brake
 
 /** Stick offset (px, screen y grows downwards) -> { steer: -1..1, brake }. Pure, for the tests. */
 export function stickInput(dx, dy, radius = STICK_RADIUS) {
   const nx = Math.max(-1, Math.min(1, dx / radius));
   const mag = Math.abs(nx);
   const steer = mag <= DEAD_ZONE ? 0 : Math.sign(nx) * (mag - DEAD_ZONE) / (1 - DEAD_ZONE);
-  return { steer, brake: dy / radius > BRAKE_PULL };
+  return { steer, brake: dy / radius > BRAKE_PULL && dy > Math.abs(dx) };
 }
 
 /** Drag the base so the finger is never further than `radius` from it. Returns the new base. */

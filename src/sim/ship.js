@@ -1,8 +1,9 @@
-import { V0, PAD_HALF_WIDTH, GRAVITY, HOVER, HOP_VY, LOOP_MIN_SPEED, WARP_SECONDS, WARP_BOOST } from './constants.js';
+import { V0, PAD_HALF_WIDTH, GRAVITY, HOVER, HOP_VY, LOOP_MIN_SPEED, LOOP_STEER, LOOP_COAST, WARPS, GAP_FALL } from './constants.js';
 import { PIECES } from './pieces.js';
 import { updateSpin, resolveLanding, holdTrickBoost } from './tricks.js';
 import { hitObstacles, collectPickups } from './shipInteractions.js';
-import { loopAngle } from './loop.js';
+import { updateAttitude } from './attitude.js';
+import { rideLoop } from './loopEntry.js';
 import { newDrift, updateDrift, endDrift, driftPhysics } from './drift.js';
 import { pump, PUMP_HOP_VY, PUMP_COOLDOWN, PUMP_STREAK_TIMEOUT } from './pump.js';
 import { statsFor } from './characters.js';
@@ -34,6 +35,8 @@ export class Ship {
     this.vs = 0; this.vx = 0; this.vy = 0;
     this.grounded = true;
     this.airTime = 0; this.lastAir = 0;
+    this.swoop = null;                            // coming down onto a loop (loopEntry.js)
+    this.inGap = false;                           // over the hole behind a fence
     this.boostEnv = 0; this.crashEnv = 0;
     this.wallRide = 0; this.scraping = 0;
     this.spin = 0; this.trickHold = 0; this.trickPeak = 1;
@@ -44,10 +47,12 @@ export class Ship {
     this.orbs = 0; this.boltCool = 0;             // orbs collected: one shot each (orbShot.js)
     this.boltHits = 0;                            // orb shots taken; the third stalls the ship
     this.slowMul = 1; this.slowT = 0;             // set by weapons
-    this.warp = 0;                                // seconds of portal warp left (fast and invincible)
+    this.warp = 0;                                // seconds of a pill's warp left (fast and invincible) ...
+    this.warpKind = WARPS.tablet;                 // ... and which warp it is
     this.drift = newDrift();                      // the slide and its charge (drift.js)
     this.pumpStreak = 0; this.pumpIdle = 0;       // good pumps in a row (pump.js)
     this.slip = 0; this.lean = 0;                 // visual: nose offset from the track direction, steering lean
+    this.tilt = 0; this.pitchIn = 0; this.looping = false;          // visual: lean inside a loop's own frame (attitude.js)
     this.got = new Set();
     this.checkpoint = 0;
     this.finished = false; this.finishTime = 0;
@@ -59,7 +64,7 @@ export class Ship {
 
   /** 0..1 strength of the warp effect: eases in over the first 0.3 s and out over the last 0.5 s. */
   get warpLevel() {
-    return this.warp <= 0 ? 0 : Math.min(1, this.warp / 0.5, (WARP_SECONDS - this.warp) / 0.3);
+    return this.warp <= 0 ? 0 : Math.min(1, this.warp / 0.5, (this.warpKind.seconds - this.warp) / 0.3);
   }
 
   step(dt, input, track) {
@@ -80,18 +85,19 @@ export class Ship {
     collectPickups(this, S, track, this.events);
     this.tickTimers(dt);
     this.checkFallAndFinish(S, track);
-    this.updateAttitude(dt, S, track);
+    updateAttitude(this, dt, S, track);
   }
 
   // ------------------------------------------------------------------ motion
   driveForward(dt, input, S) {
-    const boostMul = 1 + 0.6 * this.boostEnv * this.stats.boost + (this.warp > 0 ? WARP_BOOST : 0);
+    const boostMul = 1 + 0.6 * this.boostEnv * this.stats.boost + (this.warp > 0 ? this.warpKind.boost : 0);
     let target = V0 * input.speedMul * boostMul * (1 - clamp(S.slope, -0.5, 0.5) * 0.5) * this.slowMul * this.stats.speed;
     if (this.finished) target = V0 * 0.3;
     // the launch ramp is a strip nobody gets stuck short of the gap on
-    const onRamp = (S.ramp || S.loop) && this.grounded && !this.finished;
+    const onRamp = (S.loop || (S.ramp && this.grounded)) && !this.finished;
     if (onRamp) target = Math.max(target, V0 * LOOP_MIN_SPEED);
-    const response = (onRamp ? 5 : this.grounded ? 1.6 : 0.12) * this.stats.accel;
+    const coasting = S.loop && !this.finished && this.vs > target;
+    const response = (coasting ? LOOP_COAST : onRamp ? 5 : this.grounded ? 1.6 : 0.12) * this.stats.accel;
     this.vs += (target - this.vs) * Math.min(1, response * dt);
   }
 
@@ -99,8 +105,8 @@ export class Ship {
     updateDrift(this, dt, input);
     const slide = driftPhysics(this);
     this.lean = input.steer;
-    let ax = input.steer * (this.grounded ? 48 : 16) * this.stats.handling * slide.steer + (this.grounded ? slide.push : 0);
-    if (this.grounded) ax += -GRAVITY * track.dhdx(S, this.x) * 0.9 + S.curv * this.vs * this.vs * 0.55 * S.nY;   // upside down in a corkscrew, outward is the other side
+    let ax = input.steer * (S.loop ? 48 * LOOP_STEER : this.grounded ? 48 : 16) * this.stats.handling * slide.steer + (this.grounded ? slide.push : 0);
+    if (this.grounded && !S.loop) ax += -GRAVITY * track.dhdx(S, this.x) * 0.9 + S.curv * this.vs * this.vs * 0.55;      // in a loop only the driver moves the craft sideways
     this.vx += ax * dt;
     this.vx -= this.vx * (this.grounded ? slide.grip : 0.6) * Math.min(1, dt);
   }
@@ -109,7 +115,7 @@ export class Ship {
   moveVertically(dt, input, S, track) {
     const ev = this.events;
     this.hopCool -= dt;
-    if (S.loop) { this.rideLoop(S, track); return; }
+    if (S.loop) { rideLoop(this, dt, input, S, track); return; }
     if (input.hop && this.grounded && this.hopCool <= 0 && !this.finished) {
       if (S.pump) {                                              // on the whoops, hop is a pump (pump.js)
         pump(this, S);
@@ -129,7 +135,10 @@ export class Ship {
     const wasGrounded = this.grounded;
     let landedImpact = 0;
     this.grounded = false;
-    if (S.solid) {
+    const climbingOut = this.inGap ? track.height(S, this.x) + HOVER - this.y : 0;
+    this.inGap = this.isPlayer && track.inGap(this.s, this.x);
+    if (S.solid && !this.inGap) {
+      if (climbingOut > 0.3) ev.push({ type: 'bump' });           // clipped the far lip of the hole
       const floor = track.height(S, this.x) + HOVER;
       const surfaceVy = S.slope * this.vs + track.dhdx(S, this.x) * this.vx;
       if (this.y <= floor) {
@@ -151,19 +160,14 @@ export class Ship {
     }
   }
 
-  /** Inside a loop the ship is glued to the road: no gravity, no hop, no way to fall off. */
-  rideLoop(S, track) {
-    this.y = track.height(S, this.x) + HOVER * S.nY;
-    this.vy = 0; this.grounded = true; this.airTime = 0;
-  }
-
-  /** A portal: a few seconds of full boost, extra speed and invincibility (the "mask"). */
-  enterPortal() {
-    this.warp = WARP_SECONDS;
-    this.invuln = Math.max(this.invuln, WARP_SECONDS);
+  /** A pill: a few seconds of full boost, extra speed and invincibility (the "mask"), stronger in some than in others. */
+  enterPortal(style = 'tablet') {
+    if (this.warp <= 0 || WARPS[style].boost > this.warpKind.boost) this.warpKind = WARPS[style];       // a weak one never cuts a strong one short
+    this.warp = this.warpKind.seconds;
+    this.invuln = Math.max(this.invuln, this.warp);
     this.boostEnv = 1;
     this.slowMul = 1; this.slowT = 0;                 // the warp shakes off any slow
-    this.events.push({ type: 'warp' });
+    this.events.push({ type: 'warp', style });
   }
 
   /** Slow the ship to `mul` of its speed for `seconds` (weapons). `why` names the weapon, for the HUD. */
@@ -226,6 +230,7 @@ export class Ship {
 
   checkFallAndFinish(S, track) {
     if (!S.solid && this.y < S.y - 14) this.respawn(track);
+    else if (this.inGap && this.y < track.height(S, this.x) + HOVER - GAP_FALL) this.respawn(track);
 
     if (this.grounded && S.solid) {
       let pi = Math.min(track.pieceIndexAt(this.s), track.pieces.length - 1);
@@ -237,21 +242,6 @@ export class Ship {
     if (!this.finished && this.s >= track.length) { this.finished = true; this.events.push({ type: 'finish' }); }
     const maxS = track.totalLength - 3;
     if (this.s > maxS) { this.s = maxS; this.vs = Math.min(this.vs, 4); }
-  }
-
-  /** Visual pitch/roll/heading used by the renderer. */
-  updateAttitude(dt, S, track) {
-    if (S.roll) { this.pitch = 0; this.roll = Math.atan2(S.rollS, S.rollC); this.heading = S.yaw; this.slip = 0; return; }
-    if (S.loop) { this.pitch = loopAngle(S); this.roll += (0 - this.roll) * Math.min(1, dt * 8); this.heading = S.yaw; this.slip = 0; return; }
-    const targetPitch = this.grounded ? Math.atan(S.slope) : Math.atan2(this.vy, Math.max(1, this.vs)) * 0.7;
-    const sliding = this.drift.on ? this.drift.dir : 0;
-    const targetRoll = (this.grounded ? Math.atan(track.dhdx(S, this.x)) : 0) - this.vx * 0.025 - this.lean * 0.14 - sliding * 0.2;
-    this.pitch += (targetPitch - this.pitch) * Math.min(1, dt * 8);
-    this.roll += (targetRoll - this.roll) * Math.min(1, dt * 8);
-    // the nose points where the craft is going (and a little further into the turn), so it visibly turns
-    const targetSlip = -(Math.atan2(this.vx, Math.max(this.vs, 6)) * 1.15 + this.lean * 0.14 + sliding * 0.4);
-    this.slip += (targetSlip - this.slip) * Math.min(1, dt * 9);
-    this.heading = S.yaw + this.slip;
   }
 
   // ------------------------------------------------------------------ outcomes
@@ -270,7 +260,7 @@ export class Ship {
     const S = track.sample(s);
     this.s = s; this.x = 0; this.vx = 0; this.vs = V0 * 0.9; this.spin = 0; this.pintHold = 0; this.slowMul = 1; this.slowT = 0; this.warp = 0;
     this.y = track.height(S, 0) + HOVER; this.vy = 0;
-    this.grounded = true; this.airTime = 0;
+    this.grounded = true; this.airTime = 0; this.inGap = false;
     this.crashEnv = 1; this.invuln = 1.5; this.boostEnv = 0; this.trickHold = 0;
     endDrift(this, { boost: false });
     this.crashes++;

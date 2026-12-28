@@ -14,10 +14,11 @@ export const isTouchDevice = () =>
  *
  * The throttle is held for you (the AI always holds it and the tracks are timed at that pace), so the right
  * thumb is free for tricks. ORB is the keyboard's F; REAR is a virtual 'RearFire' code so it does not brake.
+ * DRIFT is Z and not Shift, which would also spin the craft when pressed just before a landing (HOP is the spin here).
  * Buttons hold the same key codes the keyboard uses on the PlayerInput, so the ship cannot tell the difference.
  */
 const BUTTONS = [
-  { code: 'ShiftLeft', label: 'DRIFT', slot: 'drift' },
+  { code: 'KeyZ', label: 'DRIFT', slot: 'drift' },
   { code: 'Space', label: 'HOP', slot: 'hop' },
   { code: 'KeyF', label: 'ORB', slot: 'orb' },
   { code: 'RearFire', label: 'REAR', slot: 'rear' },

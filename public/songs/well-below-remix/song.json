@@ -101,7 +101,8 @@
   },
   {
    "type": "short",
-   "zone": "hype"
+   "zone": "hype",
+   "items": "pint"
   },
   {
    "type": "booster",
@@ -227,7 +228,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpR",
@@ -311,7 +313,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",
@@ -424,7 +427,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",
@@ -512,7 +516,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpR",
@@ -568,7 +573,8 @@
   },
   {
    "type": "straight",
-   "zone": "hype"
+   "zone": "hype",
+   "items": "pint"
   },
   {
    "type": "jump",
@@ -684,7 +690,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpR",
@@ -736,7 +743,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",

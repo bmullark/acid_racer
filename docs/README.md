@@ -37,7 +37,7 @@ Everything there is to know about Acid Racer, and a bit more besides. If you're 
 | [Drift and pump](features/drift-and-pump.md) | Sliding for a boost, and the pump track |
 | [Terrain](features/terrain.md) | Steeps, sweeps, loops and corkscrews |
 | [Weapons](features/weapons.md) | The orb shot, and what pints are for |
-| [Portals](features/portals.md) | Two and a half seconds of invincibility |
+| [Portals](features/portals.md) | Cherry, mitsi and ghost pills: a few seconds of invincibility |
 | [Wormhole](features/wormhole.md) | The light tube and the cockpit camera |
 | [Worlds](features/worlds.md) | Themes and colour overrides |
 | [Visitor numbers](features/analytics.md) | What's counted, what isn't, and how to read it |

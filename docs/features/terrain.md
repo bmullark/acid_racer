@@ -6,9 +6,9 @@ Left and right will only get you so far. These are the pieces that go everywhere
 |---|---|---|
 | Steep Up / Down | 60 (6 beats) | Climbs or drops 30 units. Peak slope ~0.75 (a Hill is ~0.45). Uphill bleeds speed, downhill gives it back; a steep drop followed by a flat will launch you a little |
 | Sweep Left / Right | 120 (12 beats) | A 90 degree bend over twice the distance of a Left/Right 90, banked up to `BANK_MAX` (0.45 rad) with the outside bobsleigh wall and wall pads. Wall-riding earns the usual boost |
-| Loop / Loop (L) | 80 (8 beats) | A vertical circle ~25 units high. The ship is glued to the road and held at 97% of cruise speed, so nobody falls off; the camera rolls with the road. The loop drifts 26 units to the right (L: left), so the next piece starts beside where the loop began |
-| Corkscrew / Corkscrew (L) | 100 (10 beats) | A barrel roll: the road runs round a helix of radius 11 (`CORK_RADIUS`) about a straight axis and rolls a full turn, right side up first (L: left), so its surface always faces the axis. You go over the top, 22 units up, and land back on the same line, heading the same way. Glued and held at 97% like a loop |
-| Turning Cork L / R | 80 (8 beats) | A loop that turns 90 degrees as it goes over, so you come out upright and heading left (R: right). It drifts 60 units toward its turn (`TURN_CORK_DRIFT`), so the exit tucks in beside the entry instead of crossing it. No bank and no corner wall: both would point the wrong way upside down. Rides like a loop (glued, 97% speed); the sideways push of the turn flips with the road at the top |
+| Loop / Loop (L) | 80 (8 beats) | A vertical circle ~25 units high. The ship is glued to the road and never drops below 97% of cruise speed, so nobody falls off; three boost pads carry you round, and the camera rolls with the road. The loop drifts 26 units to the right (L: left), so the next piece starts beside where the loop began |
+| Corkscrew / Corkscrew (L) | 100 (10 beats) | A barrel roll: the road runs round a helix of radius 11 (`CORK_RADIUS`) about a straight axis and rolls a full turn, right side up first (L: left), so its surface always faces the axis. You go over the top, 22 units up, and land back on the same line, heading the same way. Glued, with boost pads, like a loop |
+| Turning Cork L / R | 80 (8 beats) | A loop that turns 90 degrees as it goes over, so you come out upright and heading left (R: right). It drifts 60 units toward its turn (`TURN_CORK_DRIFT`), so the exit tucks in beside the entry instead of crossing it. No bank and no corner wall: both would point the wrong way upside down. Rides like a loop (glued, with boost pads) |
 
 ## Building with them
 
@@ -16,6 +16,7 @@ Left and right will only get you so far. These are the pieces that go everywhere
 * A loop shifts the track sideways; steer the following pieces back (or enjoy the offset). Loops and long sweeps need room: the self-crossing check in `layouts.test.mjs` is worth keeping green for hand-built layouts.
 * Put a loop right after a long straight or booster so there's speed to enjoy it, and don't put a jump straight after one (the jump needs its run-up).
 * A turning corkscrew counts as a 90 when you are keeping the circuit from spiralling: follow it with a turn the other way.
+* If you are in the air when a loop or corkscrew starts, you swoop down onto it over its first quarter (`sim/loopEntry.js`), keeping the height and climb you came in with. You can finish a spin on the way.
 * Hop is disabled inside a loop (and a corkscrew); tricks need air, so a loop is not a trick opportunity.
 
 ## How it works

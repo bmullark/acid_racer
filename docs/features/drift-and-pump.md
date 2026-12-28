@@ -8,16 +8,22 @@ The nose points where the craft is going, and a little further into the turn: he
 
 ## Drift (Crash Team Racing style)
 
-Hold **Shift** (or **Z**) while steering at speed (at least 70% of cruise) and the craft slides into the corner instead of gripping it:
+Hold **Shift** (or **Z**, or **DRIFT** on a phone) while steering at speed (at least half of cruise) and the craft slides into the corner instead of gripping it:
 
 * the lateral grip drops (damping 0.9 instead of 3), steering authority is 70%, and a steady push carries you the way you are turning;
-* the nose points well inside the turn and you get sparks off the outside rear, coloured by tier;
-* the drift meter (next to the boost bar) fills toward **three tiers** (blue, orange, pink): 0.7, 1.5 and 2.4 charge-seconds. Steering **deeper into the slide charges faster** (1.5x); steering **out of it** stalls it (0.25x). Racers differ: Viper charges 1.3x, John B Keane 0.8x;
-* **let go** and you get a boost for the tier you reached (0.5, 0.85, 1.2, scaled by the racer's boost stat). Let go too early and nothing happens. A crash, a long airborne spell or slowing right down ends a drift with no boost.
+* the nose points well inside the turn and the outside edge throws up a **spray**, like snow off a board: bigger the harder you slide and the higher the tier, and tinted with the tier's colour. **Drift across a boost pad** and it blows up into a rooster tail;
+* the drift meter (next to the boost bar) fills toward **three tiers** (blue, orange, pink): 0.5, 1.3 and 2.2 charge-seconds. Steering **deeper into the slide charges faster** (1.5x); steering **out of it** stalls it (0.25x). Racers differ: Viper charges 1.3x, John B Keane 0.8x;
+* **let go** and you get a boost for the tier you reached (0.5, 0.85, 1.2, scaled by the racer's boost stat). Let go too early and nothing happens. Slowing right down, or more than half a second in the air, ends the slide as if you had let go. A crash ends it with no boost.
 
-In the air Shift still spins (tricks); on the ground it drifts. Rivals don't drift.
+It is meant to start whenever you ask for it:
 
-Rules: `src/sim/drift.js`. Effects: `RaceEffects.driftSparks`, `SoundEffects.driftStart / driftTier`, `Hud.updateDrift`.
+* a light lean of the stick is enough (an eighth of full lock), and steering you let go of in the last quarter of a second still counts;
+* hold the button through an S-bend and it follows you: steer hard out of the slide for 0.45 s and the first slide pays out and a new one starts the other way. A quicker tap only corrects your line;
+* a drift held over a crest no longer turns into a spin when the road drops away.
+
+Shift *pressed* in the air spins (tricks); Z and the touch button never do. Rivals don't drift.
+
+Rules: `src/sim/drift.js`. Effects: `src/race/driftSpray.js` (how much, which way) over `src/gfx/spray.js` (the flecks), `SoundEffects.driftStart / driftTier`, `Hud.updateDrift`.
 
 ## The pump track
 

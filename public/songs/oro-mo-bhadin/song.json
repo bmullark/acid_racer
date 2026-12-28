@@ -77,7 +77,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "cherry"
   },
   {
    "type": "sharpL",
@@ -173,7 +174,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "tablet"
   },
   {
    "type": "sharpR",
@@ -342,7 +344,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "ghost"
   },
   {
    "type": "sharpR",
@@ -434,7 +437,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "cherry"
   },
   {
    "type": "sharpL",
@@ -466,7 +470,8 @@
   },
   {
    "type": "short",
-   "zone": "hype"
+   "zone": "hype",
+   "items": "tablet"
   },
   {
    "type": "booster",
@@ -578,7 +583,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "ghost"
   },
   {
    "type": "sharpR",
@@ -642,7 +648,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "cherry"
   },
   {
    "type": "sharpR",
@@ -722,7 +729,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "tablet"
   },
   {
    "type": "sharpL",
@@ -854,7 +862,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "ghost"
   },
   {
    "type": "sharpL",
@@ -878,7 +887,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "cherry"
   },
   {
    "type": "sharpL",
@@ -990,7 +1000,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "tablet"
   },
   {
    "type": "sharpR",
@@ -1046,7 +1057,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "ghost"
   },
   {
    "type": "sharpR",
@@ -1142,7 +1154,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "cherry"
   },
   {
    "type": "sharpR",

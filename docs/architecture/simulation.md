@@ -52,7 +52,8 @@ A loop is a circle in the plane of travel (80 units long, ~25 high) that **drift
 Ships still live in `(s, x, y)`; the loop is made to fit that:
 
 * Each sample stores the road's *normal* as `nF` (forward part) and `nY` (up part): `(0, 1)` on flat road, `(0, -1)` at the top. `loopAngle(S)` recovers the angle, and `sample()` also reports `loop` (0/1).
-* Inside a loop `Ship.rideLoop` glues the ship to the road (no gravity, no hop, so it cannot fall off) and holds speed at `LOOP_MIN_SPEED` of cruise, like the jump ramp. Pitch is the loop angle, so the craft goes upside down.
+* Inside a loop `Ship.rideLoop` glues the ship to the road (no gravity, no hop, so it cannot fall off) and keeps speed above `LOOP_MIN_SPEED` of cruise, like the jump ramp. Speed above the target only bleeds off slowly (`LOOP_COAST`) and boost pads (`LOOP_PADS`) are built in, so you come out faster than you went in.
+* Only the driver moves the craft sideways in a loop: no slope or cornering force, and more steering (`LOOP_STEER`). `pitch`, `roll` and `heading` are the road's frame there; the craft's own yaw and lean inside it are `slip` and `tilt` (`attitude.js`).
 * `track.worldPos` leans the ship forward/back by `HOVER * nF` inside a loop, so it sits on the road's surface.
 * The renderer stands rails along the normal; the camera rig rides the road's own frame (`cam.up` follows the normal). The shadow is hidden and no pillars are drawn through the loop.
 
@@ -77,7 +78,11 @@ Constants (`GRAVITY = 9` floaty, `HOVER = 1.2`, `HOP_VY = 7.5`) live in `constan
 
 ### Hop and obstacles
 
-A hop launches at `HOP_VY` (about 1.7 s of air). Obstacles are `OBSTACLE_HEIGHT = 3.5` tall and only hurt when the ship's centre is below that height, so a mid-hop ship clears them for about 17 units of travel.
+A hop launches at `HOP_VY` (about 1.7 s of air). Obstacles are `OBSTACLE_HEIGHT = 3.5` tall and only hurt when the ship's centre is below that height, so a mid-hop ship clears them for about 17 units of travel. With more than `SMASH_BOOST` of boost, or on a pill, the ship breaks them instead (`smash` event).
+
+### Gaps (`fence.js`)
+
+A fence raised mid-race also adds a hole to `track.gaps` (`{ from, to, left, right }`). `Track.inGap(s, x)` is checked for the player only: over a gap there is no floor, so the ship falls until the far side, and respawns if it sinks past `GAP_FALL`. `S.solid` stays 1 there, so the rails still hold.
 
 ### Tricks (`tricks.js`)
 
@@ -91,11 +96,11 @@ Falling out of the world respawns at the start of the last piece you drove on, *
 
 | Kind | Source | Effect |
 |---|---|---|
-| `orb` | A piece with `items: 'orbs'` | Small boost (0.6) |
+| `orb` | A piece with `items: 'orbs'`, or a surf line (`surfLine.js`) along a run of banks | Small boost (0.6). Those of a surf line are the player's only |
 | `wallpad` | Added to every wall ride and banked corner | Full boost |
-| `pint` | One per `drink` cue in the song | Player only. Full boost for 1 s (`pintHold`), then decay; the race cuts it at the next `moderation` cue. Also +1 `charge` for the weapon |
+| `pint` | One per `drink` cue in the song, or a piece with `items: 'pint'` | Player only. Full boost for 1 s (`pintHold`), then decay; the race cuts it at the next `moderation` cue. Also +1 `charge` for the weapon |
 | `tap` / `note` | Spawned mid-race by the rhythm layer (`RhythmSpawner`) | Player only (`playerOnly`). Boosts of 0.4 / 0.5. Added with `Track.addPickup`, which keeps `pickups` sorted and ids unique |
-| `portal` | A piece with `items: 'ghost'` or `'tablet'` | Small and off-centre (`PORTAL_REACH_X`). Starts the warp: 2.5 s of full boost, +55% speed and invincibility (`Ship.warp`). Emits `warp` / `warpEnd` events |
+| `portal` | A piece with `items: 'cherry'`, `'tablet'` or `'ghost'` | Small and off-centre (`PORTAL_REACH_X`). Starts the warp: full boost, extra speed and invincibility (`Ship.warp`), as strong as `WARPS` says for that pill. Emits `warp` / `warpEnd` events |
 
 A pickup has a height `h` above the surface, so pints can float in a jump gap. Each ship has its own `got` set of collected ids; the renderer hides what the player has collected.
 
@@ -115,4 +120,4 @@ Ship-vs-ship is a capsule test in track space: a lateral shove, a small speed tr
 
 ## The rhythm spawner (`rhythm.js`)
 
-Pure: given the song's `events`, the song position in beats and the player, it returns what to spawn now and where. `s = player.s + max(vs, 0.6 V0) * 0.5 * (event beat - song beat)` (one beat is half a sim second), so each object reaches the player on its beat. It skips spots that are not plain solid road (jump gaps, ramps, loops). It resets when the song loops. See [Rhythm layer](../features/rhythm.md) and [decision 018](../decisions/018-rhythm-spawner.md).
+Pure: given the song's `events`, the song position in beats and the player, it returns what to spawn now and where. `s = player.s + max(vs, 0.6 V0) * 0.5 * (event beat - song beat)` (one beat is half a sim second), so each object reaches the player on its beat. It skips spots that are not plain solid road (jump gaps, ramps, loops), and leaves surf lines clear. It resets when the song loops. See [Rhythm layer](../features/rhythm.md) and [decision 018](../decisions/018-rhythm-spawner.md).

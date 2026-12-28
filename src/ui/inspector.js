@@ -41,7 +41,7 @@ export class Inspector {
       <div class="sub">MUSIC ZONE</div><div class="zones">${zoneButtons}</div>
       <div class="note">${ZONES[piece.zone].note}</div>
       <div class="sub">ITEMS</div><div class="zones">${itemButtons}</div>
-      <div class="note items-note">Orbs give a small speed boost. Wall rides and banked corners get wall boost pads automatically.</div>
+      <div class="note items-note">Orbs give a small speed boost, pints charge the weapon. Wall rides and banked corners get wall boost pads, and some a line of orbs, automatically.</div>
       <div class="row piece-actions"><button data-act="left" title="Move it earlier">◀ <span class="key-hint">[</span><span class="touch-hint">MOVE</span></button><button data-act="right" title="Move it later"><span class="key-hint">]</span><span class="touch-hint">MOVE</span> ▶</button><button data-act="dup">DUP</button><button data-act="del" class="danger">DEL</button></div>`;
   }
 

@@ -1,4 +1,4 @@
-import { V0 } from './constants.js';
+import { V0, TAU, FENCE_GAP } from './constants.js';
 
 /**
  * The rhythm layer: the song's own instruments, turned into things on the road.
@@ -10,33 +10,35 @@ import { V0 } from './constants.js';
  * Each element of the song has its own look and its own job, like the lanes of a
  * rhythm game; not every hit gets an object (they are spaced out on purpose).
  *
- *   tap    (snare, else kick)  magenta pad, alternating lanes: a small boost
- *   hat    (hats, else perc)   green orb on the off-beat "and", weaving left-right-left (shuffle)
- *   note   (synth)             blue gem in a lane that follows the melody's pitch
- *   sub    (bass)              big orange orb down the middle, now and then: a big boost
- *   hurdle (a snare hit)       a low bar across the road every so often: hop it on the backbeat
- *   cone   (with hats)         in a slalom phrase, a pylon in the lane opposite each hat orb
+ *   tap    (snare, else kick)  magenta orb: a small boost
+ *   hat    (hats, else perc)   green orb on the off-beat "and": a small boost
+ *   sub    (bass)              violet orb, now and then: a big boost
+ *   note   (synth)             blue orb in a lane that follows the melody's pitch
+ *   hurdle (a snare hit)       a fence across the road every so often, with a hole behind it: hop it on the backbeat, smash it with a boost, or ride the bank round it
  *   post / pillar / band       scenery on the hats, the bass and the kick
+ *
+ * Taps, hats and bass orbs share one curve that swings slowly from side to side, so together they draw a line to follow.
+ * Where the track has a surf line (surfLine.js) the road is left to it: taps and bass orbs move onto the line,
+ * hats and notes stay away.
  *
  * Pure simulation: it only decides what to spawn and where. See docs/features/rhythm.md.
  */
 export const LOOKAHEAD_BEATS = 6;       // how far ahead of the song position things appear
 const SECONDS_PER_BEAT = 0.5;           // sim time: V0 covers BEAT_UNITS in half a sim second
 const MIN_SPEED = V0 * 0.6;             // never place things absurdly close because the player is crawling
-const TAP_LANES = [-3.6, 3.6];
-const HAT_LANE = 2.8;                   // hat orbs weave between -HAT_LANE and +HAT_LANE
+const SWING = 5;                        // the orbs' curve swings this far either side ...
+const SWING_BEATS = 16;                 // ... once in this many beats
 const HURDLE_EVERY = 16;                // every 16th tap becomes a hurdle (after the intro)
 const FIRST_OBSTACLE_BEAT = 40;         // nothing to dodge in the opening bars
-const SLALOM_PHRASE = 8;                // beats per phrase; one phrase in SLALOM_ONE_IN is a slalom
-const SLALOM_ONE_IN = 8;
-const SLALOM_REMAINDER = 3;
 const BASS_GAP = 8;                     // beats between bass orbs
 const NOTE_LANE_LIMIT = 5;
 const MAX_LANE_STEP = 4;
-// Every orb of the song would be far too busy: out on the track only 1 in STRIDE of each kind appears (an odd
-// stride keeps the lanes alternating). Breakdowns ('tunnel' zone) are the exception: open road, every orb, no obstacles.
-const STRIDE = { tap: 3, hat: 3, note: 2, sub: 2 };
-const OBSTACLE_KINDS = ['hurdle', 'cone'];
+// Every orb of the song would be far too busy: only 1 in STRIDE of each kind appears.
+// In a breakdown ('tunnel' zone) every hat orb stays, which draws its curve, and the rest thin out.
+const STRIDE = { tap: 3, hat: 4, note: 4, sub: 2 };
+const BREAKDOWN_STRIDE = { tap: 3, hat: 1, note: 6, sub: 2 };
+const ON_THE_LINE = ['tap', 'sub'];     // these ride a surf line where there is one ...
+const OFF_THE_LINE = ['hat', 'note'];   // ... and these leave the road to it
 const END_MARGIN = 8;                   // don't spawn right at the finish line
 
 /** Keep one event ({ beat, pitch? }) per `gap` beats. */
@@ -46,8 +48,13 @@ const thin = (events, gap) => {
   return out;
 };
 
+const plainRoad = (track, s) => { const S = track.sample(s); return S.solid && !S.loop && !S.ramp; };
+
 /** Is any event in `list` within `gap` beats of `beat`? */
 const near = (list, beat, gap) => list.some((e) => Math.abs(e.beat - beat) < gap);
+
+/** Lane of the curve at a beat. */
+const swing = (beat) => SWING * Math.sin((TAU * beat) / SWING_BEATS);
 
 const beatsOf = (list, tick) => (list || []).map((e) => (Array.isArray(e) ? { beat: e[0] * tick, pitch: e[1] } : { beat: e * tick }));
 
@@ -69,17 +76,16 @@ export class RhythmSpawner {
     const tick = events.tick;
     this.roles = roles;
     const taps = thin(beatsOf(events[roles.tap], tick), 2);
-    taps.forEach((t, i) => { t.kind = 'tap'; t.x = TAP_LANES[i % 2]; });
+    taps.forEach((t) => { t.kind = 'tap'; t.x = swing(t.beat); });
     const hurdles = this.hurdles(taps);
     const hats = this.hatOrbs(events, roles, tick, taps);
-    const subs = thin(beatsOf(events.bass, tick), BASS_GAP).filter((b) => !near(taps, b.beat, 0.5) && !near(hats.orbs, b.beat, 0.5)).map((b) => ({ ...b, kind: 'sub', x: 0 }));
-    const notes = this.notes(thin(beatsOf(events.synth, tick), 1), [...taps, ...hats.orbs, ...subs]);
+    const subs = thin(beatsOf(events.bass, tick), BASS_GAP).filter((b) => !near(taps, b.beat, 0.5) && !near(hats, b.beat, 0.5)).map((b) => ({ ...b, kind: 'sub', x: swing(b.beat) }));
+    const notes = this.notes(thin(beatsOf(events.synth, tick), 1), [...taps, ...hats, ...subs]);
     const posts = thin(beatsOf(events[roles.post], tick), 0.5).map((e, i) => ({ ...e, kind: 'post', side: i % 2 ? 1 : -1 }));
     const pillars = thin(beatsOf(events.bass, tick), 0.5).map((e, i) => ({ ...e, kind: 'pillar', side: i % 2 ? 1 : -1 }));
     const bands = thin(beatsOf(events.kick, tick), 1).map((e) => ({ ...e, kind: 'band' }));
     const playable = taps.filter((t) => !hurdles.removed.has(t));
-    playable.forEach((t, i) => { t.x = TAP_LANES[i % 2]; });                // lanes alternate over the taps you can actually hit
-    this.list = [...playable, ...hurdles.bars, ...hats.orbs, ...hats.cones, ...subs, ...notes, ...posts, ...pillars, ...bands].sort((a, b) => a.beat - b.beat);
+    this.list = [...playable, ...hurdles.bars, ...hats, ...subs, ...notes, ...posts, ...pillars, ...bands].sort((a, b) => a.beat - b.beat);
     const seen = {};
     for (const e of this.list) e.n = seen[e.kind] = (seen[e.kind] ?? -1) + 1;          // the kind's own running number
     this.reset();
@@ -87,12 +93,12 @@ export class RhythmSpawner {
 
   /** Does this event appear in a stretch of road with this zone? */
   static keeps(e, zone) {
-    if (zone === 'tunnel') return !OBSTACLE_KINDS.includes(e.kind);
-    if (zone === 'hype' && OBSTACLE_KINDS.includes(e.kind)) return false;
-    return !STRIDE[e.kind] || e.n % STRIDE[e.kind] === 0;
+    if (e.kind === 'hurdle') return zone !== 'tunnel' && zone !== 'hype';
+    const stride = (zone === 'tunnel' ? BREAKDOWN_STRIDE : STRIDE)[e.kind];
+    return !stride || e.n % stride === 0;
   }
 
-  /** Every so often a snare hit is a low bar across the road instead of a tap: a hop on the backbeat clears it. */
+  /** Every so often a snare hit is a fence across the road instead of a tap: a hop on the backbeat clears it. */
   hurdles(taps) {
     const bars = [], removed = new Set();
     taps.forEach((t, i) => {
@@ -103,19 +109,12 @@ export class RhythmSpawner {
     return { bars, removed };
   }
 
-  /** Green orbs on the hat's off-beat, weaving left-right-left; in slalom phrases a cone guards the opposite lane. */
+  /** Green orbs on the hat's off-beat. */
   hatOrbs(events, roles, tick, taps) {
     const all = beatsOf(events[roles.post], tick);
     const offbeats = all.filter((e) => Math.abs((e.beat % 1) - 0.5) < 0.13);
     const picked = thin(offbeats.length >= 40 ? offbeats : all, 1).filter((e) => !near(taps, e.beat, 0.5));
-    const orbs = [], cones = [];
-    picked.forEach((e, i) => {
-      const x = (i % 2 ? 1 : -1) * HAT_LANE;
-      orbs.push({ ...e, kind: 'hat', x });
-      const phrase = Math.floor(e.beat / SLALOM_PHRASE);
-      if (e.beat >= FIRST_OBSTACLE_BEAT && phrase % SLALOM_ONE_IN === SLALOM_REMAINDER) cones.push({ beat: e.beat, kind: 'cone', x: -x });
-    });
-    return { orbs, cones };
+    return picked.map((e) => ({ ...e, kind: 'hat', x: swing(e.beat) }));
   }
 
   /** Notes ride a lane that follows the melody's pitch (within the range the song uses), and stay clear of taps. */
@@ -157,10 +156,12 @@ export class RhythmSpawner {
       if (e.beat < songBeat) continue;                                      // already gone by
       const s = player.s + speed * SECONDS_PER_BEAT * (e.beat - songBeat);
       if (s > track.length - END_MARGIN) continue;
+      if (!plainRoad(track, s) || (e.kind === 'hurdle' && !plainRoad(track, s + FENCE_GAP.to))) continue;
       const S = track.sample(s);
-      if (!S.solid || S.loop || S.ramp) continue;
       if (!RhythmSpawner.keeps(e, track.pieces[Math.min(S.piece, track.pieces.length - 1)]?.zone)) continue;
-      spawned.push({ ...e, s });
+      const line = track.surfX(s);
+      if (line !== null && OFF_THE_LINE.includes(e.kind)) continue;
+      spawned.push(line !== null && ON_THE_LINE.includes(e.kind) ? { ...e, s, x: line } : { ...e, s });
     }
     return spawned;
   }

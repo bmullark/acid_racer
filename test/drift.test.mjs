@@ -4,6 +4,8 @@ import { Ship } from '../src/sim/ship.js';
 import { Track } from '../src/sim/track.js';
 import { DRIFT_TIERS, DRIFT_BOOSTS, tierFor } from '../src/sim/drift.js';
 import { PUMP_WAVELENGTH, PUMP_DEPTH, pumpZone, pumpSlope, pump } from '../src/sim/pump.js';
+import { sprayStrength } from '../src/race/driftSpray.js';
+import { stickInput, STICK_RADIUS } from '../src/ui/touchStick.js';
 import { statsFor } from '../src/sim/characters.js';
 import { pieces } from './helpers.mjs';
 
@@ -62,6 +64,43 @@ test('a drift needs speed and steering; it cannot start from a standstill or wit
   assert.equal(run(slow, T, 0.3, { ...cruise, steer: 1, drift: true, speedMul: 0 }).filter((e) => e.type === 'driftStart').length, 0);
   const straightLine = shipAt(); warm(straightLine, T);
   assert.equal(run(straightLine, T, 0.5, { ...cruise, drift: true }).filter((e) => e.type === 'driftStart').length, 0);
+});
+
+test('a drift starts from a light lean of the thumb, and from a turn let go of a moment before', () => {
+  const T = straight();
+  const started = (events) => events.some((e) => e.type === 'driftStart');
+  const light = shipAt(); warm(light, T);
+  assert.ok(started(run(light, T, 0.1, { ...cruise, steer: stickInput(STICK_RADIUS * 0.25, 0).steer, drift: true })));
+  const late = (gap) => { const s = shipAt(); warm(s, T); run(s, T, 0.2, { ...cruise, steer: -1 }); run(s, T, gap, cruise); return [run(s, T, 0.1, { ...cruise, drift: true }), s]; };
+  const [soon, ship] = late(0.15);
+  assert.ok(started(soon) && ship.drift.dir === -1);
+  assert.ok(!started(late(0.6)[0]));
+});
+
+test('steering hard the other way for long enough switches the slide over; a tap only corrects it', () => {
+  const T = straight(), ship = shipAt();
+  warm(ship, T);
+  run(ship, T, 0.6, { ...cruise, steer: 1, drift: true });
+  run(ship, T, 0.2, { ...cruise, steer: -1, drift: true });
+  run(ship, T, 0.1, { ...cruise, steer: 0, drift: true });
+  assert.equal(ship.drift.dir, 1);
+  const events = run(ship, T, 0.6, { ...cruise, steer: -1, drift: true });
+  assert.equal(ship.drift.dir, -1);
+  assert.ok(events.some((e) => e.type === 'driftBoost'), 'and pays out the first one');
+});
+
+test('the spray grows with the slide and its charge, and stops off the ground', () => {
+  const ship = shipAt();
+  ship.vs = 25; ship.vx = 3;
+  assert.equal(sprayStrength(ship), 0);
+  ship.drift.on = true;
+  const gentle = sprayStrength(ship);
+  ship.vx = 10;
+  const hard = sprayStrength(ship);
+  ship.drift.tier = 3;
+  assert.ok(gentle > 0 && hard > gentle && sprayStrength(ship) > hard);
+  ship.grounded = false;
+  assert.equal(sprayStrength(ship), 0);
 });
 
 test('steering into the slide charges faster than fighting it, and a crash cancels the drift without a boost', () => {

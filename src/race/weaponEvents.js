@@ -1,5 +1,6 @@
 import { BOLT_ID } from '../sim/weapons.js';
 import { COLORS } from '../gfx/palette.js';
+import { IMPORTANT } from './hudMessage.js';
 
 /**
  * The player pressing F + BACK (the rear weapon): check the charge, apply the weapon through the
@@ -40,7 +41,16 @@ export function fireBolt(race) {
 /** Called for each ship the weapon system just tripped on a hazard. */
 export function hazardTripped({ ship }, race) {
   race.effects.puff(ship, race.track, 10);
-  if (ship === race.player) race.hud.flash('SLICKED!', 1);
+  if (ship === race.player) race.hud.flash('SLICKED!', 1, IMPORTANT);
+}
+
+/** An obstacle breaks up: splinters all along it (a fence is as wide as the road). */
+export function smashBurst(o, { effects, track }) {
+  const pieces = o.kind === 'hurdle' ? 5 : 1;
+  for (let k = 0; k < pieces; k++) {
+    const x = o.x + (pieces > 1 ? o.reach * ((2 * k) / (pieces - 1) - 1) : 0);
+    effects.burst({ s: o.s, x, y: track.height(track.sample(o.s), x) + 1.5 }, track, k % 2 ? COLORS.rail : COLORS.smash, pieces > 1 ? 10 : 20);
+  }
 }
 
 /**
@@ -51,8 +61,7 @@ export function boltEvent(e, race) {
   const { effects, track, hud, player, audio } = race;
   const mine = e.bolt.owner === player;
   if (e.type === 'smash') {
-    const o = e.obstacle;
-    effects.burst({ s: o.s, x: o.x, y: track.height(track.sample(o.s), o.x) + 1.5 }, track, COLORS.smash, 20);
+    smashBurst(e.obstacle, race);
     if (mine) audio.sfx.crash(1);
     return;
   }

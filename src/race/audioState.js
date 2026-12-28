@@ -1,4 +1,4 @@
-import { V0, WARP_SECONDS } from '../sim/constants.js';
+import { V0 } from '../sim/constants.js';
 import { clamp } from '../util/math.js';
 
 /**
@@ -30,7 +30,7 @@ export function buildAudioState(player, rivals, track, finished) {
     wall: player.wallRide,
     scrape: player.scraping,
     zone: finished ? 'none' : player.warp > 0 ? 'worm' : (piece ? piece.zone : 'none'),         // a portal warp sounds like a wormhole
-    zoneT: player.warp > 0 ? clamp(1 - player.warp / WARP_SECONDS, 0, 1) : zoneRunProgress(track, player),
+    zoneT: player.warp > 0 ? clamp(1 - player.warp / player.warpKind.seconds, 0, 1) : zoneRunProgress(track, player),
     vs: player.vs,
     rivals: rivals.map((d) => ({ ds: d.ship.s - player.s, dx: d.ship.x - player.x, vs: d.ship.vs })),
   };

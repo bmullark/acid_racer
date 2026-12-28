@@ -50,10 +50,12 @@ export const PIECES = {
 
 export const PIECE_IDS = Object.keys(PIECES);
 
-/** Optional per-piece collectables. */
+/** Optional per-piece collectables. `portal` names the pill's warp (WARPS in constants.js). */
 export const ITEMS = {
   none:   { label: 'NONE' },
   orbs:   { label: 'ORB TRAIL' },
-  ghost:  { label: 'GHOST PORTAL',  portal: 'ghost' },
-  tablet: { label: 'TABLET PORTAL', portal: 'tablet' },
+  ghost:  { label: 'GHOST PILL',  portal: 'ghost' },
+  tablet: { label: 'MITSI PILL', portal: 'tablet' },
+  pint:   { label: 'PINT' },
+  cherry: { label: 'CHERRY PILL', portal: 'cherry' },
 };

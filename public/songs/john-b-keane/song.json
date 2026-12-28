@@ -277,7 +277,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",
@@ -613,7 +614,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",
@@ -701,7 +703,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpR",
@@ -793,7 +796,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpR",
@@ -849,7 +853,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",
@@ -945,7 +950,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",
@@ -1001,7 +1007,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",

@@ -38,6 +38,29 @@ test('DRIFT held on the ground drifts; HOP pressed in the air spins', () => {
   assert.equal(air.read().trick, true);
 });
 
+test('a SHIFT held through a drift does not spin the craft over a crest; pressed in the air it does, until it lands', () => {
+  let air = false;
+  const input = make({ isAirborne: () => air });
+  input.setKey('ShiftLeft', true);
+  air = true;
+  assert.equal(input.read().trick, false);
+  input.setKey('ShiftLeft', false);
+  input.setKey('ShiftLeft', true);
+  assert.equal(input.read().trick, true);
+  air = false;
+  assert.equal(input.read().trick, false);
+  air = true;
+  assert.equal(input.read().trick, false);
+});
+
+test('the touch DRIFT button (Z) drifts and never spins', () => {
+  const input = make({ isAirborne: () => true });
+  input.setKey('KeyZ', true);
+  const { drift, trick } = input.read();
+  assert.equal(drift, true);
+  assert.equal(trick, false);
+});
+
 test('Escape on the touch EXIT path calls onExit', () => {
   let exited = 0;
   const input = make({ onExit: () => exited++ });

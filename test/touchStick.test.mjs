@@ -20,6 +20,7 @@ test('only a firm pull down brakes; pushing up never does', () => {
   assert.equal(stickInput(0, R * 0.3).brake, false);
   assert.equal(stickInput(R * 0.5, R * 0.8).brake, true);
   assert.equal(stickInput(0, -R).brake, false);
+  assert.equal(stickInput(R * 0.75, R * 0.65).brake, false, 'a thumb steering hard sags in an arc');
 });
 
 test('the base follows a thumb that wanders past the rim', () => {

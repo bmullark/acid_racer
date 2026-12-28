@@ -47,7 +47,7 @@ Under the hood, a spectator has a hidden stand-in ship that copies whoever they'
 ## What's different from racing the AI
 
 * No AI, and ships pass through each other. Collisions over a network need one machine to be in charge, and we chose [responsive steering](../decisions/028-live-rooms.md) instead.
-* Pints, orbs, hurdles and cones are your own. Everybody gets the full set.
+* Pints, orbs and hurdles are your own. Everybody gets the full set.
 * Drop out mid-race and that race is over for you.
 
 ## Hosting
