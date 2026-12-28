@@ -111,7 +111,8 @@
   },
   {
    "type": "straight",
-   "zone": "hype"
+   "zone": "hype",
+   "items": "pint"
   },
   {
    "type": "booster",
@@ -203,7 +204,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",
@@ -259,7 +261,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpR",
@@ -307,7 +310,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "hillup",
@@ -403,7 +407,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "corkL",
@@ -519,7 +524,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "booster",
@@ -587,7 +593,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "pump",
@@ -655,7 +662,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "corkL",
@@ -719,7 +727,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpR",
@@ -795,7 +804,8 @@
   },
   {
    "type": "straight",
-   "zone": "echo"
+   "zone": "echo",
+   "items": "pint"
   },
   {
    "type": "hillup",
@@ -903,7 +913,8 @@
   },
   {
    "type": "short",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",
@@ -987,7 +998,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpR",
@@ -1031,7 +1043,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "sharpL",
@@ -1111,7 +1124,8 @@
   },
   {
    "type": "straight",
-   "zone": "none"
+   "zone": "none",
+   "items": "pint"
   },
   {
    "type": "short",

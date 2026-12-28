@@ -7,7 +7,11 @@ It started with a sample of John B Keane saying "drink", and it would have been 
 * Every time the song plays the **"drink"** sample, a **pint of Guinness** floats on the track at that point.
 * Collecting it plays the "drink" sample again, gives a **full speed boost for 1 second**, and the boost fades.
 * When the song says **"in moderation"** (the `moderation` cue), any pint boost **ends immediately**, and the HUD says `...IN MODERATION`.
-* Pints are the player's alone; the AI ignores them. The HUD counts them (`3/16`).
+* Pints are the player's alone; the AI ignores them. The HUD counts them (`3/23`).
+
+## Pints on the other songs
+
+A pint can also be put on a piece (`items: 'pint'`, or `PINT` in the inspector). It gives the same boost and weapon charge, but has no cue, so it plays the boost sound and not the vocal. `tools/lib/songItems.mjs` lays them along every shipped track that has no portals: 7 more on *the legend* (away from the ones the song calls for), 14 on *is mingin'*, 8 on *State of* and 8 on *has lost the plot*.
 
 ## How it works
 

@@ -50,7 +50,7 @@ Changing the BPM re-times the timeline, not the track: the track keeps its beat 
 ## Zones and items
 
 * **Music zone** (`none`, `tunnel`, `echo`, `worm`, `hype`) is applied per piece; see [Music zones](music-zones.md). A new piece inherits the zone of the piece before it.
-* **Items:** `ORB TRAIL` adds six collectable orbs along a piece. Wall rides and banked corners get wall boost pads automatically.
+* **Items:** `ORB TRAIL` adds five collectable orbs in an arc along a piece, `PINT` a pint. Wall rides and banked corners get wall boost pads automatically, and some runs of them a [surf line](racing.md#surf-lines).
 
 ## Persistence
 
@@ -74,4 +74,4 @@ At the top of the inspector, **WORLD & WEAPON** picks the race's look (five pres
 
 ## Portals and sharing
 
-The inspector's ITEMS row has **GHOST PORTAL** and **TABLET PORTAL**: drive through one for a couple of seconds of invincible speed. See [Portals](portals.md). **SHARE** copies a link that contains the whole race.
+The inspector's ITEMS row has **CHERRY PILL**, **MITSI PILL** and **GHOST PILL** (weakest to strongest): hit one for a few seconds of invincible speed. See [Portals](portals.md). **SHARE** copies a link that contains the whole race.

@@ -5,19 +5,20 @@ import { THROTTLE, BRAKE } from '../sim/constants.js';
  *
  *   arrows / WASD  steer, throttle, brake
  *   SPACE          hop (on the ground). Press again in the air to spin.
- *   SHIFT / Z      spin in the air (hold); on the ground, hold while steering to DRIFT (release for a boost)
+ *   SHIFT / Z      on the ground, hold while steering to DRIFT (release for a boost). SHIFT pressed in the air spins (hold)
  *   SPACE on the whoops: pump on the crests
  *   F              tap: an orb shot straight ahead (one orb each)
  *   F + BACK       the track's rear weapon (the pint exhaust ...), either key first
  *   R              retry, only once the race is over (mid-race it was too easy to hit by accident)
  *
  * The air spin needs a *fresh* press so the same SPACE press that started a
- * hop doesn't also start a (crash-prone) spin.
+ * hop doesn't also start a (crash-prone) spin, nor a SHIFT held through a drift as it goes over a crest.
  *
  * A tap of F fires on release, so that pressing BACK while F is still down can turn it into the rear weapon
  * instead; with BACK already held, F fires the rear weapon at once.
  */
 const BACK_KEYS = ['ArrowDown', 'KeyS'];
+const SHIFT_KEYS = ['ShiftLeft', 'ShiftRight'];
 
 export class PlayerInput {
   /** @param {{onExit: () => void, onRestart: () => void, isAirborne: () => boolean}} handlers */
@@ -29,6 +30,7 @@ export class PlayerInput {
     this.boltQueued = false;
     this.fPending = false;
     this.spaceFresh = false;
+    this.shiftFresh = false;
     this.analogSteer = 0;          // the touch stick, -1..1; arrow keys win when held
     this.autoThrottle = false;     // touch races hold the throttle for you (the right thumb has tricks to do)
     this.onKey = (e) => this.handleKey(e);
@@ -38,7 +40,7 @@ export class PlayerInput {
   detach() { window.removeEventListener('keydown', this.onKey); window.removeEventListener('keyup', this.onKey); }
 
   /** Forget held keys and queued presses (new race). */
-  reset() { this.keys = {}; this.hopQueued = false; this.fireQueued = false; this.boltQueued = false; this.fPending = false; this.spaceFresh = false; this.analogSteer = 0; }
+  reset() { this.keys = {}; this.hopQueued = false; this.fireQueued = false; this.boltQueued = false; this.fPending = false; this.spaceFresh = false; this.shiftFresh = false; this.analogSteer = 0; }
 
   handleKey(e) {
     this.setKey(e.code, e.type === 'keydown', e.repeat);
@@ -65,6 +67,7 @@ export class PlayerInput {
       else this.fPending = true;
     }
     if (BACK_KEYS.includes(code) && this.fPending) { this.fPending = false; this.fireQueued = true; }
+    if (SHIFT_KEYS.includes(code)) this.shiftFresh = this.handlers.isAirborne();
     if (code === 'Space') {
       this.hopQueued = true;
       this.spaceFresh = this.handlers.isAirborne();
@@ -79,6 +82,8 @@ export class PlayerInput {
     const k = this.keys;
     const left = k.ArrowLeft || k.KeyA, right = k.ArrowRight || k.KeyD;
     const up = k.ArrowUp || k.KeyW, down = k.ArrowDown || k.KeyS;
+    const shift = k.ShiftLeft || k.ShiftRight;
+    if (!this.handlers.isAirborne()) this.shiftFresh = false;       // back on the road: from here a held SHIFT is a drift
     const hop = this.hopQueued;
     this.hopQueued = false;
     const fire = this.fireQueued;
@@ -88,8 +93,8 @@ export class PlayerInput {
     return {
       steer: left || right ? (right ? 1 : 0) - (left ? 1 : 0) : this.analogSteer,
       speedMul: (up || (this.autoThrottle && !down) ? THROTTLE : 1) - (down ? BRAKE : 0),
-      trick: !!((k.Space && this.spaceFresh) || k.ShiftLeft || k.ShiftRight),
-      drift: !!(k.ShiftLeft || k.ShiftRight || k.KeyZ),
+      trick: !!((k.Space && this.spaceFresh) || (shift && this.shiftFresh)),
+      drift: !!(shift || k.KeyZ),
       hop,
       fire,
       bolt,

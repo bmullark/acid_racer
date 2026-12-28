@@ -1,6 +1,6 @@
 # 025. Each instrument gets its own orb, hurdle or cone, spaced out and tied to the song
 
-**Status:** Accepted
+**Status:** Accepted; the cones and the weaving hats were replaced by [047](047-surf-flow.md)
 
 ## Context
 

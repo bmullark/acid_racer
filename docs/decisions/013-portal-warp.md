@@ -1,6 +1,6 @@
 # 013. Portals are a small, aimed pickup that starts an invincible warp burst
 
-**Status:** Accepted (supersedes the first design)
+**Status:** Accepted (supersedes the first design). The look and the strengths are superseded by [048](048-real-gaps-smashing-pills.md).
 
 ## Context
 

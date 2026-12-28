@@ -54,3 +54,6 @@ To add one, copy the shape of any record here, give it the next number, and add 
 | [044](044-cookieless-analytics.md) | Visitor numbers on our own server with no cookies and no stored IP addresses; the font is self-hosted for the same reason | Accepted |
 | [045](045-rate-limits.md) | Rate limits per address, in memory, in the server we have; wrong passwords lock out the guesser and not the name; publishing races is off until it is used | Accepted |
 | [046](046-compact-builder.md) | The builder on phones is the desktop's panels in a compact layout, not a second builder; one drawer at a time, and the 3D canvas is cut to the space left | Accepted |
+| [047](047-surf-flow.md) | Tracks are for surfing the banks: orb lines instead of clusters, no cones, fences that leave the bank open, loops that keep your speed | Accepted |
+| [048](048-real-gaps-smashing-pills.md) | The hole behind a fence is cut out of the road but forgives; boost smashes fences and blocks; flying into a loop is a swoop; one orb shape; three pills of different strength | Accepted |
+| [049](049-drift-that-starts.md) | Drift starts from a light lean, follows an S-bend, and its key no longer spins the craft over a crest; the touch button never spins | Accepted |

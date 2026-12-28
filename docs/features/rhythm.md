@@ -4,7 +4,9 @@ The road plays the song, and if you drive it well, so do you. For songs imported
 
 ## How busy it is
 
-The song has far more hits than a player can use, so the road shows a fraction (`STRIDE` in `src/sim/rhythm.js`): one in three taps and hat orbs, one in two notes and bass orbs. Hurdles are one in sixteen taps and slalom phrases one in eight. Pieces carry fewer pickups too (an orb trail is five orbs; a wall ride or corner has one boost pad per side). In a **breakdown** (the `tunnel` zone) the road is open: every orb, no hurdles or cones. Risers (`hype`) have no obstacles either.
+The song has far more hits than a player can use, so the road shows a fraction (`STRIDE` in `src/sim/rhythm.js`): one in three taps, one in four hat orbs and notes, one in two bass orbs. Hurdles are one in sixteen taps. In a **breakdown** (the `tunnel` zone) every hat orb stays, so the curve they draw is unbroken, the rest thin out, and there are no hurdles. Risers (`hype`) have no hurdles either.
+
+Where the track has a **surf line** (a curve of orbs up and down a run of banks, see [Racing](racing.md#surf-lines)), the road is left to it: taps and bass orbs sit on the line, hats and notes stay away.
 
 ## What you see and hit
 
@@ -12,13 +14,15 @@ Each element of the song has its own colour and job, like the lanes of a rhythm 
 
 | Element | Becomes | What it does |
 |---|---|---|
-| **Hats** (or percussion) | **Green orbs** on the off-beat "and", at most one a beat, weaving left-right-left (a shuffle) | Small boost, a tiny tick. In a **slalom phrase** (one phrase in eight, after the intro) a red **cone** sits in the opposite lane of each orb, so the orbs make you weave around the cones |
-| **Snare** (or the kick, if the song has no real snare) | **Tap**: a magenta pad in alternating lanes, one every two beats at most | Small boost and a streak. Every sixteenth snare is a **hurdle** instead: a low bar across the road. Hop it on the backbeat; run into it and you crash |
-| **Synth / melody** | **Note**: a blue gem in a lane that follows the melody's pitch (high notes on the right) | Boost and a soft pluck *at that note's pitch* |
-| **Bass** | **Sub orb**: a big orange orb down the middle, at most every eight beats | A big boost; also charges the weapon by half a pint, so songs with no pints still arm it |
+| **Hats** (or percussion) | **Green orbs** on the off-beat "and", at most one a beat | Small boost, a tiny tick |
+| **Snare** (or the kick, if the song has no real snare) | **Tap**: a magenta orb, one every two beats at most | Small boost and a streak. Every sixteenth snare is a **hurdle** instead: a striped fence with a gap in the road behind it. Hop it on the backbeat, smash through it with a boost, or ride the bank round it if it's on a corner; run into it without a boost and you crash. The gap makes you dip, and only swallows you at a crawl |
+| **Synth / melody** | **Note**: a blue orb in a lane that follows the melody's pitch (high notes on the right) | Boost and a soft pluck *at that note's pitch* |
+| **Bass** | **Sub orb**: a violet orb, at most every eight beats | A big boost; also charges the weapon by half a pint, so songs with no pints still arm it |
 | Hats / bass / kick | Posts, pillars and road bands (scenery) | Flash and surge on every hit |
 
-Hurdles and cones are **only for the player** (the AI drives through them): they are the dance, not a hazard. The HUD's **BEAT** box shows your streak of taps and green orbs.
+All the orbs are the same shape and float at the same height (`ORB_HEIGHT`); only the colour says what they are. Hats, taps and bass orbs share **one curve** that swings from side to side once in 16 beats, so together they draw a line to follow.
+
+Hurdles are **only for the player** (the AI drives through them): they are the dance, not a hazard. The HUD's **BEAT** box shows your streak of taps and green orbs.
 
 Which racer gets the most from which orb is in [Menu, characters, leagues and challenges](menu-and-leagues.md).
 
@@ -45,7 +49,8 @@ Taps and notes have their own tiny sounds (`SoundEffects.tap`, `pluck`), kept ve
 | Knob | Where |
 |---|---|
 | How far ahead things appear | `LOOKAHEAD_BEATS` in `src/sim/rhythm.js` |
-| Tap spacing, lanes | `thin(..., 2)` and `TAP_LANES` there |
+| Tap spacing; the curve | `thin(..., 2)`; `SWING` and `SWING_BEATS` there |
+| The gap behind a fence; how much boost smashes it | `FENCE_GAP`, `GAP_FALL`, `SMASH_BOOST` in `src/sim/constants.js` |
 | Note lanes and how fast they can move | `NOTE_LANE_LIMIT`, `MAX_LANE_STEP` |
 | Boost sizes | `TAP_BOOST`, `NOTE_BOOST` in `src/sim/constants.js` |
 | Scenery pool sizes and brightness | `POOL`, `DIM` in `src/gfx/rhythmScenery.js` |
@@ -54,4 +59,4 @@ Taps and notes have their own tiny sounds (`SoundEffects.tap`, `pluck`), kept ve
 
 ## Files
 
-`sim/rhythm.js` (the spawner: pure) · `race/rhythmTracker.js` (spawns pickups and scenery, keeps score) · `gfx/rhythmScenery.js` (posts, pillars, bands) · `gfx/pickupMeshes.js` (tap and note meshes) · `audio/soundEffects.js` (boost, tap, pluck) · tools: `tools/lib/tracks.mjs`, `roles.mjs`, `events.mjs`.
+`sim/rhythm.js` (the spawner: pure) · `race/rhythmTracker.js` (spawns pickups and scenery, keeps score) · `gfx/rhythmScenery.js` (posts, pillars, bands) · `gfx/pickupMeshes.js` (orbs) · `sim/fence.js` (a hurdle and its gap) · `gfx/fenceMesh.js`, `gapMesh.js` (how they look) · `audio/soundEffects.js` (boost, tap, pluck) · tools: `tools/lib/tracks.mjs`, `roles.mjs`, `events.mjs`.

@@ -7,6 +7,7 @@ import { UNITS_PER_BEAT } from '../src/sim/constants.js';
 import { Ship } from '../src/sim/ship.js';
 import { AIDriver } from '../src/sim/aiDriver.js';
 import { CHARACTERS } from '../src/sim/characters.js';
+import { placeSongItems } from '../tools/lib/songItems.mjs';
 import { runShip } from './helpers.mjs';
 // ---------------------------------------------------------------- the generated catalogue
 const library = JSON.parse(fs.readFileSync(new URL('../public/songs/index.json', import.meta.url)));
@@ -42,13 +43,25 @@ for (const { id } of library) {
   });
 }
 
-test('double-dropping-yokes: a ghost then a pill, each just before a drop, and every racer can hit both without the warp throwing them off', () => {
-  const meta = JSON.parse(fs.readFileSync(new URL('../public/songs/double-dropping-yokes/song.json', import.meta.url)));
+const load = (id) => JSON.parse(fs.readFileSync(new URL(`../public/songs/${id}/song.json`, import.meta.url)));
+const PORTAL_SONGS = ['double-dropping-yokes', 'drowsie-maggie', 'oro-mo-bhadin'];
+
+for (const { id } of library) {
+  test(`${id}: ${PORTAL_SONGS.includes(id) ? 'cherries, mitsis and ghosts' : 'pints'} all along the track`, () => {
+    const meta = load(id), T = new Track(meta.layout, { cues: meta.cues });
+    const count = (style) => T.pickups.filter((q) => (style === 'pint' ? q.kind : q.style) === style).length;
+    if (PORTAL_SONGS.includes(id)) {
+      for (const pill of ['cherry', 'tablet', 'ghost']) assert.ok(count(pill) >= 3, `${count(pill)} of ${pill}`);
+    } else assert.ok(count('pint') >= 8, `${count('pint')} pints`);
+    const again = placeSongItems(id, meta.layout, meta.cues);
+    assert.deepEqual(again, meta.layout, 'placing them again changes nothing');
+  });
+}
+
+for (const id of PORTAL_SONGS) test(`${id}: every racer can hit every portal without the warp throwing them off`, () => {
+  const meta = load(id);
   const T = new Track(meta.layout, { cues: meta.cues });
   const portals = T.pickups.filter((q) => q.kind === 'portal');
-  assert.deepEqual(portals.map((q) => q.style), ['ghost', 'tablet']);
-  for (const q of portals) assert.ok(meta.layout.slice(q.piece + 1, q.piece + 3).some((p) => p.type === 'booster'), 'the drop is next');
-
   for (const [character, { ai }] of Object.entries(CHARACTERS)) for (const portal of portals) {
     const ship = new Ship('t', { character, skill: ai });
     const driver = new AIDriver(ship, () => 0.5);
@@ -62,5 +75,13 @@ test('double-dropping-yokes: a ghost then a pill, each just before a drop, and e
     const run = runShip(T, drive, { bpm: meta.bpm, start: portal.s - 250, startSpeed: 60, ship });
     assert.ok(ship.got.has(portal.id), `${character} hits the ${portal.style}`);
     assert.equal(run.respawn, 0, `${character} stays on the road after the ${portal.style}`);
+  }
+});
+
+test('double-dropping-yokes: a ghost then a pill, each just before one of its back-to-back drops', () => {
+  const { layout } = load('double-dropping-yokes');
+  for (const [pi, items] of [[98, 'ghost'], [113, 'tablet']]) {
+    assert.equal(layout[pi].items, items);
+    assert.ok(layout.slice(pi + 1, pi + 3).some((p) => p.type === 'booster'), 'the drop is next');
   }
 });

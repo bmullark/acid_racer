@@ -21,11 +21,11 @@ test('a song with a snare backbone taps on the snare; without one it falls back 
   assert.deepEqual(chooseRoles({ snare: range(7, 1), kick: [], hat: [], perc: [] }), { tap: 'kick', post: 'perc' });
 });
 
-test('taps are at least two beats apart and alternate lanes', () => {
+test('taps are at least two beats apart, along a curve and not in alternating lanes', () => {
   const sp = new RhythmSpawner({ ...events, snare: range(150, 8, 4), hat: [], synth: [], bass: [], kick: [] });      // 100+ snare hits: the snare is the backbone
   const taps = sp.list.filter((e) => e.kind === 'tap');
   assert.ok(taps.length > 10);
-  taps.forEach((t, i) => { if (i) { assert.ok(t.beat - taps[i - 1].beat >= 2 - 1e-6); assert.notEqual(Math.sign(t.x), Math.sign(taps[i - 1].x)); } });
+  taps.forEach((t, i) => { if (i) { const gap = t.beat - taps[i - 1].beat; assert.ok(gap >= 2 - 1e-6); assert.ok(Math.abs(t.x - taps[i - 1].x) <= 2 * gap, 'a smooth line'); } });
 });
 
 test('things appear ahead of the player and reach the player exactly on their beat, at any speed', () => {
@@ -101,23 +101,30 @@ const band = {
   bass: range(60, 16).map((t) => [t, 36]), synth: range(200, 4).map((t, i) => [t, 60 + (i % 12)]),
 };
 
-test('hat orbs sit on the off-beat, weave left-right, and are spaced a beat apart', () => {
+test('hat orbs sit on the off-beat, a beat apart, along a lane that swings smoothly from side to side', () => {
   const sp = new RhythmSpawner(band);
   const hats = sp.list.filter((e) => e.kind === 'hat');
   assert.ok(hats.length > 30);
   hats.forEach((h, i) => {
     assert.ok(Math.abs((h.beat % 1) - 0.5) < 0.13, `off-beat at ${h.beat}`);
-    if (i) { assert.ok(h.beat - hats[i - 1].beat >= 1 - 1e-6); assert.equal(Math.sign(h.x), -Math.sign(hats[i - 1].x), 'weaves'); }
+    if (i) { assert.ok(h.beat - hats[i - 1].beat >= 1 - 1e-6); if (h.beat - hats[i - 1].beat < 1.01) assert.ok(Math.abs(h.x - hats[i - 1].x) <= 2, 'a curve, not a zig-zag'); }
   });
+  assert.ok(Math.max(...hats.map((h) => h.x)) > 4 && Math.min(...hats.map((h) => h.x)) < -4, 'it uses both sides');
 });
 
-test('bass orbs are big, central and at least four beats apart; they never sit on a tap or hat', () => {
+test('bass orbs are at least four beats apart and never sit on a tap or hat; all three kinds share one curve', () => {
   const sp = new RhythmSpawner(band);
   const subs = sp.list.filter((e) => e.kind === 'sub');
   assert.ok(subs.length > 5);
-  subs.forEach((b, i) => { assert.equal(b.x, 0); if (i) assert.ok(b.beat - subs[i - 1].beat >= 4 - 1e-6); });
+  subs.forEach((b, i) => { if (i) assert.ok(b.beat - subs[i - 1].beat >= 4 - 1e-6); });
   const others = sp.list.filter((e) => e.kind === 'tap' || e.kind === 'hat');
   for (const b of subs) assert.ok(others.every((o) => Math.abs(o.beat - b.beat) >= 0.5), `sub at ${b.beat}`);
+  const lane = new Map();
+  for (const o of [...subs, ...others]) {                             // the curve repeats every 16 beats: same phase, same lane
+    const phase = (o.beat % 16).toFixed(2);
+    assert.ok(Math.abs((lane.get(phase) ?? o.x) - o.x) < 1e-6, `${o.kind} at ${o.beat} is on the curve`);
+    lane.set(phase, o.x);
+  }
 });
 
 test('now and then a snare hit is a hurdle instead of a tap, never in the opening bars', () => {
@@ -129,16 +136,18 @@ test('now and then a snare hit is a hurdle instead of a tap, never in the openin
   for (const h of bars) assert.ok(taps.every((t) => t.beat !== h.beat), 'the tap it replaced is gone');
 });
 
-test('a slalom phrase puts a cone in the lane opposite each hat orb', () => {
-  const sp = new RhythmSpawner(band);
-  const cones = sp.list.filter((e) => e.kind === 'cone');
-  assert.ok(cones.length > 8);
-  for (const c of cones) {
-    const orb = sp.list.find((e) => e.kind === 'hat' && e.beat === c.beat);
-    assert.ok(orb, 'a cone always pairs with an orb');
-    assert.equal(Math.sign(c.x), -Math.sign(orb.x));
-    assert.ok(Math.abs(c.x) > 2, 'clear of the safe lane');
-  }
+test('the only obstacle is the hurdle: no cones', () => {
+  assert.deepEqual([...new Set(new RhythmSpawner(band).list.map((e) => e.kind))].sort(), ['band', 'hat', 'hurdle', 'note', 'pillar', 'post', 'sub', 'tap']);
+});
+
+test('on a surf line the hats and notes stay away, and taps and bass orbs ride the line', () => {
+  const t = new Track(pieces('straight', 'straight', ...Array(5).fill('left45'), ...Array(8).fill('straight')));
+  const sp = new RhythmSpawner({ ...band, snare: range(256, 4, 2) });
+  const out = [];
+  for (let beat = 0; beat < 30; beat += 0.5) out.push(...sp.update(beat, playerAt(40 + beat * 10, 20), t));
+  const onLine = out.filter((e) => t.surfX(e.s) !== null && ['tap', 'hat', 'note', 'sub'].includes(e.kind));
+  assert.ok(onLine.length > 0);
+  for (const e of onLine) { assert.ok(['tap', 'sub'].includes(e.kind), e.kind); assert.equal(e.x, t.surfX(e.s)); }
 });
 
 test('with no hats the percussion stands in for them, and a song with no bass has no bass orbs', () => {

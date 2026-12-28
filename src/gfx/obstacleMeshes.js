@@ -1,37 +1,28 @@
 import * as THREE from 'three';
 import { OBSTACLE_HEIGHT } from '../sim/constants.js';
 import { HEX } from './palette.js';
+import { buildFence } from './fenceMesh.js';
 
 /**
  * Obstacle meshes. Each obstacle gets its mesh on `obstacle.mesh`, so obstacles that appear
- * mid-race (rhythm hurdles and slalom cones) can be inserted into the sorted list freely.
- * Kinds: gauntlet box (default), `hurdle` (a low bar across the road: hop it), `cone` (slalom pylon).
+ * mid-race (rhythm hurdles) can be inserted into the sorted list freely.
+ * Kinds: gauntlet box (default), `hurdle` (a fence across the road: hop it, see fenceMesh.js).
  */
-const hazard = () => new THREE.MeshBasicMaterial({ color: HEX.obstacle });
-const trim = () => new THREE.LineBasicMaterial({ color: HEX.obstacleEdge });
-
-function shapeFor(o, track, S) {
-  if (o.kind === 'hurdle') {
-    const width = S.halfWL + S.halfWR;
-    return { geometry: new THREE.BoxGeometry(width, o.height, 0.9), lift: o.height / 2, material: new THREE.MeshBasicMaterial({ color: HEX.hurdle }) };
-  }
-  if (o.kind === 'cone') return { geometry: new THREE.ConeGeometry(1.7, OBSTACLE_HEIGHT, 6), lift: OBSTACLE_HEIGHT / 2, material: hazard() };
-  return { geometry: new THREE.BoxGeometry(4, OBSTACLE_HEIGHT, 4), lift: OBSTACLE_HEIGHT / 2, material: hazard() };
+function buildBlock(track, o) {
+  const S = track.sample(o.s);
+  const geometry = new THREE.BoxGeometry(4, OBSTACLE_HEIGHT, 4);
+  const group = new THREE.Group();
+  group.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: HEX.obstacle })));
+  group.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: HEX.obstacleEdge })));
+  const p = track.worldPos(o.s, o.x, track.height(S, o.x) + OBSTACLE_HEIGHT / 2);
+  group.position.set(p.x, p.y, p.z);
+  group.rotation.y = S.yaw;
+  return group;
 }
 
 export function buildObstacleMesh(track, o, parent) {
-  const S = track.sample(o.s);
-  const { geometry, lift, material } = shapeFor(o, track, S);
-  const group = new THREE.Group();
-  group.add(new THREE.Mesh(geometry, material));
-  group.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), trim()));
-  const x = o.kind === 'hurdle' ? (S.halfWR - S.halfWL) / 2 : o.x;
-  const p = track.worldPos(o.s, x, track.height(S, x) + lift);
-  group.position.set(p.x, p.y, p.z);
-  group.rotation.set(0, S.yaw, o.kind === 'hurdle' ? Math.atan(track.dhdx(S, 0)) : 0, 'YXZ');
-  parent.add(group);
-  o.mesh = group;
-  return group;
+  o.mesh = o.kind === 'hurdle' ? buildFence(track, o) : buildBlock(track, o);
+  parent.add(o.mesh);
 }
 
 /** Meshes for every obstacle the track was built with. */

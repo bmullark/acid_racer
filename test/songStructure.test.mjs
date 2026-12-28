@@ -62,16 +62,18 @@ for (const { id } of library) {
   });
 }
 
-test('the orbs and obstacles are thinned out in a drop, but a breakdown keeps every orb and no obstacles', () => {
+test('the orbs and obstacles are thinned out in a drop, and a breakdown keeps its whole line of hat orbs and no obstacles', () => {
   const song = load('oro-mo-bhadin');
   const events = JSON.parse(fs.readFileSync(new URL('oro-mo-bhadin/events.json', root)));
   const { list } = new RhythmSpawner(events);
   const kept = (zone) => list.filter((e) => RhythmSpawner.keeps(e, zone));
   const orbs = (l) => l.filter((e) => ['tap', 'hat', 'note', 'sub'].includes(e.kind)).length;
   assert.ok(orbs(kept('none')) < orbs(list) * 0.6, 'a drop is thinned');
-  assert.equal(orbs(kept('tunnel')), orbs(list), 'a breakdown keeps all of them');
-  assert.ok(kept('tunnel').every((e) => e.kind !== 'hurdle' && e.kind !== 'cone'));
-  assert.ok(kept('hype').every((e) => e.kind !== 'hurdle' && e.kind !== 'cone'));
+  const hats = (l) => l.filter((e) => e.kind === 'hat').length;
+  assert.equal(hats(kept('tunnel')), hats(list), 'a breakdown keeps the whole curve of hats');
+  assert.ok(orbs(kept('tunnel')) < orbs(list) * 0.8, 'and thins the rest');
+  assert.ok(kept('tunnel').every((e) => e.kind !== 'hurdle'));
+  assert.ok(kept('hype').every((e) => e.kind !== 'hurdle'));
   assert.ok(song.layout.length > 0);
 });
 

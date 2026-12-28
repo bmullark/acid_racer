@@ -30,6 +30,11 @@ export const GRAVITY = 9;         // floaty on purpose
 export const HOVER = 1.2;         // ship centre height above the surface
 export const HOP_VY = 7.5;        // vertical launch speed of a hop
 export const OBSTACLE_HEIGHT = 3.5;   // a hop clears obstacles of this height
+export const FENCE_HEIGHT = 2.2;      // the rhythm layer's fences (hurdles): a hop clears them
+export const FENCE_DEPTH = 1.4;       // how close along the track counts as running into one
+export const FENCE_GAP = { from: 2, to: 8 };      // the hole in the road after a fence, in units past it (multiples of STEP)
+export const GAP_FALL = 2.5;          // sink this far into the hole and you are gone; at any decent speed you reach the far side first
+export const SMASH_BOOST = 0.25;      // with more boost than this you go through fences and gauntlet blocks, not into them
 export const TAU = Math.PI * 2;
 
 // ---- cross-section
@@ -46,6 +51,20 @@ export const LOOP_DRIFT = 26;         // sideways shift across one loop, so the 
 export const CORK_RADIUS = 11;        // a corkscrew is a helix this far round a straight axis: you roll right over without the road meeting itself
 export const TURN_CORK_DRIFT = 60;    // a turning corkscrew drifts toward its turn this far, so its exit tucks in beside the entry instead of crossing it
 export const LOOP_MIN_SPEED = 0.97;   // fraction of V0 the loop holds you at (nobody falls off a loop)
+
+export const LOOP_STEER = 1.35;        // steering authority in a loop: the road is flat and narrow there, so the craft must feel free on it
+export const LOOP_COAST = 0.5;        // how fast speed above the target bleeds off in a loop (1.6 on the road): you carry your run-up through
+export const LOOP_PADS = [0.1, 0.45, 0.8];    // where a loop's boost pads start, as fractions of its length
+export const LOOP_PAD_LEN = 8;
+// flying into a loop: the craft comes down onto the road over this many units, longer from higher up (loopEntry.js)
+export const LOOP_SWOOP_MIN = 8;
+export const LOOP_SWOOP_PER_HEIGHT = 5;
+export const LOOP_SWOOP_MAX = 0.25;   // ... but within this much of the piece: past upright, "above" the road is the wrong side of it
+
+// ---- following a bend in the air: the craft leans in as if the bank carried on up (looks only)
+export const AIR_LEAN = 0.018;        // radians per unit of sideways pull (curvature x speed squared)
+export const AIR_LEAN_EDGE = 0.3;     // extra lean at the outside edge of the track
+export const AIR_LEAN_MAX = 0.85;
 
 // ---- jump pieces: units from the piece start. The ordinary jump is `JUMP`; the leap is longer, higher and floatier.
 export const JUMP = { rampEnd: 24, gapEnd: 48, up: 0.5, gap: -0.0375, land: -0.32, len: 80 };
@@ -65,15 +84,20 @@ export const SONG_PULL_FULL = 6;      // beats behind (past the slack) for the f
 export const SONG_PULL_MAX = 0.2;     // the full pull: +20% speed
 
 // ---- portals (the "mask": a short invincible speed burst)
-export const WARP_SECONDS = 2.5;      // how long a portal's warp lasts
-export const WARP_BOOST = 0.55;       // extra speed multiplier while warping, on top of full boost
+/** Each pill's warp, weakest first: how long it lasts and the extra speed multiplier, on top of full boost. */
+export const WARPS = {
+  cherry: { seconds: 1.6, boost: 0.35 },
+  tablet: { seconds: 2.5, boost: 0.55 },
+  ghost:  { seconds: 3.4, boost: 0.75 },
+};
 export const PORTAL_REACH_X = 1.7;    // portals are small: you have to aim at them
 
 // ---- rhythm layer (taps on the snare, notes on the melody)
+export const ORB_HEIGHT = 1.2;        // every orb floats this far above the road
 export const TAP_BOOST = 0.4;         // boost a tap gives (full boost is 1)
 export const NOTE_BOOST = 0.5;
-export const HAT_BOOST = 0.3;         // green hat orbs: small, frequent
-export const SUB_BOOST = 0.65;        // orange bass orbs: big and rare
+export const HAT_BOOST = 0.3;         // hat orbs: small, frequent
+export const SUB_BOOST = 0.65;        // bass orbs: big and rare
 export const SUB_CHARGE = 0.5;        // weapon charge a bass orb adds (a pint adds 1)
 // ---- the orb shot: every orb you collect is one shot, fired straight out of the nose (see sim/orbShot.js)
 export const MAX_ORBS = 5;            // the most orbs (shots) a ship carries

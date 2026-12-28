@@ -4,6 +4,7 @@ import { clamp } from '../util/math.js';
 import { MAX_ORBS } from '../sim/constants.js';
 import { formatRaceTime } from '../util/format.js';
 import { $, el, setHidden } from '../util/dom.js';
+import { HudMessage } from './hudMessage.js';
 import { radioDisplay, showOnRadio, songOnRadio } from '../ui/radioDisplay.js';
 
 const WARN_AHEAD = 90;           // units: how far ahead we announce the next feature
@@ -12,7 +13,7 @@ const WARN_KINDS = ['jump', 'pipe', 'obst', 'pad'];
 /** The race HUD: speed, position, timer, boost bar, pints, messages, countdown, results. */
 export class Hud {
   constructor() {
-    this.message = { text: '', seconds: 0 };
+    this.message = new HudMessage();
     this.dotsBuilt = false;
     this.radio = radioDisplay('in-race');
     $('race-ui').append(this.radio);
@@ -21,20 +22,21 @@ export class Hud {
   /** Clear state for a new race, and put the race's song on the radio card. */
   reset(song) {
     showOnRadio(this.radio, songOnRadio(song));
-    this.message = { text: '', seconds: 0 };
+    this.message.clear();
     this.dotsBuilt = false;
     $('hud-dots').replaceChildren();
     setHidden($('results'), true);
     setHidden($('countdown'), false);
   }
 
-  flash(text, seconds = 1.2) { this.message = { text, seconds }; }
+  /** Show a message. `priority`: IMPORTANT ones (hudMessage.js) are not replaced by ordinary ones. */
+  flash(text, seconds = 1.2, priority = 0) { this.message.show(text, seconds, priority); }
   setCountdown(text) { $('countdown').textContent = text; }
   hideCountdown(afterMs = 600) { setTimeout(() => setHidden($('countdown'), true), afterMs); }
   setCockpitOpacity(v) { $('cockpit').style.opacity = String(v); }
 
   /** Called every frame while a race is showing. */
-  update({ player, ships, ranking, track, time, finished, tempoScale, pints, songName, weapon, rhythm }) {
+  update({ dt, player, ships, ranking, track, time, finished, tempoScale, pints, songName, weapon, rhythm }) {
     const position = ranking.indexOf(player) + 1;
     $('hud-speed').textContent = String(Math.round(player.vs * tempoScale * 7)).padStart(3, '0');
     $('hud-pos').textContent = `${position}/${ships.length}`;
@@ -49,8 +51,8 @@ export class Hud {
     this.updateDrift(player);
     $('smoke-overlay').style.opacity = String(Math.min(1, player.slowT / 0.9) * 0.92);
 
-    this.message.seconds = Math.max(0, this.message.seconds - 1 / 60);
-    $('hud-msg').textContent = this.message.seconds > 0 ? this.message.text : '';
+    this.message.update(dt);
+    $('hud-msg').textContent = this.message.text;
     $('hud-next').textContent = this.nextFeature(track, player.s);
     $('hud-song').textContent = songName;
     $('hud-hint').classList.toggle('dim', time > 8);

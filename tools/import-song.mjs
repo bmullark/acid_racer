@@ -49,6 +49,7 @@ import { radioEntryPoints } from './lib/entryPoints.mjs';
 import { exportBoostSample } from './lib/sample.mjs';
 import { upsertIndexEntry } from './lib/songIndex.mjs';
 import { handLayout } from './lib/handLayout.mjs';
+import { placeSongItems } from './lib/songItems.mjs';
 import { barLoudness } from './lib/entryPoints.mjs';
 import { loudBars, fitDrumsToMix } from './lib/fitToMix.mjs';
 
@@ -168,6 +169,7 @@ if (layout) {
   layout = generateLayout({ clips: songClips, cues, totalBeats });
   console.log(`generated layout from clip density: ${layout.length} pieces`);
 }
+layout = placeSongItems(args.id, layout, cues);
 
 const radio = radioEntryPoints(audioPath, { bpm: songBpm, offset });
 console.log(`radio entry points: ${radio.map((s) => s.toFixed(1) + 's').join(', ') || 'none'}`);

@@ -1,12 +1,12 @@
-import { STEP, RUNOFF_LEN, JUMP, BASE_HALF_WIDTH, WALL_EXTRA_WIDTH, CORNER_WALL, BANK_GAIN, BANK_MAX, HOVER } from './constants.js';
+import { STEP, RUNOFF_LEN, JUMP, BASE_HALF_WIDTH, WALL_EXTRA_WIDTH, CORNER_WALL, BANK_GAIN, BANK_MAX, HOVER, LOOP_PADS, LOOP_PAD_LEN } from './constants.js';
 import { PIECES } from './pieces.js';
 import { ZONE_IDS } from './zones.js';
 import { wallHeight, wallSlope } from './crossSection.js';
 import { piecePickups, pintPickups } from './trackPickups.js';
 import { markLoop, markRoll } from './loop.js';
+import { surfLines } from './surfLine.js';
 import { pumpSlope, pumpZone } from './pump.js';
 import { clamp, smoothstep01, boxBlur } from '../util/math.js';
-
 
 /**
  * A track is a chain of pieces sampled every STEP units. Ships live in track
@@ -46,6 +46,7 @@ export class Track {
     this.rollC = new Float32Array(n).fill(1);
     this.pieceStart = [];             // s where each piece begins; last entry = runoff start
     this.obstacles = [];
+    this.gaps = [];                   // holes in the road behind fences: { from, to, left, right } (fence.js)
     this.pickups = [];
 
     const raw = { slope: new Float32Array(n), curv: new Float32Array(n), bankCurv: new Float32Array(n), wallL: new Float32Array(n), wallR: new Float32Array(n) };
@@ -56,6 +57,9 @@ export class Track {
     this.minY = Infinity;
     for (let i = 0; i < n; i++) this.minY = Math.min(this.minY, this.py[i] - this.halfW[i]);
     this.obstacles.sort((a, b) => a.s - b.s);
+    const surf = surfLines(this.pieces, this.pieceStart, n);
+    this.surfLane = surf.lane;                             // x of the surf line's orbs at each sample, NaN where there is none
+    this.pickups.push(...surf.orbs);
     this.pickups.push(...pintPickups(opts.cues || [], this.length, (s) => this.pieceIndexAt(s)));
     this.pickups.sort((a, b) => a.s - b.s);
     this.pickups.forEach((p, k) => { p.id = k; });
@@ -88,6 +92,7 @@ export class Track {
         this.zone[i] = zoneId;
         this.pieceOf[i] = pi;
         if (d.kind === 'pad' && ((u >= 8 && u <= 16) || (u >= 24 && u <= 32))) this.pad[i] = 1;
+        if (d.loop && LOOP_PADS.some((f) => u >= f * d.len && u <= f * d.len + LOOP_PAD_LEN)) this.pad[i] = 1;
         this.markWalls(defs, pi, d, u, i, raw);
       }
       // rescale so the piece lands exactly on its intended rise
@@ -226,6 +231,9 @@ export class Track {
     return out;
   }
 
+  /** Lateral position of the surf line at s, or null where no orbs are drawn along the bank. */
+  surfX(s) { const x = this.surfLane[clamp(Math.floor(s / STEP), 0, this.n - 1)]; return Number.isNaN(x) ? null : x; }
+
   pieceIndexAt(s) { return this.pieceOf[clamp(Math.floor(s / STEP), 0, this.n - 1)]; }
 
   /** [start, end) distance of piece pi (the runoff is the last "piece"). */
@@ -235,7 +243,7 @@ export class Track {
     return [a, b];
   }
 
-  /** Add an obstacle while racing (rhythm hurdles and slalom cones). Keeps `obstacles` sorted by s. */
+  /** Add an obstacle while racing (rhythm hurdles). Keeps `obstacles` sorted by s. */
   addObstacle(obstacle) {
     obstacle.piece = this.pieceIndexAt(obstacle.s);
     obstacle.hitT = 0;
@@ -244,6 +252,9 @@ export class Track {
     this.obstacles.splice(i, 0, obstacle);
     return obstacle;
   }
+
+  /** Is (s, x) over the hole behind a fence? */
+  inGap(s, x) { return this.gaps.some((g) => s > g.from && s < g.to && x >= g.left && x <= g.right); }
 
   /** Add a pickup while racing (the rhythm layer spawns them ahead of the player). Keeps `pickups` sorted by s. */
   addPickup(pickup) {

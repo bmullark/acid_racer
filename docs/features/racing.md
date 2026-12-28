@@ -10,11 +10,11 @@ Code: `src/race/` (the loop) over `src/sim/` (the physics). Press **RACE** or `E
 |---|---|
 | Left / Right (A / D) | Steer |
 | Up / Down (W / S) | Throttle / brake |
-| `Space` | **Hop** (on the ground). Press again in the air, or hold `Shift`, to spin |
+| `Space` | **Hop** (on the ground). Press again in the air, or press and hold `Shift` there, to spin |
 | `F` (tap) | **Orb shot** straight ahead, one orb a shot ([weapons](weapons.md#the-orb-shot)) |
 | `F` + Down / `S` | The track's **rear weapon** (pint exhaust, oil slick, shockwave), either key first |
 | `R` | Retry, on the results card only (mid-race it was too easy to hit by accident). Not in a league or online |
-| `Shift` / `Z` | Drift while steering on the ground; let go for a boost ([drift and pump](drift-and-pump.md)). In the air, spin |
+| `Shift` / `Z` | Drift while steering on the ground; let go for a boost ([drift and pump](drift-and-pump.md)). `Shift` pressed in the air spins |
 | `Space` on a pump track | Pump, on the crests |
 | `Esc` | Leave the race: back to the menu, the builder or the room |
 
@@ -39,16 +39,18 @@ Code: `src/race/` (the loop) over `src/sim/` (the physics). Press **RACE** or `E
 
 A boost raises target speed by up to 60% and decays over 2.2 s. It also widens the field of view, extends the exhaust and thins the music (see [Audio](../architecture/audio.md)).
 
+**Boost smashes.** With more than a quarter of the bar full (`SMASH_BOOST`), or on a pill, you go straight through fences and gauntlet boxes and keep your speed.
+
 ## Jumping
 
 * Jump pieces have a launch ramp, a short gap and a long landing. **The ramp lifts any ship to at least 97% of cruise speed**, so a slow or braking ship still clears the gap.
 * **Hop** (`Space`) launches you up; use it to clear gauntlet boxes or to stretch a jump.
-* **Tricks:** in the air, press `Space` again (or hold `Shift`) to spin. Let go and the rotation finishes by itself. Land aligned after at least one spin for a boost; land mid-rotation and it is a crash.
+* **Tricks:** in the air, press `Space` again (or press and hold `Shift`) to spin. Let go and the rotation finishes by itself. Land aligned after at least one spin for a boost; land mid-rotation and it is a crash.
 * A hop's `Space` press does not count as the trick press, so a single tap never starts a spin.
 
 ## Crashing and respawning
 
-Hitting an obstacle, a bad landing or colliding hard costs speed, dips the music and shakes the camera. Falling off the track respawns you at the start of the last piece you drove on (the piece *before* a jump, so you get a run-up) at 90% of cruise.
+Hitting an obstacle without a boost, a bad landing or colliding hard costs speed, dips the music and shakes the camera. Falling off the track respawns you at the start of the last piece you drove on (the piece *before* a jump, so you get a run-up) at 90% of cruise.
 
 ## Rivals
 
@@ -61,6 +63,14 @@ The four racers you didn't pick, each with their own stats ([the racers](menu-an
 ## HUD
 
 Position, pints collected, song progress with a dot per ship, time, speed, boost bar, a callout for the next special piece, messages (BOOST!, CRASH!, DRINK!, IN MODERATION), and the ACID FM card naming the song, which links to it on SoundCloud ([the radio](menu-and-leagues.md#the-radio)). Inside a wormhole a cockpit frame fades in.
+
+## Surf lines
+
+Runs of banks (corners and wall rides) with 60 units or more of them get a curving line of orbs, up the outside of each corner and down between them (`src/sim/surfLine.js`). Banks on the same side ride like a wave; an S-bend swings you from one wall to the other. The orbs' sound climbs and falls as you do. A line is at most 200 units long, and 300 units of road go by before the next.
+
+## In the air over a bend
+
+The track holds you in a bend even when you're off the ground. The craft leans to the inside as if the bank carried on up (`airLean` in `src/sim/attitude.js`), and a ribbon of light under it shows the wall it is riding (`src/gfx/barrierGlow.js`). Looks only: it steers as before.
 
 ## Code map
 

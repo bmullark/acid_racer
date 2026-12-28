@@ -125,6 +125,9 @@ export class SoundEffects {
     this.tone(this.ctx.currentTime, 'sine', 70, 42, 0.22, 0.14);
   }
 
+  /** An orb of a surf line, `up` (0..1) the bank: the pitch climbs and falls as you do. */
+  surf(up) { this.blip(660 * 2 ** up, 0.06, 0.07); }
+
   /** A soft pluck at the pitch of the melody note just collected (folded into a comfortable octave). */
   pluck(pitch = 69) {
     if (!this.ctx) return;

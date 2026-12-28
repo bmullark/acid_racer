@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Track } from '../src/sim/track.js';
 import { Ship } from '../src/sim/ship.js';
+import { WARPS } from '../src/sim/constants.js';
 import { WeaponSystem } from '../src/sim/weaponSystem.js';
 import { resolveWeapon, WEAPONS } from '../src/sim/weapons.js';
 import { resolveTheme, THEMES } from '../src/gfx/themes.js';
@@ -123,6 +124,28 @@ test('while warping a ship plows through obstacles', () => {
   let crashed = 0;
   for (let i = 0; i < 60 * 2.3; i++) { sh.step(1 / 60, cruise(), T); crashed += sh.events.filter((e) => e.type === 'crash').length; sh.events.length = 0; }
   assert.equal(crashed, 0);
+});
+
+test('the pills differ in strength: cherry, then mitsi, then ghost, in both speed and time', () => {
+  const T = new Track(pieces(...Array(20).fill('straight')));
+  const ride = (style) => {
+    const sh = new Ship('p', { isPlayer: true });
+    sh.reset(10, 0); sh.vs = 25;
+    sh.enterPortal(style);
+    let top = 0, seconds = 0;
+    while (sh.warp > 0) { sh.step(1 / 60, cruise(), T); top = Math.max(top, sh.vs); seconds += 1 / 60; }
+    return { top, seconds };
+  };
+  const [cherry, mitsi, ghost] = ['cherry', 'tablet', 'ghost'].map(ride);
+  assert.ok(cherry.top < mitsi.top && mitsi.top < ghost.top);
+  assert.ok(cherry.seconds < mitsi.seconds && mitsi.seconds < ghost.seconds);
+});
+
+test('a weaker pill taken during a stronger one tops it up instead of weakening it', () => {
+  const sh = new Ship('p', { isPlayer: true });
+  sh.enterPortal('ghost'); sh.warp = 1; sh.enterPortal('cherry');
+  assert.equal(sh.warpKind, WARPS.ghost);
+  assert.equal(sh.warp, WARPS.ghost.seconds);
 });
 
 // ---------------------------------------------------------------- themes

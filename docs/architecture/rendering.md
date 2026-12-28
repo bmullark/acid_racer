@@ -18,12 +18,16 @@ It looks like 1996 on purpose. Everything three.js lives in `src/gfx/`. `World` 
 | `decoration.js` | Wireframe pillars, struts and zone gates (tunnel arch, riser frame, echo chevrons) in one `LineSegments` |
 | `wormhole.js` | The closed tube roof and its animated shader |
 | `pickupMeshes.js` | Orbs, wall pads and the pint, plus their per-frame animation |
-| `obstacleMeshes.js` | Gauntlet boxes |
+| `obstacleMeshes.js` | Gauntlet boxes; adds, hides and prunes every obstacle |
+| `fenceMesh.js` | The hurdle: a striped fence, every corner placed on the road's surface so it follows a bank |
+| `gapMesh.js` | The edges of the hole behind it. The hole is left out of the road's mesh (`trackMesh.js`); `World.cutGap` rebuilds the pieces it is in |
+| `barrierGlow.js` | The ribbon of light under a craft that follows a bend in the air |
 | `gates.js` | Start gate and chequered finish gate |
 | `ground.js` | The grid far below the track |
 | `sky.js` | Gradient dome, sun, stars (all follow the camera) |
 | `shipMesh.js` | A low-poly craft, its flame and shadow; `placeShipMesh` copies sim state onto it |
 | `particles.js` | A fixed pool of GL points for exhaust, sparks and bursts |
+| `spray.js` | The plume off a drift: 2600 soft flecks in one draw call, thrown by `race/driftSpray.js` |
 | `palette.js` | **Every colour** the layer uses |
 
 ## Track to mesh
@@ -50,4 +54,4 @@ It looks like 1996 on purpose. Everything three.js lives in `src/gfx/`. `World` 
 
 ## Portals and hazards
 
-`portalMeshes.js` builds the two portal shapes (a blue ghost; a pill with three red diamonds) plus a spinning halo, and animates them from `pickupMeshes.js`. `hazardMeshes.js` draws dropped oil slicks as discs on the road, synced each frame from `WeaponSystem.hazards`.
+`portalMeshes.js` builds the three pills (cherry, mitsi, ghost) as bevelled discs with the imprint drawn on a small canvas texture, materials shared per kind, and animates them from `pickupMeshes.js`. `hazardMeshes.js` draws dropped oil slicks as discs on the road, synced each frame from `WeaponSystem.hazards`.

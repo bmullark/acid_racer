@@ -26,7 +26,7 @@ Autosaved to `localStorage` under `acid_racer.project.v1`; **EXPORT** downloads 
 |---|---|
 | `pieces[].type` | A key of `PIECES` in `src/sim/pieces.js` |
 | `pieces[].zone` | A key of `ZONES` in `src/sim/zones.js` (`none`, `tunnel`, `echo`, `worm`, `hype`) |
-| `pieces[].items` | `none`, `orbs`, `ghost` or `tablet` (`ITEMS` in `pieces.js`; the last two are portals) |
+| `pieces[].items` | `none`, `orbs`, `ghost`, `tablet`, `pint` or `cherry` (`ITEMS` in `pieces.js`; `cherry`, `tablet` and `ghost` are pills) |
 | `theme` | `preset` is a key of `THEMES` (`src/gfx/themes.js`); `custom` optionally overrides `sky`, `road`, `edge`, `neon` as `#rrggbb`. Optional: old files load as `acid` |
 | `weapon` | `id` is a key of `WEAPONS` (`src/sim/weapons.js`), `cost` the pints needed (1-6). Optional: old files get the exhaust, 3 pints |
 | `songId` | Entry in the song library, so the song is restored on reload. Files you load by hand have `songId: null` and need reloading |

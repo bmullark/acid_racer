@@ -9,12 +9,14 @@ In a race on a touch device (a coarse pointer, or `?touch` on the address for te
 | Where | Control | Same as key |
 |---|---|---|
 | left half, anywhere | a floating stick: it appears where the thumb lands. Sideways steers, by degrees; pull down firmly to brake | arrows (analog), Down |
-| bottom-right corner | DRIFT (largest, where the thumb rests), HOP, ORB, REAR | Shift, Space, F (tap), F + Down (REAR sends a virtual `RearFire` code, so it does not brake) |
+| bottom-right corner | DRIFT (largest, where the thumb rests), HOP, ORB, REAR | Z, Space, F (tap), F + Down (REAR sends a virtual `RearFire` code, so it does not brake) |
 | top right | EXIT, ⛶ | Esc |
 
 The throttle is held for you. The AI always holds it and the tracks are timed at that pace, so a GAS button would only keep the right thumb busy. Braking takes it off. The boost on touch is the same as on the keyboard: hold DRIFT through a corner and let go.
 
-HOP in the air spins, as with Space. The controls are see-through and scale down on short phones. The stick rests faintly in the bottom-left until touched, and its base follows a thumb that slides past the rim, so it never runs out of travel mid-corner. The keyboard hint is hidden. The HUD shrinks: one row along the top, and speed, drift and boost in a slim bar at the bottom centre, between the thumbs. In portrait a "turn your phone sideways" screen covers the game.
+HOP in the air spins, as with Space. DRIFT never does, so holding it as you come in to land is safe. It takes touches from a ring around the button too, as thumbs land on it without looking.
+
+Braking needs a pull that is more down than sideways. A thumb steering hard swings in an arc, and that used to brake you out of your drift. The controls are see-through and scale down on short phones. The stick rests faintly in the bottom-left until touched, and its base follows a thumb that slides past the rim, so it never runs out of travel mid-corner. The keyboard hint is hidden. The HUD shrinks: one row along the top, and speed, drift and boost in a slim bar at the bottom centre, between the thumbs. In portrait a "turn your phone sideways" screen covers the game.
 
 ## How it works
 

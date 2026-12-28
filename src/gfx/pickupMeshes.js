@@ -4,13 +4,19 @@ import { buildPortal, animatePortal } from './portalMeshes.js';
 
 /**
  * Meshes for the track's collectables: spinning orbs, flashing wall pads and
- * the pint of Guinness and the portals (see portalMeshes.js). `buildPickupMeshes` returns [{ group, pickup, baseY }];
+ * the pint of Guinness and the pills (see portalMeshes.js). `buildPickupMeshes` returns [{ group, pickup, baseY }];
  * `animatePickupMeshes` hides collected ones and animates the rest.
  */
 
-function buildOrb() {
+// Every orb is the same shape; only its colour says what it is. A track has hundreds, so they share one geometry
+// and a material per colour (never disposed).
+const orbGeometry = new THREE.OctahedronGeometry(0.9, 0);
+const orbMaterials = Object.fromEntries(Object.entries({ orb: HEX.orb, tap: HEX.tap, hat: HEX.hatOrb, note: HEX.note, sub: HEX.subOrb })
+  .map(([kind, color]) => [kind, new THREE.MeshBasicMaterial({ color })]));
+
+function buildOrb(kind) {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.9, 0), new THREE.MeshBasicMaterial({ color: HEX.orb })));
+  g.add(new THREE.Mesh(orbGeometry, orbMaterials[kind]));
   return g;
 }
 
@@ -37,50 +43,19 @@ function buildPint() {
   return g;
 }
 
-/** A flat hex pad lying on the road: the snare "tap". */
-function buildTap() {
-  const g = new THREE.Group();
-  g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.25, 6), new THREE.MeshBasicMaterial({ color: HEX.tap })));
-  g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.3, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })));
-  return g;
-}
-
-/** A small green orb for a hat. */
-function buildHatOrb() {
-  const g = new THREE.Group();
-  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 0), new THREE.MeshBasicMaterial({ color: HEX.hatOrb })));
-  return g;
-}
-
-/** A big orange orb for the bass, with a ring. */
-function buildSubOrb() {
-  const g = new THREE.Group();
-  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 1), new THREE.MeshBasicMaterial({ color: HEX.subOrb })));
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.12, 4, 16), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
-  ring.rotation.x = Math.PI / 2;
-  g.add(ring);
-  return g;
-}
-
-/** A spinning gem for a note of the melody. */
-function buildNote() {
-  const g = new THREE.Group();
-  g.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.0, 0), new THREE.MeshBasicMaterial({ color: HEX.note })));
-  return g;
-}
-
-const MESHES = { orb: buildOrb, wallpad: buildWallPad, pint: buildPint, tap: buildTap, note: buildNote, hat: buildHatOrb, sub: buildSubOrb };
+const isOrb = (kind) => kind in orbMaterials;
+const MESHES = { wallpad: buildWallPad, pint: buildPint };
 
 /** The mesh for one pickup, placed on the track. Returns { group, pickup, baseY }. */
 export function buildPickupMesh(track, q, parent) {
   const S = track.sample(q.s);
-  const group = q.kind === 'portal' ? buildPortal(q.style) : MESHES[q.kind]();
+  const group = q.kind === 'portal' ? buildPortal(q.style) : isOrb(q.kind) ? buildOrb(q.kind) : MESHES[q.kind]();
   const p = track.worldPos(q.s, q.x, 0);
   p.y = track.height(S, q.x) + (q.kind === 'wallpad' ? 0.25 : q.h);
   group.position.set(p.x, p.y, p.z);
   group.rotation.order = 'YXZ';
   group.rotation.y = S.yaw;
-  if (q.kind === 'wallpad' || q.kind === 'tap') group.rotation.z = Math.atan(track.dhdx(S, q.x));     // lie flat on the road / wall
+  if (q.kind === 'wallpad') group.rotation.z = Math.atan(track.dhdx(S, q.x));     // lie flat on the wall
   parent.add(group);
   return { group, pickup: q, baseY: p.y };
 }
@@ -94,19 +69,13 @@ export function animatePickupMeshes(meshes, collected, dt, seconds, songBeat = 0
     const got = collected && collected.has(q.id);
     group.visible = !got;
     if (got) continue;
-    if (q.kind === 'orb') { group.rotation.y += dt * 3; group.position.y = baseY + Math.sin(seconds * 3 + q.id) * 0.3; }
+    if (isOrb(q.kind)) {
+      group.rotation.y += dt * 3;
+      group.position.y = baseY + Math.sin(seconds * 3 + q.id) * 0.3;
+      if (q.beat !== undefined) group.scale.setScalar(1 + 0.45 * Math.exp(-Math.abs(songBeat - q.beat) * 3));      // the song's own swell as it reaches their beat
+    }
     else if (q.kind === 'portal') animatePortal(group, baseY, seconds, q.id);
-    else if (PULSING.has(q.kind)) pulseOnBeat(group, q, baseY, songBeat, seconds);
     else if (q.kind === 'pint') { group.rotation.y += dt * 2.2; group.position.y = baseY + Math.sin(seconds * 2.5 + q.id) * 0.35; }
     else group.children[0].material.color.setHex(Math.floor(seconds * 6) & 1 ? HEX.wallPad : HEX.wallPadAlt);
   }
-}
-
-const PULSING = new Set(['tap', 'note', 'hat', 'sub']);
-
-/** Rhythm pickups swell as the song reaches their beat and bob until then. */
-function pulseOnBeat(group, q, baseY, songBeat, seconds) {
-  const near = Math.exp(-Math.abs(songBeat - q.beat) * 3);
-  group.scale.setScalar(1 + 0.45 * near);
-  if (q.kind !== 'tap') { group.rotation.y += 0.05; group.position.y = baseY + Math.sin(seconds * 3 + q.id) * 0.25; }
 }

@@ -4,14 +4,16 @@ import { seededRandom } from '../util/math.js';
 import { PlayerInput } from './playerInput.js';
 import { CameraRig } from './cameraRig.js';
 import { Hud } from './hud.js';
+import { IMPORTANT } from './hudMessage.js';
 import { RaceEffects } from './effects.js';
 import { ModerationCues } from './moderationCues.js';
 import { handlePlayerEvent } from './playerEvents.js';
 import { buildAudioState } from './audioState.js';
 import { spawnRivals, spawnPlayer } from './rivals.js';
 import { DEFAULT_CHARACTER } from '../sim/characters.js';
-import { fireWeapon, fireBolt, hazardTripped, boltEvent } from './weaponEvents.js';
+import { smashBurst, fireWeapon, fireBolt, hazardTripped, boltEvent } from './weaponEvents.js';
 import { BoltMeshes } from '../gfx/boltMeshes.js';
+import { BarrierGlow } from '../gfx/barrierGlow.js';
 import { WeaponSystem } from '../sim/weaponSystem.js';
 import { RhythmSpawner } from '../sim/rhythm.js';
 import { RhythmTracker } from './rhythmTracker.js';
@@ -48,6 +50,7 @@ export class Race {
     this.moderation = new ModerationCues();
     this.hazardMeshes = new HazardMeshes(this.world.scene);
     this.boltMeshes = new BoltMeshes(this.world.scene);
+    this.barrierGlow = new BarrierGlow(this.world.scene);
     this.weapons = new WeaponSystem(undefined);
     $('spec-prev').onclick = () => this.online?.watchNext(-1);
     $('spec-next').onclick = () => this.online?.watchNext(1);
@@ -89,6 +92,7 @@ export class Race {
     this.weapons = new WeaponSystem(course.weapon);
     this.hazardMeshes.clear();
     this.boltMeshes.clear();
+    this.barrierGlow.clear();
     this.rhythm = new RhythmTracker(new RhythmSpawner(course.events), world);
     world.setSelected(-1);
     world.setCursor(null);
@@ -134,6 +138,7 @@ export class Race {
     this.camera.reset();
     this.hazardMeshes.clear();
     this.boltMeshes.clear();
+    this.barrierGlow.clear();
     this.world.warpLevel = 0;
     this.audio.stop();
     this.world.clearShips();
@@ -150,6 +155,7 @@ export class Race {
     if (this.spectating) this.online.mirrorWatched(this.player);
     this.ships.forEach((s) => this.world.placeShip(s.mesh, s, this.track));
     this.effects.trails(this.ships, this.track, dt);
+    this.barrierGlow.update(this.ships, this.track, dt);
     this.hazardMeshes.sync(this.weapons.hazards, this.track, this.weapons.def.color);
     this.boltMeshes.sync(this.weapons.bolts, this.track);
     this.updateCamera(dt);
@@ -158,7 +164,7 @@ export class Race {
     this.audio.update(dt, this.state === 'countdown' || this.state === 'intro' ? null : buildAudioState(this.player, this.rivals, this.track, this.state === 'finished'));
     const hudPlayer = this.spectating ? this.online.watched ?? this.player : this.player;
     this.hud.update({
-      player: hudPlayer, ships: this.spectating ? this.ships.slice(1) : this.ships, ranking: this.ranking(), track: this.track, time: this.time,
+      dt, player: hudPlayer, ships: this.spectating ? this.ships.slice(1) : this.ships, ranking: this.ranking(), track: this.track, time: this.time,
       finished: this.state === 'finished' || (this.spectating && hudPlayer.finished), tempoScale: this.tempoScale, pints: this.spectating ? { count: 0, total: 0 } : this.pints, songName: this.setup.course.name,
       weapon: this.weapons.def, rhythm: this.rhythm.stats,
     });
@@ -215,6 +221,7 @@ export class Race {
       for (const e of ship.events) {
         if (ship === player && e.type === 'pickup') this.rhythm.collected(e.pickup);
         if (ship === player) handlePlayerEvent(e, this);
+        else if (e.type === 'smash') smashBurst(e.obstacle, this);
         else if (e.type === 'slowed') this.effects.puff(ship, track, 8);
         if (e.type === 'finish') this.onFinish(ship);
       }
@@ -247,7 +254,7 @@ export class Race {
     this.finishedAt = this.time;
     this.audio.sfx.finishFanfare();
     this.playOutro();
-    this.hud.flash('FINISH!', 3);
+    this.hud.flash('FINISH!', 3, IMPORTANT);
   }
 
   /** The outro goes with the finish line: an early finisher (or one whose song went round) is crossfaded to it, then the song plays out under the results. */

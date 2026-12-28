@@ -36,12 +36,12 @@ Each racer has a craft shape (`look.design`, built in `src/gfx/shipDesigns.js`: 
 
 | Colour | Element | What it is |
 |---|---|---|
-| Green | **Hats** | Small orbs on the off-beat "and", weaving left-right-left (a shuffle) |
-| Magenta | **Snare** | Tap pads in alternating lanes |
-| Blue | **Melody** | Gems in a lane that follows the pitch |
-| Orange | **Bass** | A big orb down the middle, at most every four beats; also charges the weapon (+0.5) |
+| Green | **Hats** | On the off-beat "and" |
+| Magenta | **Snare** | At most every two beats |
+| Blue | **Melody** | In a lane that follows the pitch |
+| Violet | **Bass** | At most every eight beats; a big boost, and also charges the weapon (+0.5) |
 
-Plus two things to dodge, only for the player: a **hurdle** (a low bar across the road on a snare hit every so often: hop it) and **slalom cones** (a phrase of pylons in the lane opposite each green orb, so the orbs make you weave). Not every hit gets an object; they are spaced out on purpose. See [Rhythm layer](rhythm.md).
+Plus one thing to dodge, only for the player: a **hurdle** (a fence across the road on a snare hit every so often: hop it, smash it with a boost, or take the bank round it). Not every hit gets an object; they are spaced out on purpose. See [Rhythm layer](rhythm.md).
 
 ## The radio
 

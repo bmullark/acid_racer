@@ -2,6 +2,31 @@
 
 What changed, newest first. The reasoning behind the bigger calls is in the [decision records](decisions/README.md).
 
+## Drift that starts when you ask, with spray
+
+* **Drift triggers far more readily**, above all on phones: a light lean of the stick is enough, it works from half of cruise speed, and it follows you through an S-bend. The first boost comes sooner ([drift](features/drift-and-pump.md#drift-crash-team-racing-style)).
+* **Fixed:** holding Shift (or DRIFT) over a crest spun the craft and crashed it. On a phone, steering hard could brake you out of a drift.
+* **Spray off a drift**, like snow off a board, and a rooster tail when you slide across a boost pad.
+
+## Pills, real gaps and smashing through
+
+* **Three pills**, pressed tablets with an imprint: **cherry** (new), then **mitsi**, then **ghost**, each stronger than the last. They shout *YUUUPPP*, *YUUPPAAAHHHHH* and *YUUPPP OUVIHHHH* instead of WARP, and no boost message cuts them short ([pills](features/portals.md)). Double Dropping Yokes has 9, *is drowsey* 12 and *is flying* 13.
+* **Every orb is the same shape**, told apart by colour. The snare's pads and the bass's ringed planets are gone: the snare is magenta, the bass violet, and both sit on the hats' curve.
+* **The hole behind a fence is a real gap in the road** ([decision 048](decisions/048-real-gaps-smashing-pills.md)).
+* **Fixed:** messages went by too fast on screens above 60 Hz.
+* **Boosting smashes through** fences and gauntlet blocks.
+* **Jumping into a loop or corkscrew swoops you onto it**, where it used to snap you there.
+
+## Surfing the banks
+
+* **Surf lines**: runs of banks have a curve of orbs to ride, up the wall and down again ([racing](features/racing.md#surf-lines), [decision 047](decisions/047-surf-flow.md)). The scattered orbs are roughly halved, and the green ones follow a slow curve.
+* **No more spikes**: the red slalom cones are gone.
+* **Loops and corkscrews** have boost pads and keep your speed. The craft turns and leans as you steer, and the camera no longer goes through the road.
+* **In the air over a bend** the craft leans in, on a ribbon of light.
+* **Hurdles are proper fences**, with posts, a striped hoarding and a ditch. They follow the road's surface and leave a bank open.
+* **More pills and ghosts** on Double Dropping Yokes (7), *is drowsey* (10) and *is flying* (10); **more pints** on the rest. `PINT` is an item in the builder.
+* **Fixed:** turning corkscrews had a boost pad floating beside them. On a banked corner, whether you cleared a hurdle was measured from the middle of the road and not from under you.
+
 ## Songs named as they are on SoundCloud  (branch `feat/soundcloud-names`)
 
 * **The songs have their SoundCloud names**, and each links to its own page: John B Keane is *the legend*, Oro Mo Bhadin *is flying*, Yu Ming Lush *is mingin'*, Well Below Remix *State of*, Mumbro Top *has lost the plot*. Drowsie Maggie is now *is drowsey*; it isn't on SoundCloud yet, so the radio links to the artist's page. The song ids haven't changed, so old links and scores still work.

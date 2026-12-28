@@ -19,7 +19,7 @@ A pint in this game is never wasted. As well as the boost, each one adds a **cha
 Every orb you collect (hats, taps, notes, bass and trail orbs; not wall pads or pints) is **one shot**, and you carry up to **5**. **Tap F** (the **ORB** button on touch) to fire a **bolt**. The shot goes off when you let go of F, so that pressing Down while F is still held can turn it into the rear weapon instead.
 
 * It flies **straight**, the way your nose points, faster than any ship. It does not follow the road: on a bend the road turns away under it and it ends in the wall. Aim down the straights, or lead a corner.
-* It **smashes the first obstacle** it touches (cones, hurdles, gauntlet blocks), which stays gone for the rest of the race. The shot is spent.
+* It **smashes the first obstacle** it touches (hurdles, gauntlet blocks), which stays gone for the rest of the race. The shot is spent.
 * A racer it reaches is **jolted** (a skid and 80% speed for half a second). The **third hit** on the same racer **stalls** them: they keep a fifth of their speed and crawl for 1.4 s, and their count starts again.
 * It sounds like a laser (`sfx.laser`, quieter for other racers' shots); contact with an obstacle or a racer plays the crash sound when it is your shot or you are the one hit.
 * Shots are 0.35 s apart; a bolt fizzles out after 180 units. The ORBS box shows ●●●○○ and goes green while you hold one.
