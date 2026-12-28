@@ -28,7 +28,7 @@ Nothing is teleported: you stay on the track, just much faster. Rivals trigger t
 
 ## In the shipped tracks
 
-**Double Dropping Yokes** has 9, **is drowsey** 12 and **is flying** 13, about one every 55 beats, going round cherry, mitsi, ghost. `tools/lib/songItems.mjs` places them on the generated track, so regenerating keeps them: one to a stretch, on a straight, just before a drop's booster where it can. It keeps them clear of launches both ways: a warp into a leap overshoots the landing, and a racer coming off a leap sails over whatever is in the next 300 units. The two before Double Dropping Yokes' back-to-back drops (2:12 and 2:35) are placed by hand in `tools/layouts/double-dropping-yokes.mjs`.
+**Kilkee** (Double Dropping Yokes) has 9, **Enniscrone** (*is drowsey*) 12 and **Strandhill** (*is flying*) 13, about one every 55 beats, going round cherry, mitsi, ghost. `tools/lib/songItems.mjs` places them on the generated track, so regenerating keeps them: one to a stretch, on a straight, just before a drop's booster where it can. It keeps them clear of launches both ways: a warp into a leap overshoots the landing, and a racer coming off a leap sails over whatever is in the next 300 units. The two before Double Dropping Yokes' back-to-back drops (2:12 and 2:35) are placed by hand in `tools/layouts/double-dropping-yokes.mjs`.
 
 ## How it works
 

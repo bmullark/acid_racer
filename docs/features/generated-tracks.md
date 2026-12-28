@@ -29,15 +29,15 @@ All pieces are whole beats and start on bar lines the instruments hit. Launches 
 
 ## The catalogue
 
-| Song | BPM (measured) | Beats | Finish (outro starts) | Pieces | Notes |
-|---|---|---|---|---|---|
-| the legend (`john-b-keane`) | 129.99 | 724 | 689 | 233 | Drink pints and the "in moderation" cue; `--fit-drums` |
-| is flying (`oro-mo-bhadin`) | 131.99 | 820 | 813 | 297 | Full kit, bass, hats, melody; reversed vocal chop as the boost |
-| is mingin' (`yu-ming-lush`) | 131.94 | 822 | 821 | 290 | Bodhran percussion; long quiet intro; no hats |
-| State of (`well-below-remix`) | 130.03 | 528 | 511 | 192 | Mix: `ride_among_bushes.mp3`. Hats, snare, rim, lush synth; vocal swell as the boost |
-| has lost the plot (`mumbro-top`) | 131.99 | 480 | 462 | 173 | Sparse kick, busy hats, bodhran; banshee wail as the boost |
-| is drowsey (`drowsie-maggie`) | 132.00 | 866 | 857 | 306 | **Unfinished**; uses the 6 Nov bounce while the .als is from 11 Nov |
-| Double Dropping Yokes (rework) | 130.03 | 596 | 595 | 212 | No Ableton set: borrows John B Keane's events. Two hand-placed [portals](portals.md#in-the-shipped-tracks) in `tools/layouts/double-dropping-yokes.mjs` |
+| Track | Song | BPM (measured) | Beats | Finish (outro starts) | Pieces | Notes |
+|---|---|---|---|---|---|---|
+| **Inch Reef** | the legend (`john-b-keane`) | 129.99 | 724 | 689 | 233 | Drink pints and the "in moderation" cue; `--fit-drums` |
+| **Strandhill** | is flying (`oro-mo-bhadin`) | 131.99 | 820 | 813 | 297 | Full kit, bass, hats, melody; reversed vocal chop as the boost |
+| **Lahinch** | is mingin' (`yu-ming-lush`) | 131.94 | 822 | 821 | 290 | Bodhran percussion; long quiet intro; no hats |
+| **Riley's** | State of (`well-below-remix`) | 130.03 | 528 | 511 | 192 | Mix: `ride_among_bushes.mp3`. Hats, snare, rim, lush synth; vocal swell as the boost |
+| **Bundoran, The Peak** | has lost the plot (`mumbro-top`) | 131.99 | 480 | 462 | 173 | Sparse kick, busy hats, bodhran; banshee wail as the boost |
+| **Enniscrone** | is drowsey (`drowsie-maggie`) | 132.00 | 866 | 857 | 306 | **Unfinished**; uses the 6 Nov bounce while the .als is from 11 Nov |
+| **Kilkee** | Double Dropping Yokes (rework) | 130.03 | 596 | 595 | 212 | No Ableton set: borrows John B Keane's events. Two hand-placed [portals](portals.md#in-the-shipped-tracks) in `tools/layouts/double-dropping-yokes.mjs` |
 
 Once the road is built, `tools/lib/songItems.mjs` lays the [portals](portals.md#in-the-shipped-tracks) or [pints](pints-and-cues.md#pints-on-the-other-songs) on it.
 

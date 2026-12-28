@@ -38,10 +38,12 @@ Unknown piece types are dropped when a `Track` is built. Songs themselves are ne
 `public/songs/index.json`:
 
 ```json
-[ { "id": "john-b-keane", "name": "the legend", "bpm": 129.998, "beats": 724, "theme": "acid", "soundcloud": "https://soundcloud.com/<artist>/<track>" } ]
+[ { "id": "john-b-keane", "name": "the legend", "track": "Inch Reef", "bpm": 129.998, "beats": 724, "theme": "acid", "soundcloud": "https://soundcloud.com/<artist>/<track>" } ]
 ```
 
-`soundcloud`, `artist` (who the radio card credits, when it is not YERRMAAN), `samples` (a list of credits) and `ai` (a disclosure when part of the song is machine-made) are optional and added by hand; the importer keeps them on a re-import. The `id` is permanent (folders, share codes, leaderboards and room links use it), so renaming a song changes only `name`, here and in its `song.json`. Only https SoundCloud URLs are shown (`src/app/credits.js`).
+`name` is the song's, shown on the radio and in the credits. `track` is what the racetrack is called everywhere else (`trackName` in `src/race/course.js`); without one it goes by the song's name.
+
+`track`, `soundcloud`, `artist` (who the radio card credits, when it is not YERRMAAN), `samples` (a list of credits) and `ai` (a disclosure when part of the song is machine-made) are optional and added by hand; the importer keeps them on a re-import. The `id` is permanent (folders, share codes, leaderboards and room links use it), so renaming a song changes only `name`, here and in its `song.json`. Only https SoundCloud URLs are shown (`src/app/credits.js`).
 
 `public/songs/<id>/song.json` (written by `tools/import-song.mjs`):
 

@@ -1,5 +1,6 @@
 import { $, setHidden } from '../util/dom.js';
 import { toast } from '../ui/toast.js';
+import { trackName } from '../race/course.js';
 import { withDefaultTrack } from './defaultTracks.js';
 
 /**
@@ -15,7 +16,7 @@ const fetchBytes = async (url) => (await fetch(url)).arrayBuffer();
 export async function initSongLibrary(app) {
   try { library = await fetchJson('songs/index.json'); } catch (e) { library = []; }
   const select = $('song-lib');
-  select.innerHTML = '<option value="">LIBRARY…</option>' + library.map((e) => `<option value="${e.id}">${e.name}</option>`).join('');
+  select.innerHTML = '<option value="">LIBRARY…</option>' + library.map((e) => `<option value="${e.id}">${trackName(e)}${e.track ? ` · ${e.name}` : ''}</option>`).join('');
   setHidden(select, !library.length);
   select.onchange = () => { if (select.value) loadLibrarySong(app, select.value); };
 }
@@ -51,7 +52,7 @@ export async function loadLibrarySong(app, id, { applyLayout = true } = {}) {
   const entry = library.find((e) => e.id === id);
   if (!entry) return false;
   const { project } = app;
-  toast(`LOADING ${entry.name.toUpperCase()}…`, 15000);
+  toast(`LOADING ${trackName(entry).toUpperCase()}…`, 15000);
   try {
     const firstTime = project.songId !== entry.id;
     const { meta, events } = await loadSongAssets(app, id);
@@ -65,12 +66,12 @@ export async function loadLibrarySong(app, id, { applyLayout = true } = {}) {
     project.songName = meta.name || entry.name;
     if (applyLayout && firstTime && meta.layout) {
       project.replaceAll(meta.layout.map((p) => ({ zone: 'none', ...(typeof p === 'string' ? { type: p } : p) })));
-      project.name = (meta.name || entry.name).toUpperCase().slice(0, 24);
+      project.name = trackName(entry).toUpperCase().slice(0, 24);
     }
     project.emit();
     $('song-lib').value = entry.id;
     const pints = (meta.cues || []).filter((c) => c.kind === 'drink').length;
-    toast(`${(meta.name || entry.name).toUpperCase()} · ${meta.bpm} BPM${pints ? ` · ${pints} PINTS` : ''}`);
+    toast(`${trackName(entry).toUpperCase()} · ${meta.bpm} BPM${pints ? ` · ${pints} PINTS` : ''}`);
     return true;
   } catch (e) {
     console.error(e);

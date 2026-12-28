@@ -2,6 +2,10 @@
 
 What changed, newest first. The reasoning behind the bigger calls is in the [decision records](decisions/README.md).
 
+## The tracks are surf spots
+
+* **Every racetrack is named after an Irish surf spot**: Inch Reef (*the legend*), Strandhill (*is flying*), Kilkee (Double Dropping Yokes), Lahinch (*is mingin'*), Riley's (*State of*), Bundoran, The Peak (*has lost the plot*) and Enniscrone (*is drowsey*). The radio and the music credits keep the songs' own names.
+
 ## Drift that starts when you ask, with spray
 
 * **Drift triggers far more readily**, above all on phones: a light lean of the stick is enough, it works from half of cruise speed, and it follows you through an S-bend. The first boost comes sooner ([drift](features/drift-and-pump.md#drift-crash-team-racing-style)).

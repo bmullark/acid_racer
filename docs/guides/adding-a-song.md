@@ -95,6 +95,10 @@ npm run import-song -- --audio "~/Documents/tunes/double drop edit.mp3" --events
 
 `--bpm` is required. The beat grid is found from the mix, assuming a kick on every beat (check the lock confidence). With no instrument tracks to read, it **borrows another library song's events** (`--events-from`) for the orbs and the road's texture: cut to length, or looped by whole 16-bar phrases if that song is shorter. They follow the other song's arrangement, not this one's, which is fine for texture. `song.json` records `eventsFrom`.
 
+## Naming the track
+
+`--name` is the song's name, for the radio and the credits. The racetrack has its own: add `"track": "Inch Reef"` to the song's entry in `public/songs/index.json`. Ours are Irish surf spots. A re-import keeps it.
+
 ## Radio entry points
 
 The importer also reads the mix's waveform for places the menu radio can tune in to: the bars where the low end comes back after a breakdown (the drops), in the first 80% of the song, at least 16 bars apart. When a song has fewer than three drops, loud phrase starts fill in. The radio tunes in about 3 seconds early, in whole bars (2 bars at 132 BPM), so a listener hears the build and then the drop. They are stored as `radio` (seconds, lead-in included) in `song.json`. `npm run radio-entries [ids]` finds them again for mixes already in `public/songs/`, without the Ableton set (`tools/lib/entryPoints.mjs`).

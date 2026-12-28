@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { courseFromSong, trackName } from '../src/race/course.js';
 import { soundcloudUrl, songCredits } from '../src/app/credits.js';
 import { upsertIndexEntry } from '../tools/lib/songIndex.mjs';
 import { readSound, SoundSettings, SOUND_DEFAULTS } from '../src/app/soundSettings.js';
@@ -50,4 +52,14 @@ test('changing a volume saves it and hands it to the audio engine and the radio'
   assert.deepEqual(seen.engine, { music: 0.6, effects: 0.8, boost: 0.2 });
   assert.equal(seen.radio, 0.6);
   assert.deepEqual(new SoundSettings(app, storage).values, { music: 0.6, effects: 0.8, boost: 0.2 });
+});
+
+test('every library track has a surf spot for a name, while the radio and credits keep the song\'s', async () => {
+  const index = JSON.parse(await readFile(new URL('../public/songs/index.json', import.meta.url)));
+  for (const entry of index) {
+    assert.ok(entry.track && entry.track !== entry.name, entry.id);
+    assert.equal(courseFromSong(entry, { name: entry.name, layout: ['straight'] }, null).name, entry.track.toUpperCase());
+  }
+  assert.equal(new Set(index.map((e) => e.track)).size, index.length);
+  assert.equal(trackName({ name: 'No track name' }), 'No track name');
 });
