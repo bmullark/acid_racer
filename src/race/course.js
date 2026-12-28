@@ -25,10 +25,13 @@ export function courseFromProject(project) {
   });
 }
 
+/** What a library song's racetrack is called: a surf spot (`track` in index.json). `name` is the song's own, for the radio and credits. */
+export const trackName = (entry) => entry.track || entry.name;
+
 /** A library song: its song.json (layout, cues, theme) and its events.json. */
 export function courseFromSong(entry, meta, events) {
   return new Course({
-    id: entry.id, name: (meta.name || entry.name).toUpperCase(), songId: entry.id,
+    id: entry.id, name: trackName(entry).toUpperCase(), songId: entry.id,
     pieces: meta.layout.map((p) => ({ zone: 'none', items: 'none', ...(typeof p === 'string' ? { type: p } : p) })),
     cues: meta.cues || [], events, theme: meta.theme ? { preset: meta.theme.preset, custom: meta.theme.custom || {} } : DEFAULT_THEME,
     weapon: meta.weapon || DEFAULT_WEAPON, beats: meta.beats, bpm: meta.bpm,

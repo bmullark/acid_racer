@@ -1,5 +1,6 @@
 import { el } from '../../util/dom.js';
 import { THEMES } from '../../gfx/themes.js';
+import { trackName } from '../../race/course.js';
 import { formatClock } from '../../util/format.js';
 
 const SPRINT = 3;
@@ -16,8 +17,8 @@ export function trackScreen(menu, props = {}) {
   const cards = entries.map((e) => {
     const theme = THEMES[e.theme || 'acid'] || THEMES.acid;
     const length = e.beats && e.bpm ? formatClock((e.beats * 60) / e.bpm) : '';
-    return el('button', { class: 'track-card', onclick: () => pickTrack(e.id, e.name.toUpperCase()) },
-      el('b', {}, e.name.toUpperCase()),
+    return el('button', { class: 'track-card', onclick: () => pickTrack(e.id, trackName(e).toUpperCase()) },
+      el('b', {}, trackName(e).toUpperCase()),
       el('span', {}, `${e.bpm ? `${Math.round(e.bpm)} BPM` : ''}${length ? ` · ${length}` : ''}`),
       el('em', {}, theme.name));
   });

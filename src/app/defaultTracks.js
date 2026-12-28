@@ -2,6 +2,7 @@ import { encodeRace, decodeRace } from '../share/trackCodec.js';
 import { $, setHidden } from '../util/dom.js';
 import { toast } from '../ui/toast.js';
 import { libraryEntries } from './songLibrary.js';
+import { trackName } from '../race/course.js';
 
 /**
  * The library's default tracks as an admin has edited them (server/defaultTracks.js). They are fetched
@@ -49,7 +50,7 @@ export function bindDefaultTrackControls(app) {
 
   save.onclick = async () => {
     const songId = project.songId;
-    if (!confirm(`Make this the default track for ${project.songName || songId}? Everyone will race it.`)) return;
+    if (!confirm(`Make this the default track for ${trackName(libraryEntries().find((e) => e.id === songId))}? Everyone will race it.`)) return;
     try {
       const code = encodeRace(project.toJSON());
       await account.request(`/tracks/${songId}`, { method: 'PUT', body: { code } });
